@@ -1,0 +1,48 @@
+# m5-max-linux
+
+Linux bring-up, validation and fixes for the **14" MacBook Pro with M5 Max** (Mac17,7, board `J714c`, SoC `T6050`).
+
+The machine runs [Aurora Silicon](https://github.com/aurora-silicon)'s stack (aura → U-Boot → GRUB → Linux). This repo collects what I built and measured on top of it:
+- a reproducible build host and kernel pipeline;
+- a safe way to try device-tree changes on real hardware;
+- test results with raw data.
+
+Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/linux); this repo keeps the tooling and the evidence.
+
+## Status
+
+| Area | State | Details |
+|---|---|---|
+| Boot, all 18 CPUs, cpufreq/idle | ✅ works | [docs/validation-j714c.md](docs/validation-j714c.md) |
+| GPU (Vulkan 1.4), internal display, NVMe, Wi-Fi 7, keyboard/trackpad | ✅ works | same |
+| CPU thermal: fans stay at minimum under CPU load | ⚠️ open: [aurora-silicon/linux#7194](https://github.com/aurora-silicon/linux/issues/7194) | [docs/thermal.md](docs/thermal.md) |
+| External display, Thunderbolt, audio playback, Touch ID, suspend | not tested yet | |
+
+## Layout
+
+| Path | What |
+|---|---|
+| `scripts/setup_m5_host.sh` | Idempotent Fedora x86_64 build-host setup: aarch64 GCC/LLVM, Rust, bindgen, libimobiledevice/idevicerestore, kpatch, sources |
+| `scripts/build_aurora.sh` | Build aura (stage 1, stage 2, dev) and an Aurora kernel + DTB from source, with a SHA-256 manifest |
+| `scripts/m5dev_kernel.sh` | Build a kernel from the target's own running config and stage it as a **non-default, one-shot** GRUB entry; the installed kernel stays the fallback |
+| `scripts/m5_dtb_trial.sh` | Try a modified board DTB through Aurora's **aura-try** Stage 2 trial, which falls back automatically if the boot fails; `restore` undoes it |
+| `tools/thermlog.sh` | Run an all-core load and sample SoC temperature, fans, power, clocks and cooling states to CSV |
+| `patches/` | Device-tree changes, as tested here before going upstream |
+| `data/thermal/` | Raw CSVs behind every number in `docs/` |
+| `experimental/m1n1-hv/` | Early route: Linux under the m1n1 hypervisor on a macOS 26.7.4 stub. Only one CPU starts there (the stub needs 27.2+). Kept for reference. |
+
+## Trying a device-tree change safely
+
+Aurora builds Stage 2 (aura + DTB + U-Boot) from `/usr/lib/modules/<kernel>/dtb`, and refuses when `/boot/dtb-<kernel>` differs. `m5_dtb_trial.sh` swaps the board DTB in both places and lets `update-aura` arm a trial:
+
+```sh
+sudo scripts/m5_dtb_trial.sh stage t6050-j714c.dtb   # arm; reboot to try it once
+sudo scripts/m5_dtb_trial.sh status                  # after the reboot: trial + commit state
+sudo scripts/m5_dtb_trial.sh restore                 # put the original back (also via a trial)
+```
+
+If the trial boot comes up, `aurora-stage2-commit` keeps it. If it doesn't, the next boot uses the previous Stage 2.
+
+## Licence
+
+Scripts and docs: MIT ([LICENSE](LICENSE)). Patches under `patches/` modify Linux and follow the licence of the files they change (GPL-2.0 OR MIT for Apple device trees).
