@@ -1,0 +1,9 @@
+kernel 7.4.0-m5dev-384076395996+
+engine0 dec=/dev/video13 engine1 dec=/dev/video16
+PASS engine0: 120 looped decodes stopped after 1 frame, no DART timeout
+PASS engine0: 30 looped decodes stopped after 2-16 frames
+loop8: 24883200 B, 8 frames, identical=True
+decode 240 frames: 746496000 B in .298958698 s = 802.78 fps
+PASS engine1: 20 looped decodes stopped after 1 frame
+ALL_PASS
+jpeg rc=0

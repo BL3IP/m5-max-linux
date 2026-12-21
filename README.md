@@ -15,7 +15,7 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 |---|---|---|
 | Boot, all 18 CPUs, cpufreq/idle | ✅ works | [docs/validation-j714c.md](docs/validation-j714c.md) |
 | GPU (Vulkan 1.4), internal display, NVMe, Wi-Fi 7, keyboard/trackpad | ✅ works | same |
-| CPU thermal: fans stay at minimum under CPU load | ⚠️ open: [issue #7194](https://github.com/aurora-silicon/linux/issues/7194), DT prerequisite merged in [PR #7205](https://github.com/aurora-silicon/linux/pull/7205) | [docs/thermal.md](docs/thermal.md) |
+| CPU thermal: fans under sustained CPU load | ✅ fixed in Aurora main by [PR #7262](https://github.com/aurora-silicon/linux/pull/7262), verified here: 63.7 W sustained instead of 45.6 W ([issue #7194](https://github.com/aurora-silicon/linux/issues/7194)); not in package kernel 80 yet | [docs/thermal.md](docs/thermal.md) |
 | External display, Thunderbolt, audio playback, Touch ID, suspend | not tested yet | |
 | Feature coverage against my 449-block bring-up spec | 352 present (262 still need a functional test), 56 partial, 7 gap | [docs/coverage.md](docs/coverage.md) |
 | Kernel config: Fedora package vs `aurora_defconfig` (KASLR, MGLRU, sched_ext, crash dump) | +12 audit checks, no regressions, no measurable cost; reported in [fedora-aurora#1026](https://github.com/aurora-silicon/fedora-aurora/issues/1026), fix in [#1027](https://github.com/aurora-silicon/fedora-aurora/pull/1027) | [docs/kernel-config.md](docs/kernel-config.md) |

@@ -6,8 +6,16 @@ J714c (M5 Max, 18 CPUs, 128 GB), Aurora Fedora Remix 45, package kernel
 [`data/bench/`](../data/bench). Each run checks the kernel log afterwards for
 new fault, timeout, reset or IOMMU lines: there were none in any run below,
 except the looped JPEG decode on the package kernel described under
-[JPEG and ProRes engines](#jpeg-and-prores-engines) (fixed in a pending
-upstream change).
+[JPEG and ProRes engines](#jpeg-and-prores-engines) (fixed upstream in
+#7243, not yet in a package kernel).
+
+Re-checked the same day after updating to the release-80 packages (kernel
+`7.3.0-80.fc45.aurora`, Mesa `27.0.0-13`). Six AVD streams still decode
+bit-exact against ffmpeg's software decoders: H.264 1080p and 2160p, HEVC 8-
+and 10-bit 2160p, VP9 profile 2, and AV1 10-bit. All 14 Neural Engine chain
+runs still match the simulator at 0 ULP. A 1-in-1000 sample of the Vulkan CTS
+gives the same result as before: 2,059 pass, 1,155 skip, and the 2 known FP8
+crashes. The four Vulkan bugs below still reproduce with that Mesa.
 
 ## NVMe (APPLE SSD AP2048Z, `apple-nvme`)
 
@@ -130,10 +138,15 @@ already waited for the running job; STREAMOFF now does the same
 ([aurora-silicon/linux#7243](https://github.com/aurora-silicon/linux/pull/7243),
 with a KUnit case that fails without it). On a dev kernel with the fix, over
 two boots, [`jpeg-streamoff.sh`](../tools/bench/jpeg-streamoff.sh) stopped
-300 looped decodes mid-queue on the first engine and 40 on the second with
-no DART timeout. The decode rate in the table comes from that kernel.
+300 looped decodes mid-queue (260 on the first engine, 40 on the second) with
+no DART timeout. The decode rate in the table comes from that kernel. The
+merged fix passed the same script on a kernel built from Aurora's `main` at
+384076395996, with 60 rounds: 150 looped decodes on the first engine and 20
+on the second, no DART timeout, and 803 fps for 240 looped frames
+([log](../data/bench/j714c-jpeg-streamoff-main-20261221.txt)).
 [`jpeg-prores.sh`](../tools/bench/jpeg-prores.sh) still only runs
-single-frame decodes, because the package kernel does not have the fix yet.
+single-frame decodes, because the package kernels (78 and 80) do not have the
+fix yet.
 
 ## GPU (AGX G17C, Mesa Borealis)
 
@@ -361,9 +374,11 @@ Scripts:
 
 ## Still owed
 
-- Fixes for the four Vulkan CTS failures that reproduce on their own
-  (mesa#3432 to mesa#3435), and a re-run once they land.
-- The JPEG fix in a package kernel (#7243), and ProRes
+- The four Vulkan CTS failures that reproduce on their own: mesa#3432 and
+  mesa#3435 are fixed upstream (mesa#3441, mesa#3444), mesa#3434 has a fix in
+  review (mesa#3447), and mesa#3433 has none yet. A re-run once they reach a
+  Mesa package.
+- The JPEG fix in a package kernel (#7243 is in `main`, not in 7.3.0-80), and ProRes
   above 1080p and through an application (no ffmpeg or GStreamer element
   drives the ProRes engine yet).
 - ANE models larger than 0.5B parameters (for example vane's Qwen3-1.7B
