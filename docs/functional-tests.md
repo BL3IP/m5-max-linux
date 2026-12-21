@@ -146,8 +146,9 @@ compiler (Lean 4.35.0) compiled six of its reference FP16 ONNX models for
 `h17` on an x86 build host, and its simulator wrote the expected output for a
 fixed random input. The statically linked arm64 `vane-runner` then ran each
 compiled chain on the M5 Max: 2 warm-up runs, then 20 timed runs, with
-`--max-ulp 0` (no tolerance). The M5 was running kernel
-`7.3.0-80.fc45.aurora` for this test.
+`--max-ulp 0` (no tolerance), on the package kernel
+`7.3.0-78.fc45.aurora`. All six programs pass `vane validate --check-tasks`
+(1 to 39 tasks each).
 
 | Model | Output vs simulator | Repeatable over 20 runs | Median latency | p95 |
 |---|---|---|---:|---:|
@@ -158,8 +159,9 @@ compiled chain on the M5 Max: 2 warm-up runs, then 20 timed runs, with
 | ResNet-18 (compact) | byte-identical | yes | 0.148 ms | 0.199 ms |
 | DnCNN-20 | byte-identical | yes | 0.154 ms | 0.196 ms |
 
-The kernel log shows only the driver's normal `H17 LOAD`, `CREATE` and
-`TERMINATE and UNLOAD` lines per program, and no faults. These are small
+`journalctl -k -p warning` has no entries for the run window; the driver
+logged only its normal `H17 LOAD`, `CREATE` and `TERMINATE and UNLOAD`
+lines (27). These are small
 reference models, so the latencies mostly measure the submit path rather than
 ANE throughput. Raw results are in
 [`j714c-ane-vane-20261221.tsv`](../data/bench/j714c-ane-vane-20261221.tsv).
