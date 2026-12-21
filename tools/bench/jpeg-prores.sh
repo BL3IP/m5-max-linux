@@ -10,7 +10,8 @@
 #                           shifts the chroma plane.
 #   JPEG output is full-range, so compare raw planes without range conversion.
 # JPEG decode is only run one frame at a time: a looped decode (--stream-loop) can
-# leave the JPEG DART timing out (aurora-silicon/linux#7238).
+# leave the JPEG DART timing out on kernels without the fix in aurora-silicon/linux#7243
+# (#7238); jpeg-streamoff.sh tests that case.
 set -u
 W=/var/tmp/media; mkdir -p $W; cd $W
 # node NAME [PLATFORM-DEVICE]: the first JPEG engine is 2281000000.jpeg.

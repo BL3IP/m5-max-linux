@@ -5,8 +5,9 @@ J714c (M5 Max, 18 CPUs, 128 GB), Aurora Fedora Remix 45, package kernel
 2026-12-21. Scripts are in [`tools/bench/`](../tools/bench), raw results in
 [`data/bench/`](../data/bench). Each run checks the kernel log afterwards for
 new fault, timeout, reset or IOMMU lines: there were none in any run below,
-except the looped JPEG decode described under
-[JPEG and ProRes engines](#jpeg-and-prores-engines).
+except the looped JPEG decode on the package kernel described under
+[JPEG and ProRes engines](#jpeg-and-prores-engines) (fixed in a pending
+upstream change).
 
 ## NVMe (APPLE SSD AP2048Z, `apple-nvme`)
 
@@ -103,6 +104,7 @@ too short is never queued, and the encoder returns an empty buffer.
 | JPEG encode (`apple-jpeg`) | quality 75 / 95 | 77.6 / 143.0 KB, PSNR-Y 43.4 / 55.2 dB against the source |
 | JPEG encode | 240 frames, q90 | 887 fps; every frame decodes in ffmpeg |
 | JPEG decode (`apple-jpeg-dec`) | one frame, against ffmpeg's decoder | 77.5 dB PSNR-Y (IDCT rounding) |
+| JPEG decode, with the #7243 fix | 240 frames, to a file | 804–816 fps; looped frames byte-identical to a single decode |
 | ProRes encode (`apple-prores`) | Proxy / LT / 422 / HQ from NV16 | 96 / 219 / 281 / 378 KB; 40.8 / 60.8 / 65.9 / 74.2 dB average PSNR |
 | ProRes encode | 4444 / 4444 XQ from NV24 | 575 / 598 KB, 4:4:4 10-bit; 73.2 / 74.0 dB |
 | ProRes decode (`apple-prores-decode`) | the HQ frame | identical to the source frame (every sample); Proxy decodes to the same 40.8 dB as ffmpeg's decoder |
@@ -119,8 +121,19 @@ buffers until a reboot. In one boot, using the second JPEG engine afterwards
 reset the Mac. Single-frame decodes (48 runs) and looped encodes were clean.
 Reported as
 [aurora-silicon/linux#7238](https://github.com/aurora-silicon/linux/issues/7238).
-The script only runs single-frame JPEG decodes for that reason, so it has no
-JPEG decode rate.
+
+**Cause and fix:** STREAMOFF reset the engine while a job of the same stream
+was still running, so vb2 unmapped buffers the engine still had DMA
+outstanding on, and the DART could not invalidate them. ftrace shows a job
+starting, STREAMOFF 0.4 ms later, and the reset at once. Suspend and unbind
+already waited for the running job; STREAMOFF now does the same
+([aurora-silicon/linux#7243](https://github.com/aurora-silicon/linux/pull/7243),
+with a KUnit case that fails without it). On a dev kernel with the fix, over
+two boots, [`jpeg-streamoff.sh`](../tools/bench/jpeg-streamoff.sh) stopped
+300 looped decodes mid-queue on the first engine and 40 on the second with
+no DART timeout. The decode rate in the table comes from that kernel.
+[`jpeg-prores.sh`](../tools/bench/jpeg-prores.sh) still only runs
+single-frame decodes, because the package kernel does not have the fix yet.
 
 ## GPU (AGX G17C, Mesa Borealis)
 
@@ -197,7 +210,7 @@ ANE throughput. Reported upstream in
 ## Still owed
 
 - The Vulkan CTS for the feature list above.
-- JPEG decode throughput (after #7238), the second JPEG engine, and ProRes
+- The JPEG fix in a package kernel (#7243), and ProRes
   above 1080p and through an application (no ffmpeg or GStreamer element
   drives the ProRes engine yet).
 - ANE throughput with a larger model (for example one of `vane`'s exported
