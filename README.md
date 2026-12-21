@@ -18,7 +18,7 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 | CPU thermal: fans stay at minimum under CPU load | ⚠️ open: [issue #7194](https://github.com/aurora-silicon/linux/issues/7194), DT prerequisite merged in [PR #7205](https://github.com/aurora-silicon/linux/pull/7205) | [docs/thermal.md](docs/thermal.md) |
 | External display, Thunderbolt, audio playback, Touch ID, suspend | not tested yet | |
 | Feature coverage against my 449-block bring-up spec | 352 present (262 still need a functional test), 56 partial, 7 gap | [docs/coverage.md](docs/coverage.md) |
-| Kernel config: Fedora package vs `aurora_defconfig` (KASLR, MGLRU, sched_ext, crash dump) | +12 audit checks, no regressions, no measurable cost; reported in [fedora-aurora#1026](https://github.com/aurora-silicon/fedora-aurora/issues/1026) | [docs/kernel-config.md](docs/kernel-config.md) |
+| Kernel config: Fedora package vs `aurora_defconfig` (KASLR, MGLRU, sched_ext, crash dump) | +12 audit checks, no regressions, no measurable cost; reported in [fedora-aurora#1026](https://github.com/aurora-silicon/fedora-aurora/issues/1026), fix in [#1027](https://github.com/aurora-silicon/fedora-aurora/pull/1027) | [docs/kernel-config.md](docs/kernel-config.md) |
 
 ## Layout
 

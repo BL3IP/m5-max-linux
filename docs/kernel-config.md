@@ -2,7 +2,7 @@
 
 Aurora's Fedora kernel package (`kernel-aurora`) is built from its own base config, not from linux's `arch/arm64/configs/aurora_defconfig`. On 7.3.0-78 that base leaves off several features that both `aurora_defconfig` and stock Fedora 45 enable: KASLR, MGLRU, sched_ext, crash dumps, livepatch, fs-verity, memory-failure handling, AF_XDP, I/O latency cgroups and hardened usercopy.
 
-Reported upstream: [aurora-silicon/fedora-aurora#1026](https://github.com/aurora-silicon/fedora-aurora/issues/1026).
+Reported upstream in [aurora-silicon/fedora-aurora#1026](https://github.com/aurora-silicon/fedora-aurora/issues/1026); fix in [#1027](https://github.com/aurora-silicon/fedora-aurora/pull/1027), tested on J714c with exactly those options (`KFRAG`).
 
 ## A/B on J714c (2026-12-21)
 
