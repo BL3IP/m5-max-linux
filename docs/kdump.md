@@ -4,8 +4,14 @@ kdump works on this Mac with two changes that are not in a package kernel yet:
 `CRASH_DUMP` (off in the 7.3.0-80 package config, turned on by
 [fedora-aurora#1027](https://github.com/aurora-silicon/fedora-aurora/pull/1027)) and
 the crash-kernel fix in [linux#7330](https://github.com/aurora-silicon/linux/pull/7330)
-(open). With both, a forced panic saves a full vmcore and the Mac boots again by
-itself about half a minute later.
+(merged into Aurora `main` on 2026-12-21 as a09aaf6da423; the package kernel is pinned
+to an older 7.3 commit, so it arrives with a later pin). With both, a forced panic saves
+a full vmcore and the Mac boots again by itself about half a minute later.
+
+The 7.3.0-81 test package from #1027 (`CRASH_DUMP` on, without the fix) boots as the
+default kernel with kdump active: 576 MB reserved, `kexec_crash_loaded` 1, the kdump
+initramfs built. It was not crashed, because without #7330 its crash kernel stops at the
+display DART.
 
 ## The problem
 
@@ -74,9 +80,8 @@ This crashes the Mac on purpose. Save your work first.
 # on the Mac, first: adds crashkernel= to the installed kernels' boot entries
 sudo dnf install aurora-platform-kdump
 
-# on the build host: #7330 on top of main (once it is merged, build origin/main), CRASH_DUMP on
-git -C ~/m5-bringup/upstream/aurora-linux-wt fetch origin +pull/7330/head:pr-7330
-M5=user@mac KFRAG=$PWD/data/kdump.config scripts/m5dev_kernel.sh build pr-7330
+# on the build host: Aurora main (it has #7330), CRASH_DUMP on
+M5=user@mac KFRAG=$PWD/data/kdump.config scripts/m5dev_kernel.sh build origin/main
 M5=user@mac scripts/m5dev_kernel.sh deploy   # copies the running entry's options, crashkernel= included
 M5=user@mac scripts/m5dev_kernel.sh boot     # one-shot; the package kernel stays the default
 
