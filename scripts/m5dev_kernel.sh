@@ -10,6 +10,8 @@
 #
 # KCONFIG=running (default) starts from the M5's running kernel config;
 # KCONFIG=<name>_defconfig (e.g. aurora_defconfig) starts from that in-tree defconfig.
+# KFRAG=/path/<name>.config merges a config fragment on top and fails the build if
+# Kconfig drops any option it asks for.
 set -euo pipefail
 
 M5=${M5:?set M5=user@host of the target Mac (SSH key login)}
@@ -35,12 +37,21 @@ build() {
 		$MK "$kc" >/dev/null
 		tag="${kc%_defconfig}-"
 	fi
+	if [ -n "${KFRAG:-}" ]; then
+		log "fragment: $KFRAG"
+		"$SRC/scripts/kconfig/merge_config.sh" -m -O "$KOUT" "$KOUT/.config" "$KFRAG" >/dev/null
+		local frag; frag=$(basename "$KFRAG"); tag="$tag${frag%.config}-"
+	fi
 	log "LOCALVERSION=-m5dev-$tag$rev"
 	"$SRC/scripts/config" --file "$KOUT/.config" \
 		--set-str LOCALVERSION "-m5dev-$tag$rev" -d LOCALVERSION_AUTO \
 		-d MODULE_SIG_FORCE -d MODULE_SIG_ALL --set-str MODULE_SIG_KEY "" \
 		--set-str SYSTEM_TRUSTED_KEYS "" --set-str SYSTEM_REVOCATION_KEYS ""
 	$MK olddefconfig >/dev/null
+	if [ -n "${KFRAG:-}" ]; then
+		local dropped; dropped=$(grep -E '^(CONFIG_|# CONFIG_)' "$KFRAG" | grep -vxFf "$KOUT/.config" || true)
+		[ -z "$dropped" ] || { echo "Kconfig dropped requested options:"; echo "$dropped"; exit 1; }
+	fi
 	log "build Image modules dtbs @ $rev"
 	$MK Image modules apple/t6050-j714c.dtb >"$KOUT/build.log" 2>&1 || {
 		tail -30 "$KOUT/build.log"; exit 1; }
