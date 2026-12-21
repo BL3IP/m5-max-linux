@@ -17,29 +17,31 @@ Where Linux on the 14" M5 Max stands against my bring-up spec: 449 feature block
 
 ## Result (kernel 7.3.0-78 package config, 2026-12-21)
 
+Wi-Fi 7 is measured by the link in use (`iw link`), not only by the advertised capabilities.
+
 | Area | Blocks | Present | Present, functional test owed | Partial | Gap | Tooling / host | Other |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| I Boot & firmware | 46 | 17 | 21 | 7 | 1 | 0 | 0 |
+| I Boot & firmware | 46 | 17 | 23 | 5 | 1 | 0 | 0 |
 | II CPU | 24 | 14 | 6 | 2 | 2 | 0 | 0 |
-| III Power, thermal, battery | 48 | 5 | 39 | 4 | 0 | 0 | 0 |
+| III Power, thermal, battery | 48 | 5 | 40 | 3 | 0 | 0 | 0 |
 | IV Interrupts, timers, scheduling | 21 | 5 | 10 | 6 | 0 | 0 | 0 |
 | V Memory | 45 | 17 | 22 | 6 | 0 | 0 | 0 |
 | VI Storage | 24 | 8 | 10 | 6 | 0 | 0 | 0 |
-| VII PCIe, USB, Thunderbolt | 32 | 0 | 28 | 4 | 0 | 0 | 0 |
+| VII PCIe, USB, Thunderbolt | 32 | 0 | 30 | 2 | 0 | 0 | 0 |
 | VIII Display | 42 | 1 | 41 | 0 | 0 | 0 | 0 |
 | IX GPU, media, ANE | 45 | 0 | 41 | 4 | 0 | 0 | 0 |
 | X Audio | 16 | 0 | 15 | 1 | 0 | 0 | 0 |
-| XI Input, wireless, security, camera, sensors | 34 | 0 | 25 | 8 | 0 | 0 | 1 |
+| XI Input, wireless, security, camera, sensors | 34 | 0 | 31 | 2 | 0 | 0 | 1 |
 | XII Toolchain, kernel ops, networking | 46 | 17 | 4 | 8 | 3 | 14 | 0 |
 | Matched only by a named kernel option or Vulkan extension | 7 | 6 | 0 | 0 | 1 | 0 | 0 |
 | Not named in the sources | 19 | 0 | 0 | 0 | 0 | 0 | 19 |
-| **Total** | **449** | **90** | **262** | **56** | **7** | **14** | **20** |
+| **Total** | **449** | **90** | **273** | **45** | **7** | **14** | **20** |
 
 ## What holds blocks back
 
 | Gap | Blocks | Cause | Next step |
 |---|---:|---|---|
-| Wi-Fi 7 (EHT) not advertised | 13 | The Wi-Fi driver registers HE (Wi-Fi 6) capabilities only | Driver work; check what the firmware reports |
+| Wi-Fi 7: EHT not advertised to the kernel; no 320 MHz or MLO | 2 | The link already runs EHT (`EHT-MCS 9-10`, 160 MHz, 6 GHz) at the same rate and throughput as macOS, but the firmware's capability reply has no EHT element, so `iw phy` shows Wi-Fi 6 only | Reported with macOS/Linux data on [aurora-silicon/linux#4730](https://github.com/aurora-silicon/linux/issues/4730#issuecomment-7902021628) |
 | Crash capture: kdump, crash dumps, pstore backend | 12 | `CRASH_DUMP` off in the package config; no pstore backend; kdump not set up | Aurora has Apple crash-kernel support on `main` (#1200) |
 | Kernel options off in the Fedora package config | ~25 | The package builds from an older base config, not Aurora's `aurora_defconfig`, which already enables KASLR, MGLRU, sched_ext, livepatch, fs-verity, hardened usercopy, memory-failure handling and AF_XDP | Same-source A/B: the package config vs `aurora_defconfig` |
 | Hardware PTP clock | 4 | No PTP clock exposed | Needs a NIC with hardware timestamping (USB/TB) |

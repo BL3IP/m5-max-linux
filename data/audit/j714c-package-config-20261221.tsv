@@ -1,5 +1,5 @@
 I-model	I	info	device-tree model	Apple MacBook Pro (14-inch, M5 Max, 2026)
-I-kernel	I	info	kernel	7.3.0-m5dev-4c95123e1579+
+I-kernel	I	info	kernel	7.3.0-78.fc45.aurora.aarch64
 I-efi	I	pass	EFI runtime / efivarfs	/sys/firmware/efi/efivars
 I-bls	I	pass	BLS boot entries	2
 I-stage2	I	pass	aurora Stage 2 commit service	enabled
@@ -45,7 +45,7 @@ III-cpuidle	III	pass	cpuidle states	2
 III-profile	III	pass	platform profile	balanced
 III-tz	III	pass	thermal zones	3
 III-fans	III	pass	fan rpm via hwmon	0
-III-power	III	pass	system power sensor	/sys/class/hwmon/hwmon2/power1_input
+III-power	III	pass	system power sensor	/sys/class/hwmon/hwmon1/power1_input
 III-bat	III	pass	battery	Battery
 III-batcap	III	pass	battery capacity %	100
 III-chglimit	III	pass	charge limit control	/sys/class/power_supply/macsmc-battery/charge_control_end_threshold
@@ -65,7 +65,7 @@ cfg-NO_HZ_FULL	IV	pass	CONFIG_NO_HZ_FULL	CONFIG_NO_HZ_FULL=y
 cfg-PREEMPT_DYNAMIC	IV	pass	CONFIG_PREEMPT_DYNAMIC	CONFIG_PREEMPT_DYNAMIC=y
 cfg-SCHED_CLASS_EXT	IV	fail	CONFIG_SCHED_CLASS_EXT	
 IV-rtkit	IV	pass	rtkit-daemon	active
-V-mem	V	info	MemTotal	MemTotal:       128093520 kB
+V-mem	V	info	MemTotal	MemTotal:       128094064 kB
 V-iommu	V	pass	IOMMU (DART) instances	37
 V-mglru	V	fail	MGLRU enabled	
 V-zram	V	pass	zram swap	/dev/zram0
@@ -108,12 +108,13 @@ IX-mesa	IX	info	Mesa	mesa-aurora-dri-drivers-27.0.0-12.fc45.aurora.aarch64
 X-cards	X	pass	ALSA cards	2
 X-cardnames	X	info	ALSA card names	[AppleJ714Mic   ] [AppleJ714      ] 
 X-ssd	X	pass	speaker protection daemon	active
-X-pw	X	pass	PipeWire running	3843
+X-pw	X	pass	PipeWire running	3961
 XI-kbd	XI	pass	internal keyboard	N: Name="Apple MTP keyboard"
 XI-tp	XI	pass	trackpad	N: Name="Apple MTP multi-touch Force Click"
 XI-kbdbl	XI	pass	keyboard backlight	/sys/class/leds/kbd_backlight
 XI-wifi	XI	pass	Wi-Fi interface	phy0
-XI-wifi7	XI	fail	Wi-Fi 7 (EHT) capability	
+XI-wifi7	XI	pass	Wi-Fi 7 (EHT) link in use	160MHz EHT-MCS 8
+XI-wifi7cap	XI	fail	EHT advertised to cfg80211 (iw phy)	
 XI-bt	XI	pass	Bluetooth controller	hci0
 XI-fp	XI	pass	fingerprint reader (Touch ID)	found 1 devices
 XI-cam	XI	pass	camera via libcamera/V4L2	MacBook Pro Camera (platform:580000000.isp):
@@ -135,7 +136,7 @@ cfg-SECURITY_LANDLOCK	XII	pass	CONFIG_SECURITY_LANDLOCK	CONFIG_SECURITY_LANDLOCK
 cfg-SECCOMP_FILTER	XII	pass	CONFIG_SECCOMP_FILTER	CONFIG_SECCOMP_FILTER=y
 XII-kdump	XII	fail	kdump service	inactive
 XII-pstore	XII	fail	pstore backend	
-XII-psi	XII	pass	PSI	some avg10=0.00 avg60=0.00 avg300=0.00 total=6821467
+XII-psi	XII	pass	PSI	some avg10=0.00 avg60=0.01 avg300=0.00 total=256079
 XII-oomd	XII	pass	systemd-oomd	active
 cfg-TCP_CONG_BBR	XII	pass	CONFIG_TCP_CONG_BBR	CONFIG_TCP_CONG_BBR=m
 XII-cc-tcp	XII	info	TCP congestion control in use	cubic
@@ -160,5 +161,5 @@ cfg-IOSCHED_BFQ	VI	pass	CONFIG_IOSCHED_BFQ	CONFIG_IOSCHED_BFQ=y
 cfg-KASAN	XII	fail	CONFIG_KASAN	
 cfg-UBSAN	XII	fail	CONFIG_UBSAN	
 cfg-KSTACK_ERASE	XII	fail	CONFIG_KSTACK_ERASE	
-I-boottime	I	info	boot time	Startup finished in 451ms (kernel) + 2.616s (initrd) + 6.278s (userspace) = 9.345s 
+I-boottime	I	info	boot time	Startup finished in 462ms (kernel) + 2.751s (initrd) + 5.920s (userspace) = 9.134s 
 III-pmic	III	pass	SPMI PMIC devices	8
