@@ -17,6 +17,7 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 | GPU (Vulkan 1.4), internal display, NVMe, Wi-Fi 7, keyboard/trackpad | ✅ works | same |
 | CPU thermal: fans stay at minimum under CPU load | ⚠️ open: [issue #7194](https://github.com/aurora-silicon/linux/issues/7194), DT prerequisite in [PR #7205](https://github.com/aurora-silicon/linux/pull/7205) | [docs/thermal.md](docs/thermal.md) |
 | External display, Thunderbolt, audio playback, Touch ID, suspend | not tested yet | |
+| Feature coverage against my 449-block bring-up spec | 352 present (262 still need a functional test), 56 partial, 7 gap | [docs/coverage.md](docs/coverage.md) |
 
 ## Layout
 
@@ -26,6 +27,8 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 | `scripts/build_aurora.sh` | Build aura (stage 1, stage 2, dev) and an Aurora kernel + DTB from source, with a SHA-256 manifest |
 | `scripts/m5dev_kernel.sh` | Build a kernel from the target's own running config and stage it as a **non-default, one-shot** GRUB entry; the installed kernel stays the fallback |
 | `scripts/m5_dtb_trial.sh` | Try a modified board DTB through Aurora's **aura-try** Stage 2 trial, which falls back automatically if the boot fails; `restore` undoes it |
+| `tools/m5-audit.sh` | Read-only audit (~160 checks) of CPU features, kernel options, drivers, devices and services; TSV output |
+| `tools/smcread.c` | Reads SMC fan, temperature and power keys on macOS, for Linux/macOS comparisons |
 | `tools/thermlog.sh` | Run an all-core load and sample SoC temperature, fans, power, clocks and cooling states to CSV |
 | `patches/` | Device-tree changes, as tested here before going upstream |
 | `data/thermal/` | Raw CSVs behind every number in `docs/` |
