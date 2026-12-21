@@ -1,0 +1,18 @@
+# J714c, kernel 7.3.0-78.fc45.aurora, v4l-utils 1.32.0, ffmpeg 9.0.2, 2026-12-21. Script: tools/bench/jpeg-prores.sh
+# 1920x1080 ffmpeg testsrc2 frame. PSNR against the source frame unless noted; JPEG compared plane by plane (full range).
+# ProRes profile control: 0 Proxy, 1 LT, 2 422, 3 HQ (NV16 in), 4 4444, 5 4444 XQ (NV24 in). Rates: one frame looped 240 times through v4l2-ctl into a file.
+jpeg-enc	q75	77578 B	PSNR y:43.356222 u:40.097330 v:38.277148 average:41.435102
+jpeg-enc	q95	143002 B	PSNR y:55.167927 u:50.388944 v:50.679143 average:53.029879
+jpeg-dec	vs ffmpeg decode	PSNR y:77.470681 u:74.887280 v:75.706172 average:76.610643
+prores-enc	profile 0	96478 B	PSNR y:39.735117 u:44.879974 v:40.436498 average:40.763354
+prores-enc	profile 1	219116 B	PSNR y:60.975977 u:60.842633 v:60.581737 average:60.841069
+prores-enc	profile 2	280638 B	PSNR y:66.558369 u:65.330763 v:65.209799 average:65.866503
+prores-enc	profile 3	378194 B	PSNR y:75.504791 u:73.536855 v:72.929751 average:74.215545
+prores-enc	profile 4	574774 B	PSNR y:75.504791 u:72.246573 v:72.410644 average:73.152470
+prores-enc	profile 5	597815 B	PSNR y:87.854131 u:72.246573 v:72.410644 average:74.028338
+prores-dec	profile 0 vs source	PSNR y:39.738332 u:44.889518 v:40.439743 average:40.767190
+prores-dec	profile 3 vs source	PSNR y:inf u:inf v:inf average:inf
+rate	jpeg-enc q90 1080p	886.8 fps, 26953200 B out
+rate	prores-enc 422 HQ 1080p	2725.4 fps, 90766560 B out
+rate	prores-dec 422 HQ 1080p	2078.4 fps, 1002700800 B out
+dmesg-new	(none)

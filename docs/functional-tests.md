@@ -4,7 +4,9 @@ J714c (M5 Max, 18 CPUs, 128 GB), Aurora Fedora Remix 45, package kernel
 `7.3.0-78.fc45.aurora`, Mesa `27.0.0-devel` (Borealis), all tests on
 2026-12-21. Scripts are in [`tools/bench/`](../tools/bench), raw results in
 [`data/bench/`](../data/bench). Each run checks the kernel log afterwards for
-new fault, timeout, reset or IOMMU lines: there were none in any run below.
+new fault, timeout, reset or IOMMU lines: there were none in any run below,
+except the looped JPEG decode described under
+[JPEG and ProRes engines](#jpeg-and-prores-engines).
 
 ## NVMe (APPLE SSD AP2048Z, `apple-nvme`)
 
@@ -88,12 +90,37 @@ realtime, cpu-used 8) 62 fps, AV1 (`SVT-AV1` preset 10) 105 fps.
 
 ### JPEG and ProRes engines
 
-The JPEG decoder (`apple-jpeg-dec`) decoded a 1080p JPEG through `v4l2-ctl`
-streaming to NV12 at 77.5 dB PSNR-Y against ffmpeg's decoder; the difference
-is IDCT rounding. In the same test the JPEG encoder (`apple-jpeg`) returned
-an empty buffer. The ProRes encoder and decoder show their formats
-(4:2:2/4:4:4, 8/16-bit, ProRes RAW decode), but no ffmpeg or GStreamer
-element drives them yet, so they are not benchmarked here.
+Driven through `v4l2-ctl` on a 1080p `testsrc2` frame
+([`jpeg-prores.sh`](../tools/bench/jpeg-prores.sh), results in
+[`j714c-jpeg-prores-20261221.tsv`](../data/bench/j714c-jpeg-prores-20261221.tsv)).
+Both encoders only queue a raw frame that fills the driver's `sizeimage`. The
+chroma plane follows the 1080 luma rows directly, and the padding goes at the
+end (3,118,080 B for JPEG NV12, 4,177,920 B for ProRes NV16). A frame that is
+too short is never queued, and the encoder returns an empty buffer.
+
+| Engine | Test | Result |
+|---|---|---|
+| JPEG encode (`apple-jpeg`) | quality 75 / 95 | 77.6 / 143.0 KB, PSNR-Y 43.4 / 55.2 dB against the source |
+| JPEG encode | 240 frames, q90 | 887 fps; every frame decodes in ffmpeg |
+| JPEG decode (`apple-jpeg-dec`) | one frame, against ffmpeg's decoder | 77.5 dB PSNR-Y (IDCT rounding) |
+| ProRes encode (`apple-prores`) | Proxy / LT / 422 / HQ from NV16 | 96 / 219 / 281 / 378 KB; 40.8 / 60.8 / 65.9 / 74.2 dB average PSNR |
+| ProRes encode | 4444 / 4444 XQ from NV24 | 575 / 598 KB, 4:4:4 10-bit; 73.2 / 74.0 dB |
+| ProRes decode (`apple-prores-decode`) | the HQ frame | identical to the source frame (every sample); Proxy decodes to the same 40.8 dB as ffmpeg's decoder |
+| ProRes encode / decode | 240 frames, HQ | 2,725 / 2,078 fps (written to a file; every output byte accounted for) |
+
+The 16-bit decode format (`P216`) matches ffmpeg's 10-bit decode to within
+one step for 99.99 % of samples (Proxy frame; largest difference 4). 4444 profiles need 4:4:4 input: from NV16
+they produce the same stream as 422.
+
+**Fault found:** stopping a JPEG decode while more JPEGs are still queued
+(`v4l2-ctl --stream-loop`) left the engine's DART timing out on TLB
+invalidation in 7 of 9 attempts. After that the engine could not allocate
+buffers until a reboot. In one boot, using the second JPEG engine afterwards
+reset the Mac. Single-frame decodes (48 runs) and looped encodes were clean.
+Reported as
+[aurora-silicon/linux#7238](https://github.com/aurora-silicon/linux/issues/7238).
+The script only runs single-frame JPEG decodes for that reason, so it has no
+JPEG decode rate.
 
 ## GPU (AGX G17C, Mesa Borealis)
 
@@ -169,7 +196,9 @@ ANE throughput. Reported upstream in
 
 ## Still owed
 
-- JPEG encode, ProRes encode/decode, and the Vulkan CTS for the feature list
-  above.
+- The Vulkan CTS for the feature list above.
+- JPEG decode throughput (after #7238), the second JPEG engine, and ProRes
+  above 1080p and through an application (no ffmpeg or GStreamer element
+  drives the ProRes engine yet).
 - ANE throughput with a larger model (for example one of `vane`'s exported
   LLM decoders).
