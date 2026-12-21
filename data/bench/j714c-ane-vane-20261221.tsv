@@ -1,0 +1,7 @@
+model	input_bytes	output_bytes	output_vs_simulator	repeatable	runs	min_ms	median_ms	p95_ms
+relu_fp16	8192	8192	byte-identical	true	20	0.088	0.129	0.199
+mobilenet_v3_compact_fp16	3072	640	byte-identical	true	20	0.087	0.160	0.196
+inception_compact_fp16	3072	640	byte-identical	true	20	0.098	0.181	0.200
+mobilenetv2_compact_fp16	5376	1024	byte-identical	true	20	0.101	0.180	0.209
+resnet18_compact_fp16	301056	1024	byte-identical	true	20	0.096	0.148	0.199
+dncnn20_fp16	6144	6144	byte-identical	true	20	0.097	0.154	0.196

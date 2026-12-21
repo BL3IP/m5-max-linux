@@ -137,13 +137,36 @@ NV_coopmat2`.
 A greedy 48-token completion produced byte-identical text on the GPU and on
 the CPU.
 
+## Neural Engine (H17, `ane_t6021`)
+
+`/dev/accel/accel0` probes as accel/ane ABI 3, chip family 17. The packaged
+`omarchy-ane` userspace has no fixtures for this chip, so the test uses
+[`vane`](https://github.com/aurora-silicon/vane) at `f5eba5db076e`. Its
+compiler (Lean 4.35.0) compiled six of its reference FP16 ONNX models for
+`h17` on an x86 build host, and its simulator wrote the expected output for a
+fixed random input. The statically linked arm64 `vane-runner` then ran each
+compiled chain on the M5 Max: 2 warm-up runs, then 20 timed runs, with
+`--max-ulp 0` (no tolerance). The M5 was running kernel
+`7.3.0-80.fc45.aurora` for this test.
+
+| Model | Output vs simulator | Repeatable over 20 runs | Median latency | p95 |
+|---|---|---|---:|---:|
+| ReLU | byte-identical | yes | 0.129 ms | 0.199 ms |
+| MobileNet V3 (compact) | byte-identical | yes | 0.160 ms | 0.196 ms |
+| Inception (compact) | byte-identical | yes | 0.181 ms | 0.200 ms |
+| MobileNet V2 (compact) | byte-identical | yes | 0.180 ms | 0.209 ms |
+| ResNet-18 (compact) | byte-identical | yes | 0.148 ms | 0.199 ms |
+| DnCNN-20 | byte-identical | yes | 0.154 ms | 0.196 ms |
+
+The kernel log shows only the driver's normal `H17 LOAD`, `CREATE` and
+`TERMINATE and UNLOAD` lines per program, and no faults. These are small
+reference models, so the latencies mostly measure the submit path rather than
+ANE throughput. Raw results are in
+[`j714c-ane-vane-20261221.tsv`](../data/bench/j714c-ane-vane-20261221.tsv).
+
 ## Still owed
 
-- **Neural Engine:** `/dev/accel/accel0` probes as an H17 ANE (ABI 3), but the
-  packaged `omarchy-ane` userspace has no fixtures for this chip. The
-  `vane` compiler builds and compiles six reference ONNX models for H17
-  (ReLU, ResNet-18, MobileNet V2/V3, Inception, DnCNN-20), and its simulator
-  produces their expected outputs. Running them on the M5 Max ANE is the next
-  step.
 - JPEG encode, ProRes encode/decode, and the Vulkan CTS for the feature list
   above.
+- ANE throughput with a larger model (for example one of `vane`'s exported
+  LLM decoders).
