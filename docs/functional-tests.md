@@ -163,7 +163,8 @@ compiled chain on the M5 Max: 2 warm-up runs, then 20 timed runs, with
 logged only its normal `H17 LOAD`, `CREATE` and `TERMINATE and UNLOAD`
 lines (27). These are small
 reference models, so the latencies mostly measure the submit path rather than
-ANE throughput. Raw results are in
+ANE throughput. Reported upstream in
+[vane#213](https://github.com/aurora-silicon/vane/issues/213). Raw results are in
 [`j714c-ane-vane-20261221.tsv`](../data/bench/j714c-ane-vane-20261221.tsv).
 
 ## Still owed
