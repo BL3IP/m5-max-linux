@@ -117,7 +117,8 @@ boot() {
 remove() {
 	local krel=${1:-$(cat "$STAGE/KREL")}
 	case "$krel" in *-m5dev-*) ;; *) echo "refusing: $krel is not a dev kernel"; exit 1;; esac
-	ssh -o BatchMode=yes "$M5" "sudo rm -rf /boot/vmlinuz-$krel /boot/initramfs-$krel.img /boot/config-$krel /boot/System.map-$krel /boot/dtb-$krel /usr/lib/modules/$krel /boot/loader/entries/*-$krel.conf && echo REMOVED $krel"
+	# The entries directory is root-only, so the glob must expand in a root shell.
+	ssh -o BatchMode=yes "$M5" "sudo sh -c 'rm -rf /boot/vmlinuz-$krel /boot/initramfs-$krel.img /boot/config-$krel /boot/System.map-$krel /boot/dtb-$krel /usr/lib/modules/$krel /boot/loader/entries/*-$krel.conf' && ! sudo sh -c 'ls /boot/loader/entries/*-$krel.conf' >/dev/null 2>&1 && echo REMOVED $krel"
 }
 
 cmd=${1:-}; shift || true
