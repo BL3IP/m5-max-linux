@@ -177,6 +177,76 @@ NV_coopmat2`.
 A greedy 48-token completion produced byte-identical text on the GPU and on
 the CPU.
 
+### Vulkan CTS
+
+The full `vulkan-cts-1.4.7.1` mustpass (`vk-default.txt`, 3,215,124 cases)
+ran on the M5 Max with `mesa-aurora-vulkan-drivers-27.0.0-12` (Mesa
+27.0.0-devel git-ff856dd1b1) and kernel `7.3.0-78.fc45.aurora`. It ran
+through deqp-runner 0.24.0 in 16 interleaved slices, 3 h 0 min in all. The
+run was guarded:
+
+- at most two jobs, because `-j 4` hard-locks this GPU
+  ([linux#3621](https://github.com/aurora-silicon/linux/issues/3621));
+- `ray_query.stress` single-threaded
+  ([mesa#543](https://github.com/aurora-silicon/mesa/issues/543));
+- WSI skipped, since the run is headless;
+- the 30 s hardware watchdog armed through systemd, so a hang would reset the
+  machine.
+
+It finished with no hang and no reset.
+
+| Status | Cases |
+|---|---:|
+| Pass | 2,089,777 |
+| Not supported (Skip) | 1,125,037 |
+| Warning (QualityWarning) | 115 |
+| Flake (failed, then passed on retry) | 81 |
+| Crash | 97 |
+| Fail | 13 |
+| Timeout | 4 |
+
+Every one of the 310 cases that did not pass or skip was re-run on its own in
+a fresh process:
+
+| What | Cases | Result alone | Issue |
+|---|---:|---|---|
+| E4M3 cooperative-matrix `reduce_sum_*` | 72 | fails | [mesa#2416](https://github.com/aurora-silicon/mesa/issues/2416), closed as a CTS tolerance bug |
+| Cooperative-matrix 64-bit indexing with a tensor layout | 9 | fails at element 0x3FFFFFFC, the 4 GiB boundary; row-major passes | [mesa#3432](https://github.com/aurora-silicon/mesa/issues/3432) |
+| graphicsfuzz `cov-nested-loops-while-min-iterator-condition-always-false` | 1 | the AGX3 binary packer refuses the fragment shader | [mesa#3433](https://github.com/aurora-silicon/mesa/issues/3433) |
+| `shader_quad_control.divergent_condition` | 1 | fails | [mesa#3434](https://github.com/aurora-silicon/mesa/issues/3434) |
+| `pipeline.no_queues.*.mesh` | 3 | SIGSEGV or hang in `hk_compile_shader_impl` | [mesa#3435](https://github.com/aurora-silicon/mesa/issues/3435) |
+| `ray_tracing_pipeline.build.cpu.level_instances.*_1048576_1_1` | 2 | pass in 291 s and 308 s; the host-side build is single-threaded and only exceeded the 120 s timeout | |
+| `api.driver_properties.conformance_version`, `driver_id_match` | 2 | expected: the driver reports conformance 0.0.0.0 and an ID the CTS does not list | |
+| Multi-queue synchronization (timeline, binary, fence) | 92 | pass | |
+| `glsl.texture_functions.textureProj*Offset` | 9 | pass; all 1,870 such cases also passed 3 times at `-j 2` | |
+| `copy_and_blit.use_after_copy` r8g8b8 1024×1024, `dynamic_rendering` random | 4 | pass | |
+| QualityWarnings (pipeline cache, global priority, allocation callbacks) | 115 | warnings, not failures | |
+
+Two notes on the table:
+
+- **The multi-queue synchronization failures** look like the cross-case
+  interaction in
+  [mesa#2423](https://github.com/aurora-silicon/mesa/issues/2423). That
+  issue was closed as fixed by linux#5578, which kernel 78 already includes.
+  The difference here is that these are rare (92 of 29,497 multi-queue cases) and
+  never reproduce alone.
+- **One GPU fault in the whole run:** the r8g8b8 `use_after_copy` case got
+  `VK_ERROR_DEVICE_LOST`. The kernel logged a GPU page fault on a write,
+  blamed that queue, and recovered the GPU by itself (`recovery gen=1 …
+  resumed`). The case passed on retry and when run alone.
+
+Per-slice counts and every non-passing case with its re-run result:
+[`j714c-vulkan-cts-slices-20261221.tsv`](../data/bench/j714c-vulkan-cts-slices-20261221.tsv),
+[`j714c-vulkan-cts-nonpass-20261221.tsv`](../data/bench/j714c-vulkan-cts-nonpass-20261221.tsv).
+Scripts:
+
+- [`cts-build.sh`](../tools/bench/cts-build.sh) builds deqp-vk and
+  deqp-runner on the M5.
+- [`cts-run.sh`](../tools/bench/cts-run.sh) is the guarded runner.
+- [`cts-full.sh`](../tools/bench/cts-full.sh) runs the 16 slices and can be
+  resumed.
+- [`cts-summary.py`](../tools/bench/cts-summary.py) merges the slices.
+
 ## Neural Engine (H17, `ane_t6021`)
 
 `/dev/accel/accel0` probes as accel/ane ABI 3, chip family 17. The packaged
@@ -291,7 +361,8 @@ Scripts:
 
 ## Still owed
 
-- The Vulkan CTS for the feature list above.
+- Fixes for the four Vulkan CTS failures that reproduce on their own
+  (mesa#3432 to mesa#3435), and a re-run once they land.
 - The JPEG fix in a package kernel (#7243), and ProRes
   above 1080p and through an application (no ffmpeg or GStreamer element
   drives the ProRes engine yet).

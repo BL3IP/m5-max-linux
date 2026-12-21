@@ -19,7 +19,7 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 | External display, Thunderbolt, audio playback, Touch ID, suspend | not tested yet | |
 | Feature coverage against my 449-block bring-up spec | 352 present (262 still need a functional test), 56 partial, 7 gap | [docs/coverage.md](docs/coverage.md) |
 | Kernel config: Fedora package vs `aurora_defconfig` (KASLR, MGLRU, sched_ext, crash dump) | +12 audit checks, no regressions, no measurable cost; reported in [fedora-aurora#1026](https://github.com/aurora-silicon/fedora-aurora/issues/1026), fix in [#1027](https://github.com/aurora-silicon/fedora-aurora/pull/1027) | [docs/kernel-config.md](docs/kernel-config.md) |
-| NVMe, video decode/encode (AVD/AVE), JPEG and ProRes engines, GPU (Vulkan/GL/OpenCL, llama.cpp), Neural Engine | ✅ 9 GB/s read; every AVD frame bit-exact (H.264/HEVC/VP9/AV1, 8+10-bit); AVE limited to 2 encode sessions; ProRes decode exact, all six profiles encode; JPEG decode 816 fps with the STREAMOFF fix ([linux#7243](https://github.com/aurora-silicon/linux/pull/7243)) for the DART fault in [linux#7238](https://github.com/aurora-silicon/linux/issues/7238); vkmark 31112, 16 TFLOPS fp32; ANE runs six `vane` models byte-identical to its simulator, and Qwen2.5-0.5B-Instruct at 41–45 tok/s with every tested real-weight chain bit-exact | [docs/functional-tests.md](docs/functional-tests.md) |
+| NVMe, video decode/encode (AVD/AVE), JPEG and ProRes engines, GPU (Vulkan/GL/OpenCL, llama.cpp), Neural Engine | ✅ 9 GB/s read; every AVD frame bit-exact (H.264/HEVC/VP9/AV1, 8+10-bit); AVE limited to 2 encode sessions; ProRes decode exact, all six profiles encode; JPEG decode 816 fps with the STREAMOFF fix ([linux#7243](https://github.com/aurora-silicon/linux/pull/7243)) for the DART fault in [linux#7238](https://github.com/aurora-silicon/linux/issues/7238); vkmark 31112, 16 TFLOPS fp32; full Vulkan CTS 1.4.7.1 (3.2M cases) with no hang, 4 new bugs filed ([mesa#3432](https://github.com/aurora-silicon/mesa/issues/3432)–[#3435](https://github.com/aurora-silicon/mesa/issues/3435)); ANE runs six `vane` models byte-identical to its simulator, and Qwen2.5-0.5B-Instruct at 41–45 tok/s with every tested real-weight chain bit-exact | [docs/functional-tests.md](docs/functional-tests.md) |
 
 ## Layout
 
@@ -34,7 +34,7 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 | `tools/thermlog.sh` | Run an all-core load and sample SoC temperature, fans, power, clocks and cooling states to CSV |
 | `patches/` | Device-tree changes, as tested here before going upstream |
 | `data/thermal/` | Raw CSVs behind every number in `docs/` |
-| `tools/bench/` | NVMe, media and GPU benchmark scripts behind `docs/functional-tests.md` |
+| `tools/bench/` | NVMe, media, GPU, Vulkan CTS and Neural Engine scripts behind `docs/functional-tests.md` |
 | `experimental/m1n1-hv/` | Early route: Linux under the m1n1 hypervisor on a macOS 26.7.4 stub. Only one CPU starts there (the stub needs 27.2+). Kept for reference. |
 
 ## Trying a device-tree change safely
