@@ -4,7 +4,7 @@
 # Run as root for complete results (debugfs, dmesg, battery details). Changes nothing.
 set -u
 export LC_ALL=C
-CFG=/proc/config.gz
+CFG=/proc/config.gz; [ -r "$CFG" ] || CFG=/boot/config-$(uname -r)
 
 row() { printf '%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" "$5"; }
 # chk ID DOMAIN "description" command...: pass when the command succeeds; detail = its first line of output
