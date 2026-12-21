@@ -16,7 +16,8 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 | Boot, all 18 CPUs, cpufreq/idle | ✅ works | [docs/validation-j714c.md](docs/validation-j714c.md) |
 | GPU (Vulkan 1.4), internal display, NVMe, Wi-Fi 7, keyboard/trackpad | ✅ works | same |
 | CPU thermal: fans under sustained CPU load | ✅ fixed in Aurora main by [PR #7262](https://github.com/aurora-silicon/linux/pull/7262), verified here: 63.7 W sustained instead of 45.6 W ([issue #7194](https://github.com/aurora-silicon/linux/issues/7194)); not in package kernel 80 yet | [docs/thermal.md](docs/thermal.md) |
-| External display, Thunderbolt, audio playback, Touch ID, suspend | not tested yet | |
+| Sleep | ✅ deep sleep 20 of 20 cycles: Wi-Fi, USB, NVMe, DARTs, panel, Bluetooth and sound all come back; resume 37 ms. ⚠️ s2idle ends at once on the adapter because Wake-on-WLAN `any` is armed ([linux#7345](https://github.com/aurora-silicon/linux/issues/7345), fix in [fedora-aurora#1052](https://github.com/aurora-silicon/fedora-aurora/pull/1052)). ⚠️ Thunderbolt networking does not come back after a deep sleep ([linux#2726](https://github.com/aurora-silicon/linux/issues/2726)) | [docs/sleep.md](docs/sleep.md) |
+| External display, Thunderbolt devices, audio playback, Touch ID | not tested yet | |
 | Crash dumps (kdump) | ✅ works with the crash-kernel fix [linux#7330](https://github.com/aurora-silicon/linux/pull/7330) (merged) and `CRASH_DUMP` ([fedora-aurora#1027](https://github.com/aurora-silicon/fedora-aurora/pull/1027)): vmcore saved 2 of 2 times, back by itself in 32–36 s. Neither is in a package kernel yet; the 7.3.0-81 test package (`CRASH_DUMP` on) boots with kdump active. Without the fix, the crash kernel hangs on the DART of a powered-down USB-C display processor ([linux#7326](https://github.com/aurora-silicon/linux/issues/7326)) | [docs/kdump.md](docs/kdump.md) |
 | Feature coverage against my 449-block bring-up spec | 363 present (59 of them with the subsystem functionally tested, 214 still owed a functional test), 37 partial, 7 gap, 8 not possible on this Mac (pstore, hardware PTP) | [docs/coverage.md](docs/coverage.md) |
 | Kernel config: Fedora package vs `aurora_defconfig` (KASLR, MGLRU, sched_ext, crash dump) | +12 audit checks, no regressions, no measurable cost; reported in [fedora-aurora#1026](https://github.com/aurora-silicon/fedora-aurora/issues/1026), fix in [#1027](https://github.com/aurora-silicon/fedora-aurora/pull/1027) | [docs/kernel-config.md](docs/kernel-config.md) |
@@ -32,9 +33,10 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 | `scripts/m5_dtb_trial.sh` | Try a modified board DTB through Aurora's **aura-try** Stage 2 trial, which falls back automatically if the boot fails; `restore` undoes it |
 | `tools/m5-audit.sh` | Read-only audit (165 checks) of CPU features, kernel options, drivers, devices and services; TSV output |
 | `tools/smcread.c` | Reads SMC fan, temperature and power keys on macOS, for Linux/macOS comparisons |
+| `scripts/m5-sleep-cycles.sh` | Deep-sleep or s2idle cycles on the PMU RTC with checks after each wake (Wi-Fi, USB, NVMe, DARTs, panel, Bluetooth, sound, kernel errors); one TSV row per cycle |
 | `tools/thermlog.sh` | Run an all-core load and sample SoC temperature, fans, power, clocks and cooling states to CSV |
 | `patches/` | Device-tree changes, as tested here before going upstream |
-| `data/thermal/` | Raw CSVs behind every number in `docs/` |
+| `data/thermal/`, `data/sleep/` | Raw data behind every number in `docs/` |
 | `tools/bench/` | NVMe, media, GPU, Vulkan CTS and Neural Engine scripts behind `docs/functional-tests.md` |
 | `experimental/m1n1-hv/` | Early route: Linux under the m1n1 hypervisor on a macOS 26.7.4 stub. Only one CPU starts there (the stub needs 27.2+). Kept for reference. |
 

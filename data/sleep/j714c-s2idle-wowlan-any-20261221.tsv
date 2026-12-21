@@ -1,0 +1,8 @@
+# 7.3.0-80.fc45.aurora.aarch64 mode=freeze sleep=20s rtc=rtc1 wifi=wlp1s0f0 baseline darts=37 usb=4 sound=4 bt=yes tb=none panel=connected/On
+cycle	rc	slept_s	resume_ms	total_ms	wifi_s	usb_s	nvme_MBps	darts	failed_units	panel	bt	tb	sound	dpms_err	new_kerr	verdict
+1	0	0.5	?	426	0	1	7300	37	0	connected/On	yes	none	4	0	0	ok
+2	0	0.6	?	395	0	1	7400	37	0	connected/On	yes	none	4	0	0	ok
+3	1	0.3	?	294	0	1	7300	37	0	connected/On	yes	none	4	0	1	kernel-errors
+# stopped: cycle 3 failed (kernel-errors)
+# err: PM: Some devices failed to suspend, or early wake event detected
+# k: PM: Some devices failed to suspend, or early wake event detected
