@@ -19,6 +19,7 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 | External display, Thunderbolt, audio playback, Touch ID, suspend | not tested yet | |
 | Feature coverage against my 449-block bring-up spec | 352 present (262 still need a functional test), 56 partial, 7 gap | [docs/coverage.md](docs/coverage.md) |
 | Kernel config: Fedora package vs `aurora_defconfig` (KASLR, MGLRU, sched_ext, crash dump) | +12 audit checks, no regressions, no measurable cost; reported in [fedora-aurora#1026](https://github.com/aurora-silicon/fedora-aurora/issues/1026), fix in [#1027](https://github.com/aurora-silicon/fedora-aurora/pull/1027) | [docs/kernel-config.md](docs/kernel-config.md) |
+| NVMe, video decode/encode (AVD/AVE), GPU (Vulkan/GL/OpenCL, llama.cpp) | ✅ 9 GB/s read; every AVD frame bit-exact (H.264/HEVC/VP9/AV1, 8+10-bit); AVE limited to 2 encode sessions; vkmark 31112, 16 TFLOPS fp32 | [docs/functional-tests.md](docs/functional-tests.md) |
 
 ## Layout
 
@@ -33,6 +34,7 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 | `tools/thermlog.sh` | Run an all-core load and sample SoC temperature, fans, power, clocks and cooling states to CSV |
 | `patches/` | Device-tree changes, as tested here before going upstream |
 | `data/thermal/` | Raw CSVs behind every number in `docs/` |
+| `tools/bench/` | NVMe, media and GPU benchmark scripts behind `docs/functional-tests.md` |
 | `experimental/m1n1-hv/` | Early route: Linux under the m1n1 hypervisor on a macOS 26.7.4 stub. Only one CPU starts there (the stub needs 27.2+). Kept for reference. |
 
 ## Trying a device-tree change safely

@@ -1,0 +1,149 @@
+# Functional tests: storage, media engines, GPU
+
+J714c (M5 Max, 18 CPUs, 128 GB), Aurora Fedora Remix 45, package kernel
+`7.3.0-78.fc45.aurora`, Mesa `27.0.0-devel` (Borealis), all tests on
+2026-12-21. Scripts are in [`tools/bench/`](../tools/bench), raw results in
+[`data/bench/`](../data/bench). Each run checks the kernel log afterwards for
+new fault, timeout, reset or IOMMU lines: there were none in any run below.
+
+## NVMe (APPLE SSD AP2048Z, `apple-nvme`)
+
+`fio` 30 s per test after a 5 s ramp, `io_uring`, `--direct=1`, incompressible
+data. Reads go to the raw namespace read-only. Writes go to a 32 GiB file in a
+NOCOW directory, so btrfs `zstd:1` compression does not inflate the numbers.
+
+| Test | Bandwidth | IOPS | Mean latency | p99 |
+|---|---:|---:|---:|---:|
+| Sequential read 1 MiB QD32 | 9033 MiB/s | 9.0 k | 3.5 ms | 3.8 ms |
+| Sequential write 1 MiB QD32 | 5238 MiB/s | 5.2 k | 5.9 ms | 6.0 ms |
+| Random read 4 KiB QD1 | 115 MiB/s | 29.5 k | 28 µs | 90 µs |
+| Random read 4 KiB QD32 × 4 | 1143 MiB/s | 293 k | 433 µs | 1.3 ms |
+| Random write 4 KiB QD1 | 80 MiB/s | 20.4 k | 34 µs | 44 µs |
+| Random write 4 KiB QD32 × 4 | 772 MiB/s | 198 k | 627 µs | 733 µs |
+| Mixed 70/30 4 KiB QD16 × 4 | 770 + 330 MiB/s | 197 k + 84 k | 257 / 118 µs | 1.7 / 0.3 ms |
+| 4 KiB write + `fsync` each | — | 166 | fsync 6.0 ms | 6.8 ms |
+| 4 KiB write, `O_DSYNC` | — | 166 | 6.0 ms | 7.0 ms |
+
+- A flush costs about 6 ms, so synchronous single-writer workloads top out
+  near 166 commits/s. That is the cost of the controller's volatile write
+  cache (`vwc` = 1) being flushed on every barrier.
+- Controller temperature went from 35 °C to 44 °C over the whole run (SMART
+  log). `fstrim /` trimmed 1.2 TiB in 1.2 s; the root mounts with
+  `discard=async`.
+- The controller reports a single power state, no APST (`apsta` = 0) and no
+  warning or critical temperature thresholds, so `nvme_core`'s APST latency
+  setting has nothing to act on. Power management sits in the Apple
+  coprocessor rather than in NVMe power states.
+
+## Video decode (AVD) and encode (AVE) through VA-API
+
+`libva-v4l2-request-avd` 1.3.r11 with `avd-fw` 0.1-7; `vainfo` lists
+H.264 CB/Main/High, HEVC Main/Main10, VP9 Profile 0/2 and AV1 Profile 0
+decode, and H.264/HEVC encode with CBR, VBR, CQP and ICQ rate control. The
+user needs to be in the `video` and `render` groups; without them `vainfo`
+fails with a misleading "no V4L2 Request API decoder" message.
+
+Sources are 5 s synthetic clips (`testsrc2` with temporal noise): 1080p60,
+2160p30 8-bit and 2160p30 10-bit. Each stream is decoded on AVD and in
+software, and the per-frame MD5 of the output planes is compared.
+
+| Decode on AVD | Bit-exact vs software | AVD fps | Software fps (18 threads) |
+|---|---|---:|---:|
+| H.264 High 2160p30 | 150/150 | 126 | 135 |
+| H.264 High 1080p60, 2 B-frames | 300/300 | 517 | 497 |
+| HEVC Main 1080p60 | 300/300 | 656 | 129 |
+| HEVC Main 2160p30 | 150/150 | 187 | 61 |
+| HEVC Main10 2160p30 | 150/150 | 112 | — |
+| VP9 Profile 0 2160p30 | 150/150 | 104 | 123 |
+| VP9 Profile 2 2160p30 (10-bit) | 150/150 | 47 | — |
+| AV1 Main 2160p30 | 150/150 | 201 | 132 |
+| AV1 Main 2160p30 10-bit | 150/150 | 124 | — |
+
+| Encode on AVE | fps | Bitrate (target) | PSNR-Y vs source |
+|---|---:|---:|---:|
+| H.264 High 1080p60 | 189 | 20.1 Mb/s (20) | 30.74 dB |
+| H.264 High 2160p30 | 56 | 40.4 Mb/s (40) | 30.97 dB |
+| HEVC Main 1080p60 | 179 | 15.1 Mb/s (15) | 30.92 dB |
+| HEVC Main 2160p30 | 60 | 40.5 Mb/s (40) | 31.12 dB |
+| HEVC Main10 2160p30 | 60 | 40.5 Mb/s (40) | 31.17 dB |
+| HEVC CBR 10 Mb/s | 185 | 10.0 Mb/s, max 1 s window 10.2 | 30.87 dB |
+| HEVC VBR 10 Mb/s | 173 | 10.0 Mb/s | 30.87 dB |
+| HEVC CQP 28 | 140 | 16.3 Mb/s | 30.96 dB |
+
+For reference, software encodes of the same 2160p30 source: VP9 (`libvpx`
+realtime, cpu-used 8) 62 fps, AV1 (`SVT-AV1` preset 10) 105 fps.
+
+- **Every decoded frame matched software bit for bit**, for all four codecs
+  and both bit depths.
+- AVE holds the requested bitrate within 1.5 % at 1080p and 2160p.
+- **Concurrency:** AVD decodes scale to about 220 fps of 2160p30 HEVC in
+  total across 2–8 parallel streams. AVE accepts **two** encode sessions at
+  once; a third gets `EBUSY` ("failed to start V4L2 encoder session: Device or
+  resource busy") instead of queueing. Two parallel 2160p30 HEVC encodes run
+  at 67 fps combined.
+- The ffmpeg `*_v4l2m2m` encoders and the `libopenh264` stub fail with
+  `EINVAL` on this input; VA-API (`h264_vaapi`, `hevc_vaapi`) is the working
+  path, and GStreamer exposes the same engines as `vah264enc`/`vah265enc`
+  and `vah264dec`/`vah265dec`/`vavp9dec`/`vaav1dec`.
+
+### JPEG and ProRes engines
+
+The JPEG decoder (`apple-jpeg-dec`) decoded a 1080p JPEG through `v4l2-ctl`
+streaming to NV12 at 77.5 dB PSNR-Y against ffmpeg's decoder; the difference
+is IDCT rounding. In the same test the JPEG encoder (`apple-jpeg`) returned
+an empty buffer. The ProRes encoder and decoder show their formats
+(4:2:2/4:4:4, 8/16-bit, ProRes RAW decode), but no ffmpeg or GStreamer
+element drives them yet, so they are not benchmarked here.
+
+## GPU (AGX G17C, Mesa Borealis)
+
+Vulkan 1.4.370 with 231 extensions; OpenGL 4.6 compatibility profile;
+OpenCL through rusticl. Features confirmed present: shaderFloat64/Int64/
+Float16/Int8, subgroup size control (subgroup 32), ray query and acceleration
+structures, mesh and task shaders, cooperative matrix, robustness2 and null
+descriptors, sparse binding and sparse residency buffers, timeline
+semaphores, buffer device address, descriptor indexing, dynamic rendering,
+synchronization2, transform feedback, geometry and tessellation shaders,
+multi-draw indirect, float32 buffer atomic add. Absent: fragment shading rate
+and 64-bit integer atomics. The full list is in
+[`j714c-vulkan-features-20261221.tsv`](../data/bench/j714c-vulkan-features-20261221.tsv).
+
+| Benchmark | Result |
+|---|---:|
+| vkmark, headless 1920×1080 | 31112 |
+| glmark2 (GL 4.6, GBM offscreen 1920×1080) | 29641 |
+| glmark2-es2 (GBM offscreen 1920×1080) | 30237 |
+| clpeak Vulkan fp32 | 16.2 TFLOPS |
+| clpeak Vulkan fp16 (half2) | 32.2 TFLOPS |
+| clpeak Vulkan int32 | 8.2 TOPS |
+| clpeak Vulkan global memory bandwidth | 542 GB/s |
+| clpeak OpenCL (rusticl) fp32 / fp16 | 15.3 / 29.1 TFLOPS |
+| clpeak OpenCL global memory bandwidth (float16) | 510 GB/s |
+| clpeak Vulkan dispatch latency | 79 µs |
+
+### llama.cpp on Vulkan
+
+llama.cpp built from source with `GGML_VULKAN=ON`, model
+Qwen2.5-1.5B-Instruct Q4_K_M (1.04 GiB), `llama-bench` 3 repetitions. The
+Vulkan backend reports `uma: 1 | fp16: dot2 | bf16: 1 | matrix cores:
+NV_coopmat2`.
+
+| Backend | Prompt 512 tok/s | Generate 128 tok/s |
+|---|---:|---:|
+| Vulkan, all layers on the GPU | 10391 | 289 |
+| Vulkan + flash attention, prompt 2048 | 9908 | 292 |
+| CPU only, 18 threads | 672 | 30 |
+
+A greedy 48-token completion produced byte-identical text on the GPU and on
+the CPU.
+
+## Still owed
+
+- **Neural Engine:** `/dev/accel/accel0` probes as an H17 ANE (ABI 3), but the
+  packaged `omarchy-ane` userspace has no fixtures for this chip. The
+  `vane` compiler builds and compiles six reference ONNX models for H17
+  (ReLU, ResNet-18, MobileNet V2/V3, Inception, DnCNN-20), and its simulator
+  produces their expected outputs. Running them on the M5 Max ANE is the next
+  step.
+- JPEG encode, ProRes encode/decode, and the Vulkan CTS for the feature list
+  above.

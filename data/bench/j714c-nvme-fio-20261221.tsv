@@ -1,0 +1,12 @@
+test	direction	bandwidth	iops	mean_latency	p99	p99.99
+seq-read-1M-qd32	read	9033	9032	3535.5	3784.7	20840.4
+seq-write-1M-qd32	write	5238	5237	5918.8	5996.5	6717.4
+rand-read-4k-qd1	read	115	29521	28.2	89.6	150.5
+rand-read-4k-qd32x4	read	1143	292617	433.1	1318.9	4816.9
+rand-write-4k-qd1	write	80	20425	33.5	43.8	90.6
+rand-write-4k-qd32x4	write	772	197701	627.2	733.2	1056.8
+mixed-70r-4k-qd16x4	read	770	197058	257.2	1712.1	2113.5
+mixed-70r-4k-qd16x4	write	330	84443	117.8	317.4	1515.5
+fsync-write-4k-qd1	write	1	166	32.0	80.4	123.4
+fsync-write-4k-qd1	fsync	5951.9	6848.5
+fua-write-4k-qd1	write	1	166	6009.6	6979.6	13959.2

@@ -1,0 +1,51 @@
+kind	name	result	frames_or_fps	fps	bitrate	quality
+enc	sw_h264_1080	rc=171	0 frames	0 fps	0 kb/s	
+enc	sw_vp9p0_2160	rc=0	150 frames	62.3 fps	35791 kb/s	PSNR y:30.947609 average:29.919856 
+enc	sw_vp9p2_2160	rc=234	0 frames	0 fps	0 kb/s	
+enc	sw_av1_2160	rc=0	150 frames	105.2 fps	27066 kb/s	PSNR y:31.052861 average:30.018855 
+enc	sw_av1p10_2160	rc=234	0 frames	0 fps	0 kb/s	
+enc	hw_h264_1080	rc=0	300 frames	189.4 fps	20107 kb/s	PSNR y:30.738086 average:29.741193 
+enc	hw_h264_2160	rc=0	150 frames	55.8 fps	40419 kb/s	PSNR y:30.971946 average:29.982613 
+enc	hw_hevc_1080	rc=0	300 frames	178.5 fps	15138 kb/s	PSNR y:30.920718 average:29.858250 
+enc	hw_hevc_2160	rc=0	150 frames	60.4 fps	40452 kb/s	PSNR y:31.119569 average:30.087875 
+enc	hw_hevc10_2160	rc=234	0 frames	0 fps	0 kb/s	
+enc	rc_cbr_hevc	rc=0	300 frames	184.6 fps	10011 kb/s	PSNR y:30.866448 average:29.810455 
+enc	rc_vbr_hevc	rc=0	300 frames	172.7 fps	10011 kb/s	PSNR y:30.866448 average:29.810455 
+enc	rc_cqp_hevc	rc=0	300 frames	139.7 fps	16347 kb/s	PSNR y:30.962667 average:29.892250 
+enc	rc_bf_h264	rc=0	300 frames	196.6 fps	10077 kb/s	PSNR y:30.664165 average:29.692384 
+dec	sw_h264_1080	SKIP (no stream)
+dec	hw_h264_2160	150/150 frames bit-exact	hw 125.5 fps	sw(18 thr) 134.9 fps
+dec	hw_hevc_1080	300/300 frames bit-exact	hw 656.2 fps	sw(18 thr) 129.1 fps
+dec	hw_hevc_2160	150/150 frames bit-exact	hw 187.4 fps	sw(18 thr) 61.0 fps
+dec	hw_hevc10_2160	SKIP (no stream)
+dec	sw_vp9p0_2160	150/150 frames bit-exact	hw 103.6 fps	sw(18 thr) 122.6 fps
+dec	sw_vp9p2_2160	SKIP (no stream)
+dec	sw_av1_2160	150/150 frames bit-exact	hw 201.2 fps	sw(18 thr) 132.1 fps
+dec	sw_av1p10_2160	SKIP (no stream)
+dec	rc_bf_h264	300/300 frames bit-exact	hw 517.1 fps	sw(18 thr) 497.3 fps
+par-enc	1x 4K30 HEVC	1/1 complete	54.3 fps total
+par-dec	1x 4K30 HEVC	192.2 fps total
+par-enc	2x 4K30 HEVC	2/2 complete	67.5 fps total
+par-dec	2x 4K30 HEVC	213.2 fps total
+par-enc	4x 4K30 HEVC	2/4 complete	135.1 fps total
+par-dec	4x 4K30 HEVC	218.6 fps total
+par-enc	8x 4K30 HEVC	2/8 complete	270.4 fps total
+par-dec	8x 4K30 HEVC	221.5 fps total
+dmesg-new	0	avd/ave/dart/iommu/timeout/fault/reset lines
+enc	sw_h264_1080	rc=171	0 frames	0 fps	0 kb/s	
+enc	sw_vp9p2_2160	rc=0	150 frames	48.1 fps	36418 kb/s	PSNR y:30.954115
+enc	sw_av1p10_2160	rc=0	150 frames	78.3 fps	27035 kb/s	PSNR y:31.084806
+enc	hw_hevc10_2160	rc=0	150 frames	59.5 fps	40546 kb/s	PSNR y:31.168063
+dec	sw_h264_1080	SKIP
+dec	sw_vp9p2_2160	150/150 frames bit-exact	hw 47.2 fps
+dec	sw_av1p10_2160	150/150 frames bit-exact	hw 124.4 fps
+dec	hw_hevc10_2160	150/150 frames bit-exact	hw 112.4 fps
+enc	v4l2_default_hevc	rc=234	0 frames	0 fps	0 kb/s	
+md5	rc_cbr_hevc	404c3b593690	max-1s-kbps 10157
+md5	rc_vbr_hevc	36699b20a987	max-1s-kbps 10157
+md5	v4l2_default_hevc	d41d8cd98f00	max-1s-kbps 0
+par4	#1	150 frames	libva-v4l2request: detected 1 Request API decoder libva-v4l2request: detected 1 stateful V4L2 encoder libva-v4l2request: encoding VAProfileHEVCMain (3840x2160, rc 0x4) via /dev/video10 [Apple AVE video encoder] libva-v4l2request: started NV12 -> HEVC 3840x2160 (dmabuf zero-copy, 8 out / 2 cap bufs) 
+par4	#2	 frames	libva-v4l2request: detected 1 Request API decoder libva-v4l2request: detected 1 stateful V4L2 encoder libva-v4l2request: encoding VAProfileHEVCMain (3840x2160, rc 0x4) via /dev/video10 [Apple AVE video encoder] libva-v4l2request: failed to start V4L2 encoder session: Device or resource busy [hevc_va
+par4	#3	150 frames	libva-v4l2request: detected 1 Request API decoder libva-v4l2request: detected 1 stateful V4L2 encoder libva-v4l2request: encoding VAProfileHEVCMain (3840x2160, rc 0x4) via /dev/video10 [Apple AVE video encoder] libva-v4l2request: started NV12 -> HEVC 3840x2160 (dmabuf zero-copy, 8 out / 2 cap bufs) 
+par4	#4	 frames	libva-v4l2request: detected 1 Request API decoder libva-v4l2request: detected 1 stateful V4L2 encoder libva-v4l2request: encoding VAProfileHEVCMain (3840x2160, rc 0x4) via /dev/video10 [Apple AVE video encoder] libva-v4l2request: failed to start V4L2 encoder session: Device or resource busy [hevc_va
+dmesg-new	0
