@@ -15,7 +15,7 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 |---|---|---|
 | Boot, all 18 CPUs, cpufreq/idle | ✅ works | [docs/validation-j714c.md](docs/validation-j714c.md) |
 | GPU (Vulkan 1.4), internal display, NVMe, Wi-Fi 7, keyboard/trackpad | ✅ works | same |
-| CPU thermal: fans stay at minimum under CPU load | ⚠️ open: [aurora-silicon/linux#7194](https://github.com/aurora-silicon/linux/issues/7194) | [docs/thermal.md](docs/thermal.md) |
+| CPU thermal: fans stay at minimum under CPU load | ⚠️ open: [issue #7194](https://github.com/aurora-silicon/linux/issues/7194), DT prerequisite in [PR #7205](https://github.com/aurora-silicon/linux/pull/7205) | [docs/thermal.md](docs/thermal.md) |
 | External display, Thunderbolt, audio playback, Touch ID, suspend | not tested yet | |
 
 ## Layout

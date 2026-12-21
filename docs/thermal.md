@@ -36,5 +36,5 @@ On T6050 the only kernel owner of the fans is the `drm_aurora` M5 thermal govern
 
 ## Fix plan
 
-1. **Device tree (done here, PR pending):** mark both fans `apple,fan-manual-control` and give them the fan guard (TCMb + TVD* keys, 90 °C limit, 10 °C hysteresis), as on the J716s. Patch: [`patches/0001-…`](../patches/). Tested through an aura-try trial: the trial committed, the guard engaged at its limit and handed the fans back to the SMC at 66 °C.
+1. **Device tree ([aurora-silicon/linux#7205](https://github.com/aurora-silicon/linux/pull/7205), tested at its head on J714c):** mark both fans `apple,fan-manual-control` and give them the fan guard (TCMb + TVD* keys, 90 °C limit, 10 °C hysteresis), as on the J716s. Patch: [`patches/0001-…`](../patches/). Tested through an aura-try trial: the trial committed, the guard engaged at its limit and handed the fans back to the SMC at 66 °C.
 2. **Policy (under discussion upstream):** either register the manual-control fans as a thermal cooling device bound to `macsmc_soc_die` (works for any heat source), or keep the `drm_aurora` fan curve running on die temperature while the GPU is idle.
