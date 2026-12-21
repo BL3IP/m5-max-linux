@@ -1,0 +1,105 @@
+#!/bin/bash
+# Build an aurora-silicon/linux kernel with the M5's own running config and stage it on the M5
+# as a NON-default, one-shot GRUB/BLS entry. The installed kernel and Aurora's stage2
+# (update-aura) are never touched, so a bad build falls back on the next reboot.
+#
+#   m5dev_kernel.sh build    [ref]   build on this host (default ref: origin/main)
+#   m5dev_kernel.sh deploy           copy to the M5, make initramfs, add a BLS entry
+#   m5dev_kernel.sh boot             one-shot reboot into the dev kernel (grub2-reboot)
+#   m5dev_kernel.sh remove   [krel]  delete a dev kernel from the M5
+set -euo pipefail
+
+M5=${M5:?set M5=user@host of the target Mac (SSH key login)}
+ROOT=~/m5-bringup
+SRC=$ROOT/upstream/aurora-linux-wt
+KOUT=$ROOT/kbuild-m5dev
+STAGE=$ROOT/builds/m5dev
+MK="make -C $SRC O=$KOUT ARCH=arm64 LLVM=1 -j$(nproc)"
+log() { echo "== $(date +%H:%M:%S) $*"; }
+
+build() {
+	local ref=${1:-origin/main}
+	git -C "$SRC" fetch -q origin
+	git -C "$SRC" checkout -q --detach "$ref"
+	local rev; rev=$(git -C "$SRC" rev-parse --short=12 HEAD)
+	mkdir -p "$KOUT"
+	log "config: M5 running config + LOCALVERSION=-m5dev-$rev"
+	ssh -o BatchMode=yes "$M5" 'cat /boot/config-$(uname -r)' >"$KOUT/.config"
+	"$SRC/scripts/config" --file "$KOUT/.config" \
+		--set-str LOCALVERSION "-m5dev-$rev" -d LOCALVERSION_AUTO \
+		-d MODULE_SIG_FORCE -d MODULE_SIG_ALL --set-str MODULE_SIG_KEY "" \
+		--set-str SYSTEM_TRUSTED_KEYS "" --set-str SYSTEM_REVOCATION_KEYS ""
+	$MK olddefconfig >/dev/null
+	log "build Image modules dtbs @ $rev"
+	$MK Image modules apple/t6050-j714c.dtb >"$KOUT/build.log" 2>&1 || {
+		tail -30 "$KOUT/build.log"; exit 1; }
+	local krel; krel=$($MK -s kernelrelease)
+	rm -rf "$STAGE" && mkdir -p "$STAGE/root/boot/dtb-$krel/apple"
+	$MK INSTALL_MOD_PATH="$STAGE/root/usr" INSTALL_MOD_STRIP=1 modules_install >/dev/null
+	rm -f "$STAGE/root/usr/lib/modules/$krel/build"
+	cp "$KOUT/arch/arm64/boot/Image" "$STAGE/root/boot/vmlinuz-$krel"
+	cp "$KOUT/.config" "$STAGE/root/boot/config-$krel"
+	cp "$KOUT/System.map" "$STAGE/root/boot/System.map-$krel"
+	cp "$KOUT/arch/arm64/boot/dts/apple/t6050-j714c.dtb" "$STAGE/root/boot/dtb-$krel/apple/"
+	echo "$krel" >"$STAGE/KREL"
+	tar -C "$STAGE/root" -czf "$STAGE/m5dev-$krel.tgz" .
+	(cd "$STAGE" && sha256sum "m5dev-$krel.tgz" root/boot/vmlinuz-"$krel" >SHA256SUMS)
+	log "BUILD_OK $krel"; cat "$STAGE/SHA256SUMS"
+}
+
+deploy() {
+	local krel; krel=$(cat "$STAGE/KREL")
+	scp -q "$STAGE/m5dev-$krel.tgz" "$M5:/tmp/"
+	ssh -o BatchMode=yes "$M5" "sudo bash -s" "$krel" <<'EOF'
+set -euo pipefail
+krel=$1
+tar -C / --no-same-owner -xzf /tmp/m5dev-$krel.tgz ./boot ./usr
+rm -f /tmp/m5dev-$krel.tgz
+depmod -a "$krel"
+# dracut directly (not kernel-install), so update-aura's hook does not run.
+dracut -q --force --kver "$krel" "/boot/initramfs-$krel.img"
+mid=$(cat /etc/machine-id)
+def=$(ls /boot/loader/entries/*"$(uname -r)".conf | head -1)
+opts=$(grep '^options' "$def" | cut -d' ' -f2-)
+cat >"/boot/loader/entries/$mid-$krel.conf" <<BLS
+title M5 dev kernel ($krel)
+version $krel
+linux /vmlinuz-$krel
+initrd /initramfs-$krel.img
+options $opts
+grub_users \$grub_users
+grub_arg --unrestricted
+grub_class kernel
+BLS
+# Keep the installed kernel the saved default.
+grub2-editenv - list | grep '^saved_entry'
+echo "DEPLOYED $krel"
+EOF
+}
+
+boot() {
+	local krel; krel=$(cat "$STAGE/KREL")
+	ssh -o BatchMode=yes "$M5" "id=\$(basename /boot/loader/entries/*-$krel.conf .conf); sudo grub2-reboot \"\$id\" && sudo grub2-editenv - list && sudo systemctl reboot" || true
+	log "rebooting into $krel once; waiting"
+	for _ in $(seq 1 40); do
+		sleep 15
+		if r=$(ssh -o BatchMode=yes -o ConnectTimeout=5 "$M5" uname -r 2>/dev/null); then
+			log "UP: $r"; [ "$r" = "$krel" ] && log "DEV_KERNEL_BOOTED" || log "FELL_BACK"
+			return 0
+		fi
+	done
+	log "TIMEOUT: M5 not back; power-cycle it and it will boot the default kernel"
+	return 1
+}
+
+remove() {
+	local krel=${1:-$(cat "$STAGE/KREL")}
+	case "$krel" in *-m5dev-*) ;; *) echo "refusing: $krel is not a dev kernel"; exit 1;; esac
+	ssh -o BatchMode=yes "$M5" "sudo rm -rf /boot/vmlinuz-$krel /boot/initramfs-$krel.img /boot/config-$krel /boot/System.map-$krel /boot/dtb-$krel /usr/lib/modules/$krel /boot/loader/entries/*-$krel.conf && echo REMOVED $krel"
+}
+
+cmd=${1:-}; shift || true
+case "$cmd" in
+	build|deploy|boot|remove) "$cmd" "$@" ;;
+	*) sed -n 2,10p "$0"; exit 1 ;;
+esac
