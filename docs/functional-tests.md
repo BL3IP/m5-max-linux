@@ -375,9 +375,11 @@ Scripts:
 ## Still owed
 
 - The four Vulkan CTS failures that reproduce on their own: mesa#3432 and
-  mesa#3435 are fixed upstream (mesa#3441, mesa#3444), mesa#3434 has a fix in
-  review (mesa#3447), and mesa#3433 has none yet. A re-run once they reach a
-  Mesa package.
+  mesa#3435 are fixed upstream (mesa#3441, mesa#3444) and pass on this Mac with
+  Aurora's CI build of `aurora-wip` at 9c283c64cf (all 12 cases, 3 runs each;
+  they still fail with the 27.0.0-13 package). mesa#3434 has a fix in review
+  (mesa#3447), and mesa#3433 has none yet. A full re-run once they reach a Mesa
+  package.
 - The JPEG fix in a package kernel (#7243 is in `main`, not in 7.3.0-80), and ProRes
   above 1080p and through an application (no ffmpeg or GStreamer element
   drives the ProRes engine yet).
