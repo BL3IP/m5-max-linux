@@ -224,10 +224,10 @@ a fresh process:
 | What | Cases | Result alone | Issue |
 |---|---:|---|---|
 | E4M3 cooperative-matrix `reduce_sum_*` | 72 | fails | [mesa#2416](https://github.com/aurora-silicon/mesa/issues/2416), closed as a CTS tolerance bug |
-| Cooperative-matrix 64-bit indexing with a tensor layout | 9 | fails at element 0x3FFFFFFC, the 4 GiB boundary; row-major passes | [mesa#3432](https://github.com/aurora-silicon/mesa/issues/3432) |
-| graphicsfuzz `cov-nested-loops-while-min-iterator-condition-always-false` | 1 | the AGX3 binary packer refuses the fragment shader | [mesa#3433](https://github.com/aurora-silicon/mesa/issues/3433) |
-| `shader_quad_control.divergent_condition` | 1 | fails | [mesa#3434](https://github.com/aurora-silicon/mesa/issues/3434) |
-| `pipeline.no_queues.*.mesh` | 3 | SIGSEGV or hang in `hk_compile_shader_impl` | [mesa#3435](https://github.com/aurora-silicon/mesa/issues/3435) |
+| Cooperative-matrix 64-bit indexing with a tensor layout | 9 | fails at element 0x3FFFFFFC, the 4 GiB boundary; row-major passes | [mesa#3432](https://github.com/aurora-silicon/mesa/issues/3432), fixed by [mesa#3441](https://github.com/aurora-silicon/mesa/pull/3441) |
+| graphicsfuzz `cov-nested-loops-while-min-iterator-condition-always-false` | 1 | the AGX3 binary packer refuses the fragment shader | [mesa#3433](https://github.com/aurora-silicon/mesa/issues/3433), fixed by [mesa#3451](https://github.com/aurora-silicon/mesa/pull/3451) |
+| `shader_quad_control.divergent_condition` | 1 | fails | [mesa#3434](https://github.com/aurora-silicon/mesa/issues/3434), fixed by [mesa#3447](https://github.com/aurora-silicon/mesa/pull/3447) |
+| `pipeline.no_queues.*.mesh` | 3 | SIGSEGV or hang in `hk_compile_shader_impl` | [mesa#3435](https://github.com/aurora-silicon/mesa/issues/3435), fixed by [mesa#3444](https://github.com/aurora-silicon/mesa/pull/3444) |
 | `ray_tracing_pipeline.build.cpu.level_instances.*_1048576_1_1` | 2 | pass in 291 s and 308 s; the host-side build is single-threaded and only exceeded the 120 s timeout | |
 | `api.driver_properties.conformance_version`, `driver_id_match` | 2 | expected: the driver reports conformance 0.0.0.0 and an ID the CTS does not list | |
 | Multi-queue synchronization (timeline, binary, fence) | 92 | pass | |
@@ -374,12 +374,12 @@ Scripts:
 
 ## Still owed
 
-- The four Vulkan CTS failures that reproduce on their own: mesa#3432 and
-  mesa#3435 are fixed upstream (mesa#3441, mesa#3444) and pass on this Mac with
-  Aurora's CI build of `aurora-wip` at 9c283c64cf (all 12 cases, 3 runs each;
-  they still fail with the 27.0.0-13 package). mesa#3434 has a fix in review
-  (mesa#3447), and mesa#3433 has none yet. A full re-run once they reach a Mesa
-  package.
+- The four Vulkan CTS failures that reproduce on their own are fixed upstream
+  (mesa#3441, mesa#3451, mesa#3447, mesa#3444). All 14 cases pass on this Mac
+  with Aurora's CI build of `aurora-wip` at 9ae6f716b9, 3 runs each, and still
+  fail with the 27.0.0-13 package. Still to do: a full re-run of the conformance
+  suite on that build, to look for regressions, and again once the fixes reach a
+  Mesa package.
 - The JPEG fix in a package kernel (#7243 is in `main`, not in 7.3.0-80), and ProRes
   above 1080p and through an application (no ffmpeg or GStreamer element
   drives the ProRes engine yet).
