@@ -1,0 +1,200 @@
+*** Sampled system activity (5015.50ms elapsed) ***
+P0-Cluster HW active frequency: 4308 MHz
+P1-Cluster HW active frequency: 4308 MHz
+S-Cluster HW active frequency: 4236 MHz
+CPU Power: 74926 mW
+*** Sampled system activity (5015.72ms elapsed) ***
+P0-Cluster HW active frequency: 4308 MHz
+P1-Cluster HW active frequency: 4308 MHz
+S-Cluster HW active frequency: 4204 MHz
+CPU Power: 75935 mW
+*** Sampled system activity (5015.61ms elapsed) ***
+P0-Cluster HW active frequency: 4308 MHz
+P1-Cluster HW active frequency: 4308 MHz
+S-Cluster HW active frequency: 3925 MHz
+CPU Power: 68425 mW
+*** Sampled system activity (5016.04ms elapsed) ***
+P0-Cluster HW active frequency: 4308 MHz
+P1-Cluster HW active frequency: 4306 MHz
+S-Cluster HW active frequency: 3597 MHz
+CPU Power: 62765 mW
+*** Sampled system activity (5016.18ms elapsed) ***
+P0-Cluster HW active frequency: 4257 MHz
+P1-Cluster HW active frequency: 4216 MHz
+S-Cluster HW active frequency: 3570 MHz
+CPU Power: 61112 mW
+*** Sampled system activity (5016.10ms elapsed) ***
+P0-Cluster HW active frequency: 4133 MHz
+P1-Cluster HW active frequency: 4110 MHz
+S-Cluster HW active frequency: 3686 MHz
+CPU Power: 60411 mW
+*** Sampled system activity (5015.96ms elapsed) ***
+P0-Cluster HW active frequency: 4054 MHz
+P1-Cluster HW active frequency: 4037 MHz
+S-Cluster HW active frequency: 3670 MHz
+CPU Power: 58483 mW
+*** Sampled system activity (5016.01ms elapsed) ***
+P0-Cluster HW active frequency: 4019 MHz
+P1-Cluster HW active frequency: 4004 MHz
+S-Cluster HW active frequency: 3621 MHz
+CPU Power: 56637 mW
+*** Sampled system activity (5016.04ms elapsed) ***
+P0-Cluster HW active frequency: 3998 MHz
+P1-Cluster HW active frequency: 3983 MHz
+S-Cluster HW active frequency: 3577 MHz
+CPU Power: 55402 mW
+*** Sampled system activity (5016.05ms elapsed) ***
+P0-Cluster HW active frequency: 3984 MHz
+P1-Cluster HW active frequency: 3968 MHz
+S-Cluster HW active frequency: 3547 MHz
+CPU Power: 54563 mW
+*** Sampled system activity (5016.15ms elapsed) ***
+P0-Cluster HW active frequency: 3974 MHz
+P1-Cluster HW active frequency: 3960 MHz
+S-Cluster HW active frequency: 3526 MHz
+CPU Power: 53978 mW
+*** Sampled system activity (5016.35ms elapsed) ***
+P0-Cluster HW active frequency: 3971 MHz
+P1-Cluster HW active frequency: 3953 MHz
+S-Cluster HW active frequency: 3514 MHz
+CPU Power: 53681 mW
+*** Sampled system activity (5016.00ms elapsed) ***
+P0-Cluster HW active frequency: 3968 MHz
+P1-Cluster HW active frequency: 3949 MHz
+S-Cluster HW active frequency: 3501 MHz
+CPU Power: 53368 mW
+*** Sampled system activity (5016.41ms elapsed) ***
+P0-Cluster HW active frequency: 3968 MHz
+P1-Cluster HW active frequency: 3949 MHz
+S-Cluster HW active frequency: 3505 MHz
+CPU Power: 53452 mW
+*** Sampled system activity (5016.33ms elapsed) ***
+P0-Cluster HW active frequency: 3974 MHz
+P1-Cluster HW active frequency: 3949 MHz
+S-Cluster HW active frequency: 3510 MHz
+CPU Power: 53612 mW
+*** Sampled system activity (5016.27ms elapsed) ***
+P0-Cluster HW active frequency: 3974 MHz
+P1-Cluster HW active frequency: 3951 MHz
+S-Cluster HW active frequency: 3511 MHz
+CPU Power: 53629 mW
+*** Sampled system activity (5016.44ms elapsed) ***
+P0-Cluster HW active frequency: 3972 MHz
+P1-Cluster HW active frequency: 3947 MHz
+S-Cluster HW active frequency: 3505 MHz
+CPU Power: 53463 mW
+*** Sampled system activity (5016.26ms elapsed) ***
+P0-Cluster HW active frequency: 3967 MHz
+P1-Cluster HW active frequency: 3945 MHz
+S-Cluster HW active frequency: 3498 MHz
+CPU Power: 53237 mW
+*** Sampled system activity (5016.35ms elapsed) ***
+P0-Cluster HW active frequency: 3963 MHz
+P1-Cluster HW active frequency: 3939 MHz
+S-Cluster HW active frequency: 3487 MHz
+CPU Power: 52966 mW
+*** Sampled system activity (5016.20ms elapsed) ***
+P0-Cluster HW active frequency: 3946 MHz
+P1-Cluster HW active frequency: 3920 MHz
+S-Cluster HW active frequency: 3136 MHz
+CPU Power: 48046 mW
+*** Sampled system activity (5018.52ms elapsed) ***
+P0-Cluster HW active frequency: 3861 MHz
+P1-Cluster HW active frequency: 3860 MHz
+S-Cluster HW active frequency: 2663 MHz
+CPU Power: 40056 mW
+*** Sampled system activity (5018.21ms elapsed) ***
+P0-Cluster HW active frequency: 3907 MHz
+P1-Cluster HW active frequency: 3907 MHz
+S-Cluster HW active frequency: 2880 MHz
+CPU Power: 43613 mW
+*** Sampled system activity (5018.09ms elapsed) ***
+P0-Cluster HW active frequency: 3900 MHz
+P1-Cluster HW active frequency: 3900 MHz
+S-Cluster HW active frequency: 2880 MHz
+CPU Power: 43117 mW
+*** Sampled system activity (5017.75ms elapsed) ***
+P0-Cluster HW active frequency: 3915 MHz
+P1-Cluster HW active frequency: 3915 MHz
+S-Cluster HW active frequency: 2880 MHz
+CPU Power: 43876 mW
+*** Sampled system activity (5018.08ms elapsed) ***
+P0-Cluster HW active frequency: 3913 MHz
+P1-Cluster HW active frequency: 3913 MHz
+S-Cluster HW active frequency: 2880 MHz
+CPU Power: 43764 mW
+*** Sampled system activity (5018.00ms elapsed) ***
+P0-Cluster HW active frequency: 3908 MHz
+P1-Cluster HW active frequency: 3908 MHz
+S-Cluster HW active frequency: 2880 MHz
+CPU Power: 43561 mW
+*** Sampled system activity (5018.09ms elapsed) ***
+P0-Cluster HW active frequency: 3909 MHz
+P1-Cluster HW active frequency: 3909 MHz
+S-Cluster HW active frequency: 2880 MHz
+CPU Power: 43588 mW
+*** Sampled system activity (5017.87ms elapsed) ***
+P0-Cluster HW active frequency: 3906 MHz
+P1-Cluster HW active frequency: 3906 MHz
+S-Cluster HW active frequency: 2880 MHz
+CPU Power: 43441 mW
+*** Sampled system activity (5018.53ms elapsed) ***
+P0-Cluster HW active frequency: 3902 MHz
+P1-Cluster HW active frequency: 3902 MHz
+S-Cluster HW active frequency: 2880 MHz
+CPU Power: 43421 mW
+*** Sampled system activity (5017.89ms elapsed) ***
+P0-Cluster HW active frequency: 3903 MHz
+P1-Cluster HW active frequency: 3903 MHz
+S-Cluster HW active frequency: 2880 MHz
+CPU Power: 43439 mW
+*** Sampled system activity (5018.04ms elapsed) ***
+P0-Cluster HW active frequency: 3899 MHz
+P1-Cluster HW active frequency: 3899 MHz
+S-Cluster HW active frequency: 2880 MHz
+CPU Power: 43289 mW
+*** Sampled system activity (5018.02ms elapsed) ***
+P0-Cluster HW active frequency: 3898 MHz
+P1-Cluster HW active frequency: 3898 MHz
+S-Cluster HW active frequency: 2880 MHz
+CPU Power: 43249 mW
+*** Sampled system activity (5017.89ms elapsed) ***
+P0-Cluster HW active frequency: 3896 MHz
+P1-Cluster HW active frequency: 3896 MHz
+S-Cluster HW active frequency: 2880 MHz
+CPU Power: 43178 mW
+*** Sampled system activity (5018.07ms elapsed) ***
+P0-Cluster HW active frequency: 3894 MHz
+P1-Cluster HW active frequency: 3891 MHz
+S-Cluster HW active frequency: 2880 MHz
+CPU Power: 43097 mW
+*** Sampled system activity (5018.09ms elapsed) ***
+P0-Cluster HW active frequency: 3891 MHz
+P1-Cluster HW active frequency: 3890 MHz
+S-Cluster HW active frequency: 2880 MHz
+CPU Power: 42997 mW
+*** Sampled system activity (5018.11ms elapsed) ***
+P0-Cluster HW active frequency: 3878 MHz
+P1-Cluster HW active frequency: 3688 MHz
+S-Cluster HW active frequency: 2866 MHz
+CPU Power: 36648 mW
+*** Sampled system activity (5028.43ms elapsed) ***
+P0-Cluster HW active frequency: 2394 MHz
+P1-Cluster HW active frequency: 2653 MHz
+S-Cluster HW active frequency: 2893 MHz
+CPU Power: 4516 mW
+*** Sampled system activity (5028.77ms elapsed) ***
+P0-Cluster HW active frequency: 0 MHz
+P1-Cluster HW active frequency: 2652 MHz
+S-Cluster HW active frequency: 1440 MHz
+CPU Power: 2851 mW
+*** Sampled system activity (5028.80ms elapsed) ***
+P0-Cluster HW active frequency: 0 MHz
+P1-Cluster HW active frequency: 2652 MHz
+S-Cluster HW active frequency: 1360 MHz
+CPU Power: 2726 mW
+*** Sampled system activity (5028.96ms elapsed) ***
+P0-Cluster HW active frequency: 0 MHz
+P1-Cluster HW active frequency: 2652 MHz
+S-Cluster HW active frequency: 1308 MHz
+CPU Power: 2506 mW

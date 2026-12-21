@@ -14,6 +14,22 @@ Tracked upstream in [aurora-silicon/linux#7194](https://github.com/aurora-silico
 
 At full airflow the CPU sustains about **26% more power** at the same 100 °C passive trip: M clusters +25%, P cluster +9%.
 
+## Compared with macOS 27.2 on the same Mac
+
+Same load (stress-ng 0.22.03 from Homebrew). TCMb, fans and system power (PSTR) come from the SMC via [`tools/smcread.c`](../tools/smcread.c); clocks come from `powermetrics`. Data: [csv](../data/thermal/j714c-macos-27.2-load-20261220.csv), [powermetrics](../data/thermal/j714c-macos-27.2-powermetrics-cpu-20261220.txt).
+
+| | macOS 27.2 | Linux, fans to SMC | Linux, fans at max |
+|---|---:|---:|---:|
+| TCMb mean °C | 108.5 | 98.5 | 98.3 |
+| fan1 / fan2 rpm | 4593 / 4958 | 2593 / 2767 | 7825 / 7826 |
+| System power, W | 73.9 | 45.6 | 57.6 |
+| M clusters MHz | ~3960 | 2112 | 2637 |
+| P cluster MHz | 3206 | 3498 | 3820 |
+
+macOS ramps the fans to about 65% of maximum within ~75 s and holds TCMb at 106–111 °C, about 8 °C above Linux's 100 °C passive trip.
+
+Throughput within Linux (same binary; bogo-ops don't compare across OSes): fans to SMC 1440 and 1377 ops/s, fans at max **1714 ops/s (+22%)**.
+
 ## Why the fans don't ramp
 
 On T6050 the only kernel owner of the fans is the `drm_aurora` M5 thermal governor. It only evaluates its fan curve while the GPU has been busy recently, and releases the fans when the GPU is idle. Under a CPU-only load nothing asks the SMC for airflow, and the SMC keeps both fans near minimum (2317 / 2502 rpm). The fans are not exposed as thermal cooling devices either, so the SoC die thermal zone cannot drive them.
