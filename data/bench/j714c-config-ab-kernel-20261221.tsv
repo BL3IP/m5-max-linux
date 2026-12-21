@@ -1,0 +1,6 @@
+metric	package_run1	package_run2	aurora_defconfig	unit
+pipe_usecs_per_op	1.267925	1.374155	1.326285	us
+messaging_sec	1.137	1.366	1.165	s
+syscall_ns	112.031	116.144	117.338	ns
+memcpy_GBps	58.845452	55.618384	59.574637	GB/s
+fork_ops	72802.31	73713.25	72054.23	ops/s

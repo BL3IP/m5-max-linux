@@ -1,0 +1,165 @@
+I-model	I	info	device-tree model	Apple MacBook Pro (14-inch, M5 Max, 2026)
+I-kernel	I	info	kernel	7.3.0-m5dev-aurora-4c95123e1579+
+I-efi	I	pass	EFI runtime / efivarfs	/sys/firmware/efi/efivars
+I-bls	I	pass	BLS boot entries	3
+I-stage2	I	pass	aurora Stage 2 commit service	enabled
+cfg-RANDOMIZE_BASE	I	pass	CONFIG_RANDOMIZE_BASE	CONFIG_RANDOMIZE_BASE=y
+I-hwrng	I	pass	hardware RNG	apple-sep
+I-wdt	I	pass	hardware watchdog	apple-watchdog
+I-mtd	I	pass	SPI NOR exposed (MTD)	4
+I-nvram	I	pass	Apple NVRAM access tool	/usr/sbin/aurora-bless
+I-aura	I	info	aura (m1n1) package	aura-1.0.0~b23-1.fc45.aarch64
+cfg-DEFERRED_STRUCT_PAGE_INIT	I	fail	CONFIG_DEFERRED_STRUCT_PAGE_INIT	
+II-ncpu	II	pass	18 CPUs online	18
+II-clusters	II	info	cluster capacities	     12 754       6 1024 
+II-hwcap-paca	II	pass	hwcap paca	paca
+II-hwcap-pacg	II	pass	hwcap pacg	pacg
+II-hwcap-bti	II	pass	hwcap bti	bti
+II-hwcap-mte	II	pass	hwcap mte	mte
+II-hwcap-sme	II	pass	hwcap sme	sme
+II-hwcap-sme2	II	pass	hwcap sme2	sme2
+II-hwcap-sve	II	fail	hwcap sve	
+II-hwcap-sve2	II	fail	hwcap sve2	
+II-hwcap-i8mm	II	pass	hwcap i8mm	i8mm
+II-hwcap-bf16	II	pass	hwcap bf16	bf16
+II-hwcap-ssbs	II	fail	hwcap ssbs	
+II-hwcap-sb	II	pass	hwcap sb	sb
+II-hwcap-flagm2	II	pass	hwcap flagm2	flagm2
+II-hwcap-dcpodp	II	pass	hwcap dcpodp	dcpodp
+II-hwcap-rng	II	fail	hwcap rng	
+II-pagesize	II	pass	16K pages	16384
+II-cacheline	II	info	L1D line size (getconf)	64
+II-vuln	II	info	CPU vulnerabilities not 'Vulnerable'	18
+cfg-ARM64_PTR_AUTH_KERNEL	II	pass	CONFIG_ARM64_PTR_AUTH_KERNEL	CONFIG_ARM64_PTR_AUTH_KERNEL=y
+cfg-ARM64_BTI_KERNEL	II	fail	CONFIG_ARM64_BTI_KERNEL	
+cfg-ARM64_MTE	II	pass	CONFIG_ARM64_MTE	CONFIG_ARM64_MTE=y
+cfg-ARM64_SME	II	pass	CONFIG_ARM64_SME	CONFIG_ARM64_SME=y
+cfg-RSEQ	II	pass	CONFIG_RSEQ	CONFIG_RSEQ=y
+cfg-SHADOW_CALL_STACK	II	fail	CONFIG_SHADOW_CALL_STACK	
+II-coresight	II	fail	CoreSight devices	0
+II-pmu	II	pass	CPU PMU (perf)	1
+III-cpufreq	III	info	cpufreq driver	apple-cpufreq
+III-gov	III	info	cpufreq governor	schedutil
+III-fmax	III	info	max freq per policy (kHz)	4380000 4608000 4380000 
+III-cpuidle	III	pass	cpuidle states	2
+III-profile	III	pass	platform profile	balanced
+III-tz	III	pass	thermal zones	3
+III-fans	III	pass	fan rpm via hwmon	0
+III-power	III	pass	system power sensor	/sys/class/hwmon/hwmon1/power1_input
+III-bat	III	pass	battery	Battery
+III-batcap	III	pass	battery capacity %	100
+III-chglimit	III	pass	charge limit control	/sys/class/power_supply/macsmc-battery/charge_control_end_threshold
+III-cycle	III	pass	battery cycle count	2
+III-ac	III	pass	AC adapter	/sys/class/power_supply/macsmc-ac/type
+III-sleep	III	info	sleep states	freeze mem
+III-hib	III	fail	hibernation (swap >= RAM)	
+cfg-ENERGY_MODEL	III	pass	CONFIG_ENERGY_MODEL	CONFIG_ENERGY_MODEL=y
+cfg-APPLE_PMGR_PWRSTATE	III	pass	CONFIG_APPLE_PMGR_PWRSTATE	CONFIG_APPLE_PMGR_PWRSTATE=y
+IV-aic	IV	pass	AIC interrupt controller	AIC-FIQ
+IV-clksrc	IV	info	clocksource	arch_sys_counter
+IV-rtc	IV	pass	RTC	macsmc-rtc macsmc-rtc
+IV-scx	IV	pass	sched_ext available	/sys/kernel/sched_ext/state
+IV-eas	IV	pass	EAS (energy-aware scheduling)	1
+IV-preempt	IV	info	preemption model	full (lazy) 
+cfg-NO_HZ_FULL	IV	pass	CONFIG_NO_HZ_FULL	CONFIG_NO_HZ_FULL=y
+cfg-PREEMPT_DYNAMIC	IV	pass	CONFIG_PREEMPT_DYNAMIC	CONFIG_PREEMPT_DYNAMIC=y
+cfg-SCHED_CLASS_EXT	IV	pass	CONFIG_SCHED_CLASS_EXT	CONFIG_SCHED_CLASS_EXT=y
+IV-rtkit	IV	pass	rtkit-daemon	active
+V-mem	V	info	MemTotal	MemTotal:       128083184 kB
+V-iommu	V	pass	IOMMU (DART) instances	37
+V-mglru	V	pass	MGLRU enabled	0x0001
+V-zram	V	pass	zram swap	/dev/zram0
+V-ksm	V	pass	KSM available	/sys/kernel/mm/ksm/run
+V-thp	V	pass	THP	always [madvise] never
+V-mthp	V	pass	mTHP sizes	11
+V-cma	V	pass	CMA	CmaTotal:          65536 kB
+V-edac	V	fail	EDAC memory controller	0
+cfg-MEMORY_FAILURE	V	pass	CONFIG_MEMORY_FAILURE	CONFIG_MEMORY_FAILURE=y
+cfg-ARM64_MPAM	V	fail	CONFIG_ARM64_MPAM	
+VI-nvme	VI	info	NVMe model	APPLE SSD AP2048Z                       
+VI-rootfs	VI	info	root filesystem	btrfs rw,relatime,seclabel,compress=zstd:1,ssd,discard=async,space_cache=v2,subvolid=256,subvol=/root
+VI-trim	VI	pass	periodic TRIM	enabled
+VI-iouring	VI	pass	io_uring enabled	enabled
+cfg-FS_VERITY	VI	pass	CONFIG_FS_VERITY	CONFIG_FS_VERITY=y
+cfg-EROFS_FS	VI	pass	CONFIG_EROFS_FS	CONFIG_EROFS_FS=m
+cfg-XFS_FS	VI	pass	CONFIG_XFS_FS	CONFIG_XFS_FS=m
+cfg-BLK_CGROUP_IOLATENCY	VI	pass	CONFIG_BLK_CGROUP_IOLATENCY	CONFIG_BLK_CGROUP_IOLATENCY=y
+cfg-BLK_INLINE_ENCRYPTION	VI	pass	CONFIG_BLK_INLINE_ENCRYPTION	CONFIG_BLK_INLINE_ENCRYPTION=y
+VI-luks	VI	fail	encrypted root	
+VII-pci	VII	pass	PCIe devices	6
+VII-tb	VII	pass	Thunderbolt/USB4 domains	3
+VII-typec	VII	pass	Type-C ports	6
+VII-pd	VII	pass	USB PD partner info	2
+VII-usb	VII	pass	USB host controllers	2
+VII-boltd	VII	pass	boltd	active
+VIII-drm	VIII	pass	DRM cards	2
+VIII-conn	VIII	info	connected connectors	card1-eDP-1 
+VIII-mode	VIII	info	internal panel modes	2420x1572 3024x1964 3476x2256 
+VIII-bl	VIII	pass	backlight control	600
+VIII-simpledrm	VIII	pass	boot framebuffer handed over (no simpledrm left)	
+IX-gpu	IX	pass	GPU render node	/dev/dri/renderD128
+IX-gpudrv	IX	info	GPU kernel driver	aurora
+IX-vk	IX	pass	Vulkan device		apiVersion         = 1.4.370
+IX-gl	IX	pass	OpenGL (EGL, surfaceless)	OpenGL core profile renderer: Apple M5 Max (G17C B1)
+IX-cl	IX	pass	OpenCL (rusticl)	 `-- Device #0: Apple M5 Max (G17C B1)
+IX-v4l2	IX	pass	V4L2 video devices	11
+IX-accel	IX	pass	compute accelerator (ANE)	ane_t6021
+IX-mesa	IX	info	Mesa	mesa-aurora-dri-drivers-27.0.0-12.fc45.aurora.aarch64
+X-cards	X	pass	ALSA cards	2
+X-cardnames	X	info	ALSA card names	[AppleJ714Mic   ] [AppleJ714      ] 
+X-ssd	X	pass	speaker protection daemon	active
+X-pw	X	pass	PipeWire running	4060
+XI-kbd	XI	pass	internal keyboard	N: Name="Apple MTP keyboard"
+XI-tp	XI	pass	trackpad	N: Name="Apple MTP multi-touch Force Click"
+XI-kbdbl	XI	pass	keyboard backlight	/sys/class/leds/kbd_backlight
+XI-wifi	XI	pass	Wi-Fi interface	phy0
+XI-wifi7	XI	pass	Wi-Fi 7 (EHT) link in use	160MHz EHT-MCS 9
+XI-wifi7cap	XI	fail	EHT advertised to cfg80211 (iw phy)	
+XI-bt	XI	pass	Bluetooth controller	hci0
+XI-fp	XI	pass	fingerprint reader (Touch ID)	found 1 devices
+XI-cam	XI	pass	camera via libcamera/V4L2	MacBook Pro Camera (platform:580000000.isp):
+XI-iio	XI	pass	IIO sensors (ALS/IMU/lid)	6
+XI-sd	XI	pass	SD card reader	/sys/class/mmc_host/mmc0
+XI-tpm	XI	pass	keystore / TPM-like device	/dev/sep-attest
+XI-lid	XI	pass	lid switch	N: Name="Apple SMC power/lid events"
+XII-cc	XII	info	kernel compiler	clang version 23.1.6 (Fedora 23.1.6-1.fc45
+cfg-LTO_CLANG_THIN	XII	fail	CONFIG_LTO_CLANG_THIN	
+cfg-KEXEC_FILE	XII	pass	CONFIG_KEXEC_FILE	CONFIG_KEXEC_FILE=y
+cfg-CRASH_DUMP	XII	pass	CONFIG_CRASH_DUMP	CONFIG_CRASH_DUMP=y
+cfg-PSTORE_RAM	XII	pass	CONFIG_PSTORE_RAM	CONFIG_PSTORE_RAM=m
+cfg-LIVEPATCH	XII	pass	CONFIG_LIVEPATCH	CONFIG_LIVEPATCH=y
+cfg-BPF_JIT	XII	pass	CONFIG_BPF_JIT	CONFIG_BPF_JIT=y
+cfg-DEBUG_INFO_BTF	XII	pass	CONFIG_DEBUG_INFO_BTF	CONFIG_DEBUG_INFO_BTF=y
+cfg-XDP_SOCKETS	XII	pass	CONFIG_XDP_SOCKETS	CONFIG_XDP_SOCKETS=y
+cfg-NET_SCH_CAKE	XII	pass	CONFIG_NET_SCH_CAKE	CONFIG_NET_SCH_CAKE=m
+cfg-SECURITY_LANDLOCK	XII	pass	CONFIG_SECURITY_LANDLOCK	CONFIG_SECURITY_LANDLOCK=y
+cfg-SECCOMP_FILTER	XII	pass	CONFIG_SECCOMP_FILTER	CONFIG_SECCOMP_FILTER=y
+XII-kdump	XII	fail	kdump service	inactive
+XII-pstore	XII	fail	pstore backend	
+XII-psi	XII	pass	PSI	some avg10=0.00 avg60=0.11 avg300=0.06 total=375846
+XII-oomd	XII	pass	systemd-oomd	active
+cfg-TCP_CONG_BBR	XII	pass	CONFIG_TCP_CONG_BBR	CONFIG_TCP_CONG_BBR=m
+XII-cc-tcp	XII	info	TCP congestion control in use	cubic
+XII-lsm	XII	pass	Landlock in active LSMs	lockdown,capability,yama,selinux,bpf,landlock,ipe,ima,evm
+XII-selinux	XII	pass	SELinux enforcing	Enforcing
+XII-ctr	XII	pass	container runtime	podman version 6.2.1
+XII-kpatch	XII	fail	kpatch tool	
+XII-ptp	XII	fail	PTP hardware clock	0
+XII-kvm	XII	pass	KVM virtualisation	/dev/kvm
+XII-vkext	XII	info	Vulkan extension count	230
+II-hwcap-aes	II	pass	hwcap aes	aes
+II-hwcap-pmull	II	pass	hwcap pmull	pmull
+II-hwcap-sha2	II	pass	hwcap sha2	sha2
+II-hwcap-sha3	II	pass	hwcap sha3	sha3
+II-hwcap-sha512	II	pass	hwcap sha512	sha512
+II-hwcap-crc32	II	pass	hwcap crc32	crc32
+II-hwcap-atomics	II	pass	hwcap atomics	atomics
+cfg-CRYPTO_AES_ARM64_CE_BLK	II	pass	CONFIG_CRYPTO_AES_ARM64_CE_BLK	CONFIG_CRYPTO_AES_ARM64_CE_BLK=y
+cfg-ARM64_TLB_RANGE	V	pass	CONFIG_ARM64_TLB_RANGE	CONFIG_ARM64_TLB_RANGE=y
+cfg-LRU_GEN_WALKS_MMU	V	pass	CONFIG_LRU_GEN_WALKS_MMU	CONFIG_LRU_GEN_WALKS_MMU=y
+cfg-IOSCHED_BFQ	VI	pass	CONFIG_IOSCHED_BFQ	CONFIG_IOSCHED_BFQ=y
+cfg-KASAN	XII	fail	CONFIG_KASAN	
+cfg-UBSAN	XII	pass	CONFIG_UBSAN	CONFIG_UBSAN=y
+cfg-KSTACK_ERASE	XII	fail	CONFIG_KSTACK_ERASE	
+I-boottime	I	info	boot time	Startup finished in 683ms (kernel) + 2.740s (initrd) + 7.748s (userspace) = 11.172s 
+III-pmic	III	pass	SPMI PMIC devices	8
