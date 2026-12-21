@@ -101,7 +101,8 @@ EOF
 
 boot() {
 	local krel; krel=$(cat "$STAGE/KREL")
-	ssh -o BatchMode=yes "$M5" "id=\$(basename /boot/loader/entries/*-$krel.conf .conf); sudo grub2-reboot \"\$id\" && sudo grub2-editenv - list && sudo systemctl reboot" || true
+	# The entries directory is root-only, so the glob must expand in a root shell.
+	ssh -o BatchMode=yes "$M5" "sudo sh -c 'id=\$(basename /boot/loader/entries/*-$krel.conf .conf); [ -f \"/boot/loader/entries/\$id.conf\" ] && grub2-reboot \"\$id\" && grub2-editenv - list' && sudo systemctl reboot" || true
 	log "rebooting into $krel once; waiting"
 	for _ in $(seq 1 40); do
 		sleep 15
