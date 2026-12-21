@@ -1,0 +1,15 @@
+chain	mode	outputs	output_bytes	fp16_elements	max_ulp	output_vs_simulator	repeatable	runs	min_ms	median_ms	p95_ms
+decode/chunk_00	copy	3	57856	28928	0	byte-identical	true	20	0.659	0.672	0.683
+decode/chunk_00	inplace	3	57856	28928	0	byte-identical	true	20	0.587	0.606	0.621
+decode/chunk_04	copy	3	57856	28928	0	byte-identical	true	20	0.605	0.625	0.639
+decode/chunk_04	inplace	3	57856	28928	0	byte-identical	true	20	0.580	0.587	0.727
+decode/chunk_23	copy	3	57856	28928	0	byte-identical	true	20	0.656	0.670	0.688
+decode/chunk_23	inplace	3	57856	28928	0	byte-identical	true	20	0.623	0.647	0.654
+final_norm	copy	1	57344	28672	0	byte-identical	true	20	0.100	0.139	0.164
+final_norm	inplace	1	57344	28672	0	byte-identical	true	20	0.100	0.182	0.193
+lm_head/chunk_00	copy	1	2097152	1048576	0	byte-identical	true	20	0.562	0.581	0.597
+lm_head/chunk_00	inplace	1	2097152	1048576	0	byte-identical	true	20	0.513	0.538	0.550
+lm_head/chunk_04	copy	1	1335296	667648	0	byte-identical	true	20	0.381	0.398	0.410
+lm_head/chunk_04	inplace	1	1335296	667648	0	byte-identical	true	20	0.341	0.355	0.364
+prefill/chunk_04	copy	3	73728	36864	0	byte-identical	true	20	0.648	0.677	0.704
+prefill/chunk_04	inplace	3	73728	36864	0	byte-identical	true	20	0.626	0.644	0.658

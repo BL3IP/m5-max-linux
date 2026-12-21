@@ -1,0 +1,7 @@
+build	prompt	prompt_tokens	step0_logit_cosine_vs_fp32	top1_match	top5_overlap	greedy_tokens_identical_before_first_difference	ane_tokens	fp32_tokens_compared
+m12-int4-int8	p0	19	0.985823	true	2	5	43	43
+m12-int4-int8	p1	22	0.925868	true	4	14	128	128
+m12-int4-int8	p2	36	0.960385	false	5	0	93	43
+int8	p0	19	0.999372	true	4	18	84	73
+int8	p1	22	0.994083	true	4	128	128	128
+int8	p2	36	0.994919	false	5	0	128	43

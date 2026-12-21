@@ -207,11 +207,93 @@ ANE throughput. Reported upstream in
 [vane#213](https://github.com/aurora-silicon/vane/issues/213). Raw results are in
 [`j714c-ane-vane-20261221.tsv`](../data/bench/j714c-ane-vane-20261221.tsv).
 
+### A larger model: Qwen2.5-0.5B-Instruct
+
+`vane`'s LLM exporter (same commit) built `Qwen/Qwen2.5-0.5B-Instruct` with its
+published M12 recipe: 24 layers, INT8 attention, INT4 (MSE-clipped) FFN with 16
+layers kept at INT8, INT4 `lm_head`, 512-token context, 32-token prefill blocks.
+That is 54 chains, 6,940 H17 tasks and 655 MiB of compiled programs, every one
+of which passes `vane validate --check-tasks`. The statically linked arm64
+`vane-llm` ran it on the M5 Max (kernel `7.3.0-78.fc45.aurora`).
+
+**Hardware against the simulator.** Seven real-weight chains were fed
+random FP16 inputs (no NaN, no -0.0) and compared at `--max-ulp 0` with
+`vane sim-hwx` on the same bytes:
+
+- the first, a middle and the last decode layer;
+- a prefill block;
+- the final norm;
+- two of the five vocabulary chunks.
+
+Each chain ran 2 warm-up and 20 timed runs, in both copy and in-place mode.
+All 14 runs are byte-identical to the simulator (3.74 MB of output per mode)
+and repeatable. A decode layer takes 0.59–0.67 ms and a 32,768-entry
+vocabulary chunk 0.54–0.58 ms. The kernel logged no warnings.
+
+**Generation.** Three prompts, three greedy runs each, up to 128 tokens, on an
+idle machine:
+
+| Build | Decode | Per token | Same text on every run |
+|---|---:|---|---|
+| M12 (INT4 FFN + INT8) | 41.2–44.6 tok/s (median 43.6) | 22.4–24.3 ms: decoder layers 18.8–19.4, `lm_head` 3.0–3.2 | yes |
+| Full INT8 (`--quant int8`) | 38.7–39.3 tok/s | 25.4–25.9 ms: decoder layers 19.1–19.3, `lm_head` 5.6–5.8 | (one run each) |
+
+Prefill:
+
+- A full 32-token prefill block takes 22.5 ms of ANE time, about 1,420 tok/s.
+- Shorter prompts, and the tokens left over after the last full block, go
+  through the decode path one token at a time.
+
+The full INT8 build is larger than vane's documented ~384 MiB resident limit
+for H17: 475 MiB of decode, norm and `lm_head` programs. It ran with
+`--stream-decode` and reported no swap time.
+
+For comparison, vane's README gives these figures for the same builds on its
+H17 reference machine:
+
+- M12: 23.6–26.6 tok/s.
+- Full INT8: 2.0–2.2 tok/s, because there the vocabulary chunks are swapped in
+  on every token.
+
+**Accuracy against the original model.** These runs fed the same prompt token
+IDs to Hugging Face Transformers running the original FP32 weights on a CPU.
+
+| Build | First-step logit cosine vs FP32 | Top-1 same | Tokens identical before the first difference |
+|---|---|---|---|
+| M12 | 0.986 / 0.926 / 0.960 | 2 of 3 | 5 / 14 / 0 |
+| Full INT8 | 0.9994 / 0.9941 / 0.9949 | 2 of 3 | 18 / all 128 / 0 |
+
+These gaps come from the model's weight quantization and FP16 arithmetic. The
+ANE adds nothing to them, because its output is byte-identical to the
+simulator's. vane reports cosine 0.986 for M12 on its own prompt.
+
+On the third prompt both builds start with "The first ten…" while FP32 starts
+with "1. Mercury". In this case all of the FP32 top 5 are in the ANE top 5.
+
+All three builds give coherent answers. The 0.5B model invents some facts
+even in FP32: its explanation of the blue sky includes water vapour absorbing
+red light.
+
+Raw results:
+
+- [`j714c-ane-qwen25-chains-20261221.tsv`](../data/bench/j714c-ane-qwen25-chains-20261221.tsv)
+- [`j714c-ane-qwen25-generate-20261221.tsv`](../data/bench/j714c-ane-qwen25-generate-20261221.tsv)
+- [`j714c-ane-qwen25-accuracy-20261221.tsv`](../data/bench/j714c-ane-qwen25-accuracy-20261221.tsv)
+
+Scripts:
+
+- [`vane-llm.sh`](../tools/bench/vane-llm.sh): build steps and the verify,
+  bench and logits runs.
+- [`vane_llm_ref.py`](../tools/bench/vane_llm_ref.py): random inputs and
+  simulator expectations.
+- [`vane_llm_hf_compare.py`](../tools/bench/vane_llm_hf_compare.py): the
+  FP32 comparison.
+
 ## Still owed
 
 - The Vulkan CTS for the feature list above.
 - The JPEG fix in a package kernel (#7243), and ProRes
   above 1080p and through an application (no ffmpeg or GStreamer element
   drives the ProRes engine yet).
-- ANE throughput with a larger model (for example one of `vane`'s exported
-  LLM decoders).
+- ANE models larger than 0.5B parameters (for example vane's Qwen3-1.7B
+  recipe), and how much ANE memory the M5 Max can keep resident.
