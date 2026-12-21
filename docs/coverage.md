@@ -8,44 +8,49 @@ Where Linux on the 14" M5 Max stands against my bring-up spec: 449 feature block
 2. Each spec block is matched to the checks that cover it, plus every kernel option (`CONFIG_*`) and Vulkan extension the block names, which are looked up directly in the running kernel's config and `vulkaninfo`.
 3. A block's status:
    - **present**: every matching check passes;
+   - **present, subsystem tested**: present, and the subsystem the block depends on has a documented functional test ([functional tests](functional-tests.md), [thermal](thermal.md)): NVMe, GPU/Vulkan (full CTS), video, JPEG and ProRes engines, Neural Engine, fans and thermal. The specific detail a block asks for may still be untested;
    - **present, functional test owed**: the device and driver are there, but a load or behaviour test still has to run (for example, the GPU is there but a benchmark is still owed);
    - **partial**: some checks pass and some fail;
    - **gap**: none pass;
+   - **not possible here**: everything else passes, but part of the block cannot exist on this Mac (see below);
    - **tooling / host**: build-host or workflow items, with no feature to check on the Mac.
 
 "Present" means the base feature is there; it does not prove every tuning detail a block asks for.
 
-## Result (kernel 7.3.0-78 package config, 2026-12-21)
+## Result (kernel 7.3.0-80 package config, 2026-12-21)
 
-Wi-Fi 7 is measured by the link in use (`iw link`), not only by the advertised capabilities.
+Wi-Fi 7 is measured by the link in use (`iw link`), not only by the advertised capabilities. The audit on 7.3.0-80 gives the same pass/fail result for every check as on 7.3.0-78 ([raw](../data/audit/j714c-package-config-7.3.0-80-20261221.tsv)); the changes from the first version of this page come from the functional tests since then and from pstore and PTP, which turned out to be platform limits.
 
-| Area | Blocks | Present | Present, functional test owed | Partial | Gap | Tooling / host | Other |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| I Boot & firmware | 46 | 17 | 23 | 5 | 1 | 0 | 0 |
-| II CPU | 24 | 14 | 6 | 2 | 2 | 0 | 0 |
-| III Power, thermal, battery | 48 | 5 | 40 | 3 | 0 | 0 | 0 |
-| IV Interrupts, timers, scheduling | 21 | 5 | 10 | 6 | 0 | 0 | 0 |
-| V Memory | 45 | 17 | 22 | 6 | 0 | 0 | 0 |
-| VI Storage | 24 | 8 | 10 | 6 | 0 | 0 | 0 |
-| VII PCIe, USB, Thunderbolt | 32 | 0 | 30 | 2 | 0 | 0 | 0 |
-| VIII Display | 42 | 1 | 41 | 0 | 0 | 0 | 0 |
-| IX GPU, media, ANE | 45 | 0 | 41 | 4 | 0 | 0 | 0 |
-| X Audio | 16 | 0 | 15 | 1 | 0 | 0 | 0 |
-| XI Input, wireless, security, camera, sensors | 34 | 0 | 31 | 2 | 0 | 0 | 1 |
-| XII Toolchain, kernel ops, networking | 46 | 17 | 4 | 8 | 3 | 14 | 0 |
-| Matched only by a named kernel option or Vulkan extension | 7 | 6 | 0 | 0 | 1 | 0 | 0 |
-| Not named in the sources | 19 | 0 | 0 | 0 | 0 | 0 | 19 |
-| **Total** | **449** | **90** | **273** | **45** | **7** | **14** | **20** |
+| Area | Blocks | Present | Present, subsystem tested | Present, functional test owed | Partial | Gap | Not possible here | Tooling / host | Other |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| I Boot & firmware | 46 | 17 | 3 | 20 | 4 | 1 | 1 | 0 | 0 |
+| II CPU | 24 | 14 | 0 | 6 | 2 | 2 | 0 | 0 | 0 |
+| III Power, thermal, battery | 48 | 5 | 8 | 32 | 2 | 0 | 1 | 0 | 0 |
+| IV Interrupts, timers, scheduling | 21 | 5 | 2 | 8 | 5 | 0 | 1 | 0 | 0 |
+| V Memory | 45 | 17 | 2 | 20 | 6 | 0 | 0 | 0 | 0 |
+| VI Storage | 24 | 8 | 4 | 6 | 6 | 0 | 0 | 0 | 0 |
+| VII PCIe, USB, Thunderbolt | 32 | 0 | 0 | 30 | 1 | 0 | 1 | 0 | 0 |
+| VIII Display | 42 | 1 | 0 | 41 | 0 | 0 | 0 | 0 | 0 |
+| IX GPU, media, ANE | 45 | 0 | 40 | 1 | 4 | 0 | 0 | 0 | 0 |
+| X Audio | 16 | 0 | 0 | 15 | 0 | 0 | 1 | 0 | 0 |
+| XI Input, wireless, security, camera, sensors | 34 | 0 | 0 | 31 | 2 | 0 | 0 | 0 | 1 |
+| XII Toolchain, kernel ops, networking | 46 | 17 | 0 | 4 | 5 | 3 | 3 | 14 | 0 |
+| Matched only by a named kernel option or Vulkan extension | 7 | 6 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| Not named in the sources | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 19 |
+| **Total** | **449** | **90** | **59** | **214** | **37** | **7** | **8** | **14** | **20** |
 
 ## What holds blocks back
 
 | Gap | Blocks | Cause | Next step |
 |---|---:|---|---|
 | Wi-Fi 7: EHT not advertised to the kernel; no 320 MHz or MLO | 2 | The link already runs EHT (`EHT-MCS 9-10`, 160 MHz, 6 GHz) at the same rate and throughput as macOS, but the firmware's capability reply has no EHT element, so `iw phy` shows Wi-Fi 6 only | Reported with macOS/Linux data on [aurora-silicon/linux#4730](https://github.com/aurora-silicon/linux/issues/4730#issuecomment-7902021628) |
-| Crash capture: kdump, crash dumps, pstore backend | 12 | `CRASH_DUMP` off in the package config; no pstore backend; kdump not set up | Aurora has Apple crash-kernel support on `main` (#1200) |
-| Kernel options off in the Fedora package config | ~25 | The package builds from an older base config, not Aurora's `aurora_defconfig`, which already enables KASLR, MGLRU, sched_ext, livepatch, fs-verity, hardened usercopy, memory-failure handling and AF_XDP | Same-source A/B: the package config vs `aurora_defconfig` |
-| Hardware PTP clock | 4 | No PTP clock exposed | Needs a NIC with hardware timestamping (USB/TB) |
+| Crash capture: kdump, crash dumps | 6 | `CRASH_DUMP` off in the package config, so kdump cannot be set up | Enabled by [fedora-aurora#1027](https://github.com/aurora-silicon/fedora-aurora/pull/1027) (release 81); Apple crash-kernel support is upstream ([linux#1200](https://github.com/aurora-silicon/linux/pull/1200)) |
+| Kernel options off in the Fedora package config | ~25 | The package builds from an older base config, not Aurora's `aurora_defconfig`, which already enables KASLR, MGLRU, sched_ext, livepatch, fs-verity, hardened usercopy, memory-failure handling and AF_XDP | Same-source A/B done; the options are in [fedora-aurora#1027](https://github.com/aurora-silicon/fedora-aurora/pull/1027) (open, waiting for the Fedora 45 publish hold) |
 | CoreSight trace, EDAC memory errors | 4 | Not exposed by the platform | Research |
 | Vulkan `VK_EXT_depth_bounds`, `discard_rectangles`, `rasterization_order_attachment_access` | 3 | Not exposed by the Mesa driver | Upstream Mesa |
 
 Not in the hardware (not counted as failures): SVE/SVE2 outside streaming mode, SSBS and the `RNG` instruction. Random numbers come from the Secure Enclave (`apple-sep`) instead.
+
+Not possible on this Mac (the "not possible here" column, 8 blocks):
+- **pstore (ramoops, EFI)**: the RAM a crashed kernel leaves behind does not survive the restart (iBoot keeps no Linux panic record, as found in [linux#1200](https://github.com/aurora-silicon/linux/pull/1200)), the device tree reserves no ramoops region, and U-Boot's EFI runtime gives `efi-pstore` no backend (`pstore.backend` is `(null)`). kdump is the substitute for crash forensics.
+- **Hardware PTP clock**: no network interface on the J714c has one (`ethtool -T` reports no PTP hardware clock for Wi-Fi or Thunderbolt networking). It needs an external Ethernet adapter with hardware timestamping.
