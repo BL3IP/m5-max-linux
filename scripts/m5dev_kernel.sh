@@ -7,6 +7,9 @@
 #   m5dev_kernel.sh deploy           copy to the M5, make initramfs, add a BLS entry
 #   m5dev_kernel.sh boot             one-shot reboot into the dev kernel (grub2-reboot)
 #   m5dev_kernel.sh remove   [krel]  delete a dev kernel from the M5
+#
+# KCONFIG=running (default) starts from the M5's running kernel config;
+# KCONFIG=<name>_defconfig (e.g. aurora_defconfig) starts from that in-tree defconfig.
 set -euo pipefail
 
 M5=${M5:?set M5=user@host of the target Mac (SSH key login)}
@@ -23,10 +26,18 @@ build() {
 	git -C "$SRC" checkout -q --detach "$ref"
 	local rev; rev=$(git -C "$SRC" rev-parse --short=12 HEAD)
 	mkdir -p "$KOUT"
-	log "config: M5 running config + LOCALVERSION=-m5dev-$rev"
-	ssh -o BatchMode=yes "$M5" 'cat /boot/config-$(uname -r)' >"$KOUT/.config"
+	local kc=${KCONFIG:-running} tag=""
+	if [ "$kc" = running ]; then
+		log "config: M5 running config"
+		ssh -o BatchMode=yes "$M5" 'cat /boot/config-$(uname -r)' >"$KOUT/.config"
+	else
+		log "config: $kc"
+		$MK "$kc" >/dev/null
+		tag="${kc%_defconfig}-"
+	fi
+	log "LOCALVERSION=-m5dev-$tag$rev"
 	"$SRC/scripts/config" --file "$KOUT/.config" \
-		--set-str LOCALVERSION "-m5dev-$rev" -d LOCALVERSION_AUTO \
+		--set-str LOCALVERSION "-m5dev-$tag$rev" -d LOCALVERSION_AUTO \
 		-d MODULE_SIG_FORCE -d MODULE_SIG_ALL --set-str MODULE_SIG_KEY "" \
 		--set-str SYSTEM_TRUSTED_KEYS "" --set-str SYSTEM_REVOCATION_KEYS ""
 	$MK olddefconfig >/dev/null
