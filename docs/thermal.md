@@ -97,3 +97,23 @@ The guard limits are the ones I added for this board in [#7205](https://github.c
 The ramp alone keeps the fans near full speed, because each burst over 90 °C trips the guard again. Most other Macs in the tree guard at 100 °C. With that limit the fans run slower and still never drop suddenly.
 
 A sustained 18-core load loses nothing. Same kernel, each run after a reboot and from 44 to 45 °C: 59.6 W with the 90 °C guard ([csv](../data/thermal/j714c-cpu-load-main-ramp-guard90-cold-20261222.csv)) and 59.2 W with 100 °C ([csv](../data/thermal/j714c-cpu-load-main-ramp-guard100-cold-20261222.csv)), fans at maximum in both. A [first run](../data/thermal/j714c-cpu-load-main-ramp-guard100-20261221.csv) gave 54.4 W, but it started right after a graphics load, so it isn't comparable.
+
+## Power modes, peak power and idle (2026-12-22, release 80)
+
+60 s of load on all 18 cores (`stress-ng` matrixprod), each run from 47 °C ([data](../data/thermal/j714c-power-modes-20261222.tsv)). Power and temperature are means of the last 40 s.
+
+| Mode | Power | SoC | fan1 | M cores | P cores | Speed (bogo ops/s) |
+|---|---:|---:|---:|---:|---:|---:|
+| performance | 46.2 W / 45.6 W | 99 °C | 2758 / 2451 rpm | 2239 / 2230 MHz | 3615 / 3602 MHz | 1738 / 1736 |
+| balanced | 44.4 W / 46.1 W | 98 °C | 2388 / 2669 rpm | 2155 / 2242 MHz | 3545 / 3610 MHz | 1693 / 1710 |
+| power-saver | 19.1 W | 62 °C | off | 1629 MHz | 1965 MHz | 1057 |
+
+Performance and balanced are nearly the same here, because heat limits both. Power-saver gives 61% of the speed for about 40% of the power, with the fans off.
+
+- **Peak:** CPU and GPU loaded together from 44 °C reach 132, 138 and 142 W in three runs. In the first two seconds a P core holds 3940 MHz or more of 4608 MHz, and the Mac doesn't reset.
+- **Idle:** 2.6 W. After 90 s, the video, camera and Neural Engine blocks and the unused USB ports are powered down.
+- **Not there yet:** none of the three thermal zones has a critical trip, so Linux has no emergency shutdown temperature of its own.
+
+## Battery: "inhibit-charge" goes on charging
+
+`charge_control_end_threshold` works: with a limit of 80 the battery stops charging at once at 93%. `charge_behaviour=inhibit-charge` does not on release 80. After the battery had been in use it charged on for five and a half minutes. The driver takes the shown charge as the limit, and that can be several percent above the real one (90% shown, 85% counted). [linux#7533](https://github.com/aurora-silicon/linux/pull/7533) fixes it: 0 mA after 5 s. Until then, set a low limit instead: `echo 10 | sudo tee /sys/class/power_supply/macsmc-battery/charge_control_end_threshold`.

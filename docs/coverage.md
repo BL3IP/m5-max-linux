@@ -8,14 +8,14 @@ The tables further down count a block as present when its features are there. Th
 
 | State | Blocks |
 |---|---:|
-| Done: a test on this Mac shows it works | 146 |
+| Done: a test on this Mac shows it works | 151 |
 | Host or setup step carried out | 6 |
 | Not possible on this Mac, in hardware or by design | 10 |
-| Can be tested over SSH | 63 |
-| A feature to add (19 of these are in [fedora-aurora#1027](https://github.com/aurora-silicon/fedora-aurora/pull/1027)) | 63 |
+| Can be tested over SSH | 54 |
+| A feature to add (19 of these are in [fedora-aurora#1027](https://github.com/aurora-silicon/fedora-aurora/pull/1027)) | 65 |
 | Waiting on driver work upstream | 51 |
-| Needs a person at the Mac (display, trackpad, camera, battery, sound) | 49 |
-| Needs a cable, dock, monitor, card or headphones | 61 |
+| Needs a person at the Mac (display, trackpad, camera, battery, sound) | 50 |
+| Needs a cable, dock, monitor, card or headphones | 62 |
 | **Total** | **449** |
 
 21 blocks repeat an earlier one and take its state. "By design" includes `kexec` into a new kernel: Aurora confines the running kernel's code to a protected window, and the kernel refuses to load another one.

@@ -1,0 +1,6 @@
+profile	start_C	power_W	SoC_C	fan1	M_MHz	P_MHz	bogo_ops_s
+performance	47	46.2	99.5	2758	2239	3615	1738.32
+balanced	47	44.4	97.9	2388	2155	3545	1692.95
+balanced	47	46.1	98.6	2669	2242	3610	1710.21
+performance	47	45.6	98.6	2451	2230	3602	1735.58
+power-saver	47	19.1	61.9	0	1629	1965	1057.11
