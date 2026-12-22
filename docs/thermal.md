@@ -62,7 +62,7 @@ On T6050 the only kernel owner of the fans is the `drm_aurora` M5 thermal govern
 
 ## Fans surge under bursty GPU load
 
-**Status:** measured on 2026-12-21, on release 80 and on `main` at e5e36dbf075d. Not fixed on either.
+**Status:** measured on 2026-12-21, on release 80 and on `main` at e5e36dbf075d. Not fixed on either. A fix is written and tested, see [below](#a-fix-ramp-down-slowly-and-guard-at-100-c), and waits for the maintainers' opinion in [linux#7413](https://github.com/aurora-silicon/linux/issues/7413).
 
 A load that comes and goes within seconds, such as a run of short GPU tests, makes the fans rev up and drop again several times a minute. The table is one run of 5 minutes for each case, with the same list of 50,000 Vulkan CTS tests, 2 at a time, on the adapter. The first 20 s are left out. Logged every 0.25 s with [`tools/fanlog.sh`](../tools/fanlog.sh) and summarised with [`tools/fanstat.py`](../tools/fanstat.py). A surge is a rise of 1000 rpm or more followed by a fall of 1000 rpm or more.
 
@@ -83,3 +83,17 @@ All four runs finished the same number of tests.
 The guard limits are the ones I added for this board in [#7205](https://github.com/aurora-silicon/linux/pull/7205).
 
 **How `main` was booted:** as a one-shot kernel with release 80's device tree, because `update-aura` would not rearm a device tree trial it had already recorded. For the last two rows a test module added the five fan properties of #7205 to the live tree, and `macsmc-hwmon` was bound again. That gave the same zone and cooling device as in the test above.
+
+### A fix: ramp down slowly, and guard at 100 °C
+
+[`hwmon/macsmc-fan-ramp-down`](https://github.com/BL3IP/linux/commit/59d786986fdaac906564299ce907c6ce59c3e7ed) lets every kernel fan request rise at once but fall no faster than from full speed to minimum in 30 seconds. Same load and table as above, balanced:
+
+| Kernel | Surges per minute | fan1 mean | Time above 5000 rpm | Largest fall in 1 s | SoC °C mean | Data |
+|---|---:|---:|---:|---:|---:|---|
+| `main` | 1.7 | 6006 rpm | 69% | 5098 rpm | 84.8 | above |
+| with the ramp | 0.6 | 7519 rpm | 98% | 416 rpm | 84.0 | [csv](../data/thermal/j714c-bursty-gpu-main-ramp-balanced-20261221.csv) |
+| with the ramp, guard at 100 °C | 1.7 | 4548 rpm | 42% | 474 rpm | 88.5 | [csv](../data/thermal/j714c-bursty-gpu-main-ramp-guard100-balanced-20261221.csv) |
+
+The ramp alone keeps the fans near full speed, because each burst over 90 °C trips the guard again. Most other Macs in the tree guard at 100 °C. With that limit the fans run slower and still never drop suddenly.
+
+A sustained 18-core load loses nothing. Same kernel, each run after a reboot and from 44 to 45 °C: 59.6 W with the 90 °C guard ([csv](../data/thermal/j714c-cpu-load-main-ramp-guard90-cold-20261222.csv)) and 59.2 W with 100 °C ([csv](../data/thermal/j714c-cpu-load-main-ramp-guard100-cold-20261222.csv)), fans at maximum in both. A [first run](../data/thermal/j714c-cpu-load-main-ramp-guard100-20261221.csv) gave 54.4 W, but it started right after a graphics load, so it isn't comparable.

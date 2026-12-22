@@ -1,0 +1,21 @@
+# 7.3.0-80.fc45.aurora.aarch64 2026-12-21T23:44:18-05:00
+hwrng: 1 MiB from apple-sep, incompressible	pass	11 KiB/s, xz size 1048696 of 1048576
+cpufreq: cpu0 from idle to 90% of its maximum clock	pass	after 4.5 ms, 90th percentile 4380 MHz of 4380 MHz
+cpufreq: cpu6 from idle to 90% of its maximum clock	pass	after 6.3 ms, 90th percentile 4377 MHz of 4380 MHz
+cpufreq: cpu12 from idle to 90% of its maximum clock	pass	after 4.1 ms, 90th percentile 4590 MHz of 4608 MHz
+PMU: instructions per cycle, all cores	pass	3.45
+PMU: counters for one cgroup only	pass	23313541707 instructions
+PMU: kernel and user call graphs	pass	1358 samples, 427 kernel symbols
+memory bandwidth, 18 threads	pass	240 GB/s read+write
+compaction: 64 huge pages of 32 MB after uptime 0.1 h	pass	64 of 64
+readahead: buffered sequential read	info	 128 KB: 12.6 GB/s 2048 KB: 15.3 GB/s
+dentry and inode reclaim, 300,000 files	pass	359 to 62 MB
+OOM stays inside its cgroup	pass	2 kills in the unit, system running
+PSI: memory pressure of one service	pass	2690509 us stalled
+wake-up latency, SCHED_FIFO, all cores loaded, 20 s	pass	max 23 us, mean 1 us
+KVM: 4-CPU guest boots and powers off	pass	GUEST 7.3.0-80.fc45.aurora.aarch64 cpus 4 sme 0[    0.184381] Run /init as init process in .313 s
+TCP cubic, 4 streams	pass	664 Mbit/s, 1689 retransmits
+TCP bbr, 4 streams	pass	674 Mbit/s, 810 retransmits
+UDP 1200-byte packets without GSO/GRO	info	732 Mbit/s sent, 7.78% lost, 2.5 G cycles
+UDP 1200-byte packets --gsro	info	715 Mbit/s sent, 2.39% lost, 1.4 G cycles
+# done, system running, failed units 0

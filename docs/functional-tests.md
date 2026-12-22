@@ -260,6 +260,33 @@ Scripts:
   resumed.
 - [`cts-summary.py`](../tools/bench/cts-summary.py) merges the slices.
 
+## Kernel, CPU, memory, KVM, PCIe, Secure Enclave, sensors and radios
+
+Three scripts test the function, not just the presence, of things the audit only finds. They print one TSV line per test and undo what they change. On release 80 all 41 pass/fail tests pass, with no kernel errors.
+
+| Script | Data |
+|---|---|
+| [`tools/m5-functest.sh`](../tools/m5-functest.sh) | [kernel, CPU, memory, KVM, network](../data/functional/j714c-release80-kernel-cpu-memory-kvm-net-20261221.tsv) |
+| [`tools/m5-functest-hw.sh`](../tools/m5-functest-hw.sh) | [NVMe, PCIe, Secure Enclave, power](../data/functional/j714c-release80-nvme-pcie-sep-power-20261222.tsv) |
+| [`tools/m5-functest-io.sh`](../tools/m5-functest-io.sh) | [sensors, SMC, Wi-Fi, Bluetooth](../data/functional/j714c-release80-sensors-wifi-bluetooth-20261222.tsv) |
+
+| Area | Result |
+|---|---|
+| CPU clock | idle to 90% of the maximum in 4 to 6 ms on every cluster; 4380 and 4608 MHz reached |
+| Memory | 240 GB/s read and write with 18 threads; 64 of 64 huge pages of 32 MB |
+| Wake-up latency, all cores loaded | 1 µs on average, 23 µs at worst (`SCHED_FIFO`, 20 s) |
+| Memory pressure | an out-of-memory service is stopped inside its own cgroup |
+| KVM | a 4-CPU guest boots in 0.31 s |
+| NVMe | 5,900 to 9,600 IOPS at queue depth 1, about 390,000 at 256; a flush takes 6 ms; no power state transitions (not supported by the controller) |
+| PCIe | both links at the highest speed both ends support; 0 AER errors; all 37 IOMMU groups translated |
+| Secure Enclave | a key made inside it signs in 89 ms, and OpenSSH verifies the signature |
+| Motion sensors | gravity reads 9.72 m/s²; accelerometer and gyroscope stream at 99 Hz with gaps under 11 ms |
+| SMC | 351 sensor channels found and readable |
+| Wi-Fi | 5 GHz, 160 MHz, EHT: 646 Mbit/s up and 902 Mbit/s down over TCP; no loss with power save on |
+| Bluetooth | LE scan finds 82 devices next to Wi-Fi traffic without packet loss |
+
+A tip for the motion sensors: `iio-sensor-proxy` detaches the trigger when it stops using a sensor. A buffer then refuses to start with `EINVAL` until you write the sensor's own trigger name to `trigger/current_trigger`.
+
 ## Neural Engine (H17, `ane_t6021`)
 
 `/dev/accel/accel0` probes as accel/ane ABI 3, chip family 17. The packaged
@@ -371,6 +398,15 @@ Scripts:
   simulator expectations.
 - [`vane_llm_hf_compare.py`](../tools/bench/vane_llm_hf_compare.py): the
   FP32 comparison.
+
+### Many programs in turn: Kokoro-82M
+
+[Kokoro-82M](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) is a speech model that `vane` splits into 57 programs. Expected outputs come from `vane sim-hwx` through [`vane_chain_ref.py`](../tools/bench/vane_chain_ref.py), which follows chains of several stages.
+
+- All 73 outputs (65,287,040 bytes) are byte-identical, copy and in-place, over 2,280 runs.
+- The 50 vocoder programs take 172 ms for 1.2 s of audio, all 57 take 181 ms (sum of medians).
+
+It also found a kernel bug. Loading different programs one after another makes 8 to 10 of every 57 loads time out after 3 s, and after five in a minute the Neural Engine refuses all work until reboot. The firmware asserts when a program's code sits at an address where it read other bytes before. Repeating one program never fails, a pause of 2.6 s avoids it (the engine powers down), and never reusing an address avoids it. Fix with a KUnit test: [linux#7437](https://github.com/aurora-silicon/linux/pull/7437), 1,425 of 1,425 loads pass with it. Results: [vane#217](https://github.com/aurora-silicon/vane/pull/217).
 
 ## Still owed
 

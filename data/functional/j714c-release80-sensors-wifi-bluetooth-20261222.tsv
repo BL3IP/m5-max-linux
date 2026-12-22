@@ -1,0 +1,16 @@
+# 7.3.0-80.fc45.aurora.aarch64 2026-12-22T00:51:35-05:00
+Accelerometer: gravity at rest	pass	9.72 m/s2
+Accelerometer: buffered stream stamped in CLOCK_BOOTTIME	pass	497 samples in 5 s, 99.0 Hz, largest gap 10.3 ms, last one 0.0 ms old
+Gyroscope: buffered stream stamped in CLOCK_BOOTTIME	pass	495 samples in 5 s, 99.3 Hz, largest gap 10.2 ms, last one 0.0 ms old
+Lid: angle sensor and lid switch agree	pass	angle 0, closed true
+SMC: discovered sensors all readable	pass	351 channels, 0 unreadable, 1 temperatures outside 0-120 C, 0 repeated labels
+Wi-Fi: usable channels per band	pass	band 1: 11; band 2: 25; band 4: 59; 
+Wi-Fi: link	info	-27 dBm, rx 2402.0 Mbit/s, tx 1729.6 MBit/s 160MHz EHT-MCS 8 EHT-NSS 2 EHT-GI 0
+Wi-Fi: SAE (WPA3) in the driver	info	1 SAE flags, AKM listed: 0
+Wi-Fi: OWE (WPA3) in the driver	info	1 SAE flags, AKM listed: 0
+Wi-Fi: power save changes latency, loses nothing	pass	average ping 2.725 ms off, 2.671 ms on, loss 0% and 0%
+Wi-Fi: TCP send, 4 streams	pass	646 Mbit/s
+Wi-Fi: TCP receive, 4 streams	pass	902 Mbit/s
+Bluetooth: LE scan next to Wi-Fi traffic	pass	82 advertisers, Wi-Fi loss 0% packet loss
+Bluetooth: PHYs	info	 BR1M1SLOT BR1M3SLOT BR1M5SLOT EDR2M1SLOT EDR2M3SLOT EDR2M5SLOT EDR3M1SLOT EDR3M3SLOT EDR3M5SLOT LE1MTX LE1MRX LE2MTX LE2MRX LECODEDTX LECODEDRX 
+# done, kernel errors during the run: 0, failed units 0

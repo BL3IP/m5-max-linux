@@ -1,0 +1,21 @@
+# 7.3.0-80.fc45.aurora.aarch64 2026-12-22T00:47:34-05:00
+NVMe: random 4 KiB reads scale with queue depth	pass	QD1 5866 IOPS, QD64x4 392725 IOPS
+NVMe: 4 KiB write + flush	pass	166 per s, flush 5993 us mean
+NVMe: O_DSYNC write (FUA or flush)	pass	166 per s, fua=0 cache=write_back
+NVMe: trim of free space	pass	1350 GB
+NVMe: health log	pass	critical warning, wear %, media errors: 0 0 0
+NVMe: autonomous power state transitions	info	NVMe status: Invalid Field in Command: A reserved coded value or an unsupported value in a defined field(0x2)
+NVMe: controller memory buffer, persistent memory region	info	controller is on platform, not PCI: no BAR to map
+PCIe: 0000:01:00.0 link speed	pass	8.0 GT/s PCIe x1, both ends support 8.0 GT/s PCIe
+PCIe: 0000:02:00.0 link speed	pass	5.0 GT/s PCIe x1, both ends support 5.0 GT/s PCIe
+PCIe: MSI from the Wi-Fi function under traffic	pass	410 interrupts for 200 pings, 0% packet loss
+PCIe: AER error counters since boot	pass	0
+IOMMU: every PCI function behind a translated domain	pass	37 groups: 37 DMA 
+Secure Enclave: sign with an enclave key, verify in software	pass	89 ms 
+Secure Enclave: entropy source with a quality rating, used by the kernel	pass	apple-sep quality 1024, entropy 256
+SMC: system power follows load	pass	3528 to 90625 mW
+SMC: SoC temperature follows load	pass	45 to 108 C
+SMC: live voltage and current channels	info	2 volt, 1 curr, 
+PMU RTC keeps the system time	pass	0 s apart
+PMU RTC: alarm wakes from deep sleep	info	23 of 23, see docs/sleep.md
+# done, kernel errors during the run: 0, failed units 0
