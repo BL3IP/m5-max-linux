@@ -59,3 +59,27 @@ On T6050 the only kernel owner of the fans is the `drm_aurora` M5 thermal govern
 
 1. **Device tree (merged: [aurora-silicon/linux#7205](https://github.com/aurora-silicon/linux/pull/7205)):** mark both fans `apple,fan-manual-control` and give them the fan guard (TCMb + TVD* keys, 90 °C limit, 10 °C hysteresis), as on the J716s. Patch: [`patches/0001-…`](../patches/). Tested through an aura-try trial: the trial committed, the guard engaged at its limit and handed the fans back to the SMC at 66 °C.
 2. **Policy (merged: [aurora-silicon/linux#7262](https://github.com/aurora-silicon/linux/pull/7262)):** `macsmc-hwmon` registers the manual-control fans as a `macsmc-fans` cooling device on a `step_wise` `macsmc_fans` zone, for any heat source. The curve runs from 65 °C (minimum + 10%) to 92 °C (maximum), and GPU fan requests are combined with it by taking the maximum. Verified above.
+
+## Fans surge under bursty GPU load
+
+**Status:** measured on 2026-12-21, on release 80 and on `main` at e5e36dbf075d. Not fixed on either.
+
+A load that comes and goes within seconds, such as a run of short GPU tests, makes the fans rev up and drop again several times a minute. The table is one run of 5 minutes for each case, with the same list of 50,000 Vulkan CTS tests, 2 at a time, on the adapter. The first 20 s are left out. Logged every 0.25 s with [`tools/fanlog.sh`](../tools/fanlog.sh) and summarised with [`tools/fanstat.py`](../tools/fanstat.py). A surge is a rise of 1000 rpm or more followed by a fall of 1000 rpm or more.
+
+| Kernel, profile | Surges per minute | fan1 rpm (mean / 5th to 95th percentile) | Time above 5000 rpm | SoC °C (mean / 95th percentile) | Data |
+|---|---:|---:|---:|---:|---|
+| 7.3.0-80, balanced | 5.6 | 3281 / 0 to 6643 | 21% | 91.1 / 100.3 | [csv](../data/thermal/j714c-bursty-gpu-release80-20261221.csv) |
+| `main` without the `macsmc_fans` zone, balanced | 6.6 | 3882 / 2158 to 6633 | 26% | 91.8 / 100.0 | [csv](../data/thermal/j714c-bursty-gpu-main-no-fan-zone-20261221.csv) |
+| `main`, balanced | 1.7 | 6006 / 0 to 7851 | 69% | 84.8 / 92.1 | [csv](../data/thermal/j714c-bursty-gpu-main-balanced-20261221.csv) |
+| `main`, performance | 1.7 | 6664 / 5066 to 7844 | 100% | 83.3 / 91.7 | [csv](../data/thermal/j714c-bursty-gpu-main-performance-20261221.csv) |
+
+All four runs finished the same number of tests.
+
+- **Release 80:** the `drm_aurora` governor sets the fans once a second from that moment's hotspot temperature: minimum at 92 °C, maximum at 102 °C, back to the SMC below 89 °C. Nothing smooths it, so the fans follow every spike.
+- **`main` without the fan zone:** the governor has a new curve for each profile, still unsmoothed. It surges as often.
+- **`main`:** the `macsmc_fans` zone smooths its own rising readings, and surges are rarer but larger. The fan guard trips at 90 °C and holds the fans at maximum until the die is below 80 °C. In balanced, [#7350](https://github.com/aurora-silicon/linux/pull/7350) scales the zone's demand from 0 at 80 °C to full at 90 °C, so when the guard lets go the zone asks for nothing. The fans then drop to or near minimum, and once stopped, until the next spike trips the guard again.
+- **Performance** has no such limit. There the fans never fell below 5056 rpm.
+
+The guard limits are the ones I added for this board in [#7205](https://github.com/aurora-silicon/linux/pull/7205).
+
+**How `main` was booted:** as a one-shot kernel with release 80's device tree, because `update-aura` would not rearm a device tree trial it had already recorded. For the last two rows a test module added the five fan properties of #7205 to the live tree, and `macsmc-hwmon` was bound again. That gave the same zone and cooling device as in the test above.

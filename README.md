@@ -34,6 +34,7 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 | `tools/m5-audit.sh` | Read-only audit (165 checks) of CPU features, kernel options, drivers, devices and services; TSV output |
 | `tools/smcread.c` | Reads SMC fan, temperature and power keys on macOS, for Linux/macOS comparisons |
 | `scripts/m5-sleep-cycles.sh` | Deep-sleep or s2idle cycles on the PMU RTC with checks after each wake (Wi-Fi, USB, NVMe, DARTs, panel, Bluetooth, sound, kernel errors); one TSV row per cycle |
+| `tools/fanlog.sh`, `tools/fanstat.py` | Log fan speed, fan target and SoC temperature four times a second while a command runs, and count the surges |
 | `tools/thermlog.sh` | Run an all-core load and sample SoC temperature, fans, power, clocks and cooling states to CSV |
 | `patches/` | Device-tree changes, as tested here before going upstream |
 | `data/thermal/`, `data/sleep/` | Raw data behind every number in `docs/` |
