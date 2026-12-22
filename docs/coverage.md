@@ -2,6 +2,24 @@
 
 Where Linux on the 14" M5 Max stands against my bring-up spec: 449 feature blocks in 12 areas, from boot and CPU features to GPU, wireless and kernel operations. The spec itself is private; this page shows only how it was measured and what came out.
 
+## Strict count (2026-12-22)
+
+The tables further down count a block as present when its features are there. That says too little, so every block was read again and judged by its own success criteria:
+
+| State | Blocks |
+|---|---:|
+| Done: a test on this Mac shows it works | 146 |
+| Host or setup step carried out | 6 |
+| Not possible on this Mac, in hardware or by design | 10 |
+| Can be tested over SSH | 63 |
+| A feature to add (19 of these are in [fedora-aurora#1027](https://github.com/aurora-silicon/fedora-aurora/pull/1027)) | 63 |
+| Waiting on driver work upstream | 51 |
+| Needs a person at the Mac (display, trackpad, camera, battery, sound) | 49 |
+| Needs a cable, dock, monitor, card or headphones | 61 |
+| **Total** | **449** |
+
+21 blocks repeat an earlier one and take its state. "By design" includes `kexec` into a new kernel: Aurora confines the running kernel's code to a protected window, and the kernel refuses to load another one.
+
 ## Method
 
 1. [`tools/m5-audit.sh`](../tools/m5-audit.sh) runs about 160 read-only checks on the Mac: kernel options, CPU feature bits, sysfs and device nodes, bound drivers, services, Vulkan/OpenCL/EGL devices. It changes nothing. Raw results: [`data/audit/`](../data/audit/).
