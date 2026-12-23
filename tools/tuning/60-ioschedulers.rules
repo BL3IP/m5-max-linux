@@ -2,6 +2,7 @@
 ACTION!="add|change", GOTO="end"
 SUBSYSTEM!="block", GOTO="end"
 ENV{DEVTYPE}!="disk", GOTO="end"
-KERNEL=="nvme*", ATTR{queue/scheduler}="none"
+# 2 MB read-ahead helps raw reads and ext4. Btrfs ignores it and always uses 4 MB.
+KERNEL=="nvme*", ATTR{queue/scheduler}="none", ATTR{queue/read_ahead_kb}="2048"
 KERNEL=="sd*[!0-9]|mmcblk*[0-9]", ATTR{queue/scheduler}="bfq"
 LABEL="end"

@@ -1,0 +1,9 @@
+Kernel 7.3.0-80, one test program with its own data (objects, JSON, numbers, program files), pushed to zram and read back, 3 runs each, one P core:
+lzo-rle       1729 MB swapped, ratio 3.64 (3.51 with overhead), out 1.56-1.59 GB/s, whole program read back in 0.56 s, data intact
+lz4           1729 MB swapped, ratio 3.13 (3.04), out 1.43-1.44 GB/s, 0.52 s, intact
+zstd          1729 MB swapped, ratio 7.52 (7.12), out 0.90 GB/s, 0.92 s, intact
+zstd level=1  1729 MB swapped, ratio 7.00 (6.65), out 0.97 GB/s, 0.88 s, intact
+842           1729 MB swapped, ratio 2.92 (2.84), out 0.27 GB/s, 3.0 s, intact
+Installed: 32 GB zram with zstd (/etc/systemd/zram-generator.conf); after a restart tools/tuning/check.sh finds zstd and 34359738368 bytes.
+Hardware LZ4/LZFSE block: Apple's own device tree of this Mac (639 nodes) has no node for one: names or compatibles with lz4, lzfse, lzvn, compress: 0 hits; storage has only ans, ans-pcie and sart-ans.
+Side effect found on 7.3.0-80: stress-ng's "fault" test pushes pages to swap itself (MADV_PAGEOUT), so it measures zram: 93,271 faults/s without swap, about 56,000 with lzo-rle, about 44,000 with zstd. /dev/shm huge pages, m5-events, m5-sentinel, defrag, workqueue mask and page-cluster make no difference (43,838 to 44,218).
