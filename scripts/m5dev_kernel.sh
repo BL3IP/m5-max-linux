@@ -9,27 +9,32 @@
 #   m5dev_kernel.sh remove   [krel]  delete a dev kernel from the M5
 #
 # KCONFIG=running (default) starts from the M5's running kernel config;
-# KCONFIG=<name>_defconfig (e.g. aurora_defconfig) starts from that in-tree defconfig.
+# KCONFIG=<name>_defconfig (e.g. aurora_defconfig) starts from that in-tree defconfig,
+# KCONFIG=/path/file from that file.
 # KFRAG=/path/<name>.config merges a config fragment on top and fails the build if
 # Kconfig drops any option it asks for.
+# SRC (kernel tree), KOUT (build folder) and STAGE (result) can be set too; FETCH=no stays offline.
 set -euo pipefail
 
 M5=${M5:?set M5=user@host of the target Mac (SSH key login)}
 ROOT=~/m5-bringup
-SRC=$ROOT/upstream/aurora-linux-wt
-KOUT=$ROOT/kbuild-m5dev
-STAGE=$ROOT/builds/m5dev
+SRC=${SRC:-$ROOT/upstream/aurora-linux-wt}
+KOUT=${KOUT:-$ROOT/kbuild-m5dev}
+STAGE=${STAGE:-$ROOT/builds/m5dev}
 MK="make -C $SRC O=$KOUT ARCH=arm64 LLVM=1 -j$(nproc)"
 log() { echo "== $(date +%H:%M:%S) $*"; }
 
 build() {
 	local ref=${1:-origin/main}
-	git -C "$SRC" fetch -q origin
+	[ "${FETCH:-yes}" = no ] || git -C "$SRC" fetch -q origin
 	git -C "$SRC" checkout -q --detach "$ref"
 	local rev; rev=$(git -C "$SRC" rev-parse --short=12 HEAD)
 	mkdir -p "$KOUT"
 	local kc=${KCONFIG:-running} tag=""
-	if [ "$kc" = running ]; then
+	if [ -f "$kc" ]; then
+		log "config: file $kc"
+		cp "$kc" "$KOUT/.config"
+	elif [ "$kc" = running ]; then
 		log "config: M5 running config"
 		ssh -o BatchMode=yes "$M5" 'cat /boot/config-$(uname -r)' >"$KOUT/.config"
 	else
