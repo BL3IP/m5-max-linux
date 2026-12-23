@@ -1,0 +1,18 @@
+#!/bin/bash
+# On another machine: fetch new recordings of m5-flame over SSH and draw them.
+# Usage: m5-flame-fetch user@mac [folder]        needs flamegraph.pl (Fedora: flamegraph)
+set -euo pipefail
+host=${1:?usage: m5-flame-fetch user@mac [folder]}
+folder=${2:-$HOME/m5-flame}
+mkdir -p "$folder"
+rsync -a --exclude='*.part' -e 'ssh -o BatchMode=yes -o ConnectTimeout=10' "$host:/var/lib/m5-flame/" "$folder/"
+for new in "$folder"/2*/; do
+	for f in "$new"[pm]-cores.folded; do
+		svg=${f%.folded}.svg
+		if [ -s "$f" ] && [ ! -e "$svg" ]; then
+			title="$(basename "$new") $(basename "${f%-cores.folded}" | tr pm PM) cores: $(sed -n 's/^ "reason": "\(.*\)",$/\1/p' "$new/summary.json")"
+			flamegraph.pl --title "$title" --width 1600 "$f" >"$svg.part" && mv -f "$svg.part" "$svg"
+			echo "$svg"
+		fi
+	done
+done

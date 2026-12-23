@@ -1,0 +1,21 @@
+[Unit]
+Description=Record a profile when the Mac reacts slowly
+Documentation=https://github.com/BL3IP/m5-max-linux/tree/main/tools/flame
+
+[Service]
+ExecStart=/usr/local/libexec/m5-flame daemon
+Restart=always
+RestartSec=30
+StateDirectory=m5-flame
+StateDirectoryMode=2750
+Group=wheel
+UMask=0027
+# perf needs these to see every program and the kernel
+CapabilityBoundingSet=CAP_PERFMON CAP_SYS_PTRACE CAP_SYSLOG CAP_DAC_READ_SEARCH CAP_SYS_ADMIN
+NoNewPrivileges=yes
+ProtectSystem=strict
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

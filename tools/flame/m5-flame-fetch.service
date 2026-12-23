@@ -1,0 +1,7 @@
+# For the other machine, in ~/.config/systemd/user. Edit the address.
+[Unit]
+Description=Fetch and draw new profiles of the Mac
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/m5-flame-fetch user@mac

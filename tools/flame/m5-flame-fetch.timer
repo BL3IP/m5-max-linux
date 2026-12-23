@@ -1,0 +1,9 @@
+[Unit]
+Description=Look for new profiles of the Mac every minute
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+
+[Install]
+WantedBy=timers.target
