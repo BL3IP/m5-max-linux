@@ -8,12 +8,12 @@ The tables further down count a block as present when its features are there. Th
 
 | State | Blocks |
 |---|---:|
-| Done: every part shown to work on this Mac | 187 |
+| Done: every part shown to work on this Mac | 189 |
 | Not possible on this Mac, or measured and without any gain | 24 |
 | Partly proven: some parts work, others wait for a release or a decision | 41 |
-| To build | 20 |
+| To build | 19 |
 | Can be tested over SSH | 8 |
-| Waiting on driver work upstream | 52 |
+| Waiting on driver work upstream | 51 |
 | Needs a person at the Mac (display, trackpad, camera, battery, sound) | 55 |
 | Needs a cable, dock, monitor, card or headphones | 62 |
 | **Total** | **449** |

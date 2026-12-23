@@ -503,7 +503,7 @@ It also found a kernel bug. Loading different programs one after another makes 8
 | Deep sleep | 8 GB of memory and a 1 GB file have the same checksum afterwards |
 | Chromium | Google's build (with PGO and ThinLTO) is 6.7% faster than Fedora's in Speedometer, at full clock. At the default clock the difference disappears |
 | Finding a bad commit | Four branches together, one of them bad on purpose: the runner needed four starts, named the right one and put the Mac back on its installed kernel |
-| Debug kernels | KASAN, lockdep and UBSAN run on this Mac with every driver. The first start found two kernel bugs ([linux#7954](https://github.com/aurora-silicon/linux/issues/7954) and an unset variable in MGLRU). `kernel/configs/debug.config` is too big for this Mac: the boot loader confines kernel code to 128 MB. [`configs/m5-debug.config`](../configs/m5-debug.config) fits, and [`scripts/m5dev_kernel.sh`](../scripts/m5dev_kernel.sh) refuses a kernel that doesn't |
+| Debug kernels | KASAN, lockdep and UBSAN run on this Mac with every driver. The first start found two kernel bugs ([linux#7954](https://github.com/aurora-silicon/linux/issues/7954), [linux#7975](https://github.com/aurora-silicon/linux/pull/7975)). `kernel/configs/debug.config` is too big for this Mac: the boot loader confines kernel code to 128 MB. [`configs/m5-debug.config`](../configs/m5-debug.config) fits (83 + 21 MB; system calls are 4 times slower), [`configs/m5-prod.config`](../configs/m5-prod.config) is the everyday profile, and [`scripts/m5dev_kernel.sh`](../scripts/m5dev_kernel.sh) refuses a kernel that doesn't |
 
 ## Still owed
 
