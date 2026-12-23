@@ -1,0 +1,9 @@
+[Unit]
+Description=Ask the Secure Enclave of %I what the Mac started with
+
+[Service]
+Type=oneshot
+Environment=AURORA_ATTESTATION=%h/.local/share/aurora-platform/attestation
+ExecStart=%h/.local/bin/m5-attest check %I
+# 2 means that the Mac did not answer: it may be off.
+SuccessExitStatus=2

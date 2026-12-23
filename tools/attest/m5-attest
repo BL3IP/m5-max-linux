@@ -1,0 +1,113 @@
+#!/usr/bin/python3
+"""m5-attest: ask a Mac's Secure Enclave from another computer what the Mac started with.
+
+  m5-attest enroll user@mac    remember the enclave's key, the chip and the boot files
+  m5-attest check  user@mac    fresh question; exit 0 same, 1 something differs, 2 no answer
+
+The enclave signs a random number of this computer together with the chip's
+number, the fingerprint of the boot policy and the hashes of every boot file. The key
+is trusted from the first contact on, as SSH does it: enroll at a moment when
+you trust the Mac. After an update of the boot loader `check` names what changed;
+enroll again if the change was yours.
+
+Needs the `attestation` folder of github.com/aurora-silicon/aurora-platform here
+(AURORA_ATTESTATION=/path/to/attestation), python3-cryptography, and on the Mac
+SSH, sudo and aurora-attest-collect. What it saves identifies the Mac: keep
+~/.config/m5-attest private.
+"""
+import base64
+import hmac
+import json
+import os
+import secrets
+import subprocess
+import sys
+from pathlib import Path
+
+VERIFIER = Path(os.environ.get("AURORA_ATTESTATION", "/usr/local/share/aurora-platform/attestation"))
+PINS = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "m5-attest"
+COLLECT = os.environ.get("M5_ATTEST_COLLECT", "/usr/local/libexec/aurora-attest-collect")
+P384_SPKI = bytes.fromhex("3076301006072a8648ce3d020106052b81040022036200")   # header of a P-384 public key
+
+
+class NoAnswer(Exception):
+    pass
+
+
+def collect(host: str, nonce: bytes) -> dict:
+    command = f"sudo -n python3 -I {COLLECT} --nonce {nonce.hex()} --sep-csr --sep-syskeys --include-blobs"
+    try:
+        done = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", host, command],
+                              capture_output=True, text=True, timeout=90, check=False)
+        return json.loads(done.stdout)
+    except (subprocess.TimeoutExpired, ValueError) as error:
+        raise NoAnswer(str(error)) from error
+
+
+def measure(v, evidence: dict, nonce: bytes, key: bytes) -> tuple[dict, list[str]]:
+    """What the enclave states, and the reasons not to believe it."""
+    csr = evidence["sep_csr"]
+    said = v.parse_sep_attestation(base64.b64decode(csr["oska_dak_b64"]))
+    policy = v.parse_im4m(base64.b64decode(csr["booted_local_policy_b64"]))
+    osk, wrong = said.osk_blob, []
+    if not v.openssl_ecdsa_verify(P384_SPKI + key, osk.tbs_signed_bytes, osk.signature_der, osk.digest_hash_name):
+        wrong.append("the statement is not signed by the enrolled enclave key")
+    # always SHA-384: the label that names the algorithm is not signed
+    if not v.openssl_ecdsa_verify(osk.spki_der, said.outer_tbs_der, said.outer_signature_der, osk.digest_hash_name):
+        wrong.append("the outer signature is wrong")
+    if not hmac.compare_digest(said.nonce_slot_bytes or b"", nonce.ljust(48, b"\0")):
+        wrong.append("the answer is not for this question")
+    if not hmac.compare_digest(said.tbpm_bytes or b"", policy.tbpm):
+        wrong.append("the boot policy is not the one the chip holds")
+    files = {}
+    try:
+        log = v.parse_measured_boot_log(base64.b64decode(csr["measured_boot_log_b64"]))
+        slot = next(s for s in said.parsed_sealed_hashes if s.uuid == log.slot_uuid)
+        if not (slot.is_locked and hmac.compare_digest(slot.digest, log.final_digest)):
+            wrong.append("the list of boot files is not the one the enclave holds")
+        files = {entry.component: entry.component_sha384.hex() for entry in log.entries}
+    except (ValueError, StopIteration) as error:
+        wrong.append(f"no usable list of boot files: {error}")
+    return {"key": key.hex(), "ecid": said.hw_ecid, "chip": said.hw_chip, "policy": policy.tbpm.hex(), "files": files}, wrong
+
+
+def differences(pins: dict, now: dict) -> list[str]:
+    names = {"ecid": "it is another chip", "chip": "it is another kind of chip", "policy": "the boot policy changed"}
+    found = [text for key, text in names.items() if pins[key] != now[key]]
+    for name in sorted(pins["files"].keys() | now["files"].keys()):
+        if pins["files"].get(name) != now["files"].get(name):
+            found.append(f"boot file changed: {name}")
+    return found
+
+
+def main() -> int:
+    if len(sys.argv) != 3 or sys.argv[1] not in ("enroll", "check"):
+        print(__doc__, file=sys.stderr)
+        return 2
+    action, host = sys.argv[1:]
+    sys.path.insert(0, str(VERIFIER))
+    from sep_stage1 import verifier
+    file = PINS / f"{host.replace('/', '_')}.json"
+    nonce = secrets.token_bytes(32)
+    try:
+        evidence = collect(host, nonce)
+        pins = json.loads(file.read_text()) if action == "check" else None
+        key = bytes.fromhex(pins["key"]) if pins else base64.b64decode(evidence["sep_syskeys"]["public_keys"]["DAK"]["public_key_b64"])
+        now, wrong = measure(verifier, evidence, nonce, key)
+    except (NoAnswer, KeyError, OSError) as error:
+        print(f"no answer: {type(error).__name__} {error}")
+        return 2
+    wrong += differences(pins, now) if pins else []
+    if wrong:
+        print("\n".join(wrong))
+        return 1
+    if action == "enroll":
+        PINS.mkdir(mode=0o700, parents=True, exist_ok=True)
+        file.touch(mode=0o600)
+        file.write_text(json.dumps(now, indent=1))
+    print(f"{'enrolled' if action == 'enroll' else 'ok: same chip, same boot policy, same boot files'} ({', '.join(now['files'])})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
