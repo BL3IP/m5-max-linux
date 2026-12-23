@@ -1,0 +1,35 @@
+# J714c, 7.3.0-80.fc45.aurora unless a row says otherwise, Mesa 27.0.0-13, 2026-12-23. r89 = kernel 7.3.0 ad6dc4f47178 with the options of fedora-aurora#1027
+Display lease on apple-drm	pass	borrower sees 1 of 8 connectors, 1 of 5 CRTCs, 1 plane, gets ENOENT for any other CRTC, sees 0 connectors after the revoke
+Built-in panel through a lease, 120 Hz, 20 s twice	pass	4,802 flips quiet with 0 refreshes missed; 4,799 with CPU, memory, GPU, SSD (14.7 GB/s) and video encoder at full load, 1 missed
+H.264 encoder beside that load	pass	600 frames of 1080p in 2.23 and 2.24 s, quiet 2.22 and 2.22 s
+Memory clock after a pause, one P core at full clock	info	first 8 loads 224 to 245 ns instead of 109 ns, full speed again after 1.8 to 2.0 us, 12 series
+GPU job after a pause	info	0.10 ms after 1 ms idle, 0.58 ms after 4 ms, 0.78 to 0.87 ms after 8 ms and longer
+Frame job beside a long compute dispatch	pass	0.90 ms median and 2.9 to 5.0 ms at 99% beside dispatches of 399 ms
+SSD to memory, O_DIRECT, one buffer of 100 GB up to the 112 GB mark	pass	1,600 of 1,600 blocks equal a second read
+Video decoder with its buffers between 80 and 128 GB	pass	three decodes bit-exact
+JPEG encoder, 4:2:0, 4:2:2, 4:4:4, quality 95	pass	53.3, 53.8, 53.7 dB
+JPEG decoder on r89, 330 decodes stopped in the middle	pass	no DART timeout, 803 frames/s
+ProRes through GStreamer	pass	decoding 65.2 dB against software; encoding Proxy 37.4 dB (software 36.7), Standard 44.2, HQ 60.4
+H.264 and HEVC B-frames through V4L2	pass	86 B-frames of 120 with 3 asked, none with 0
+OpenGL ES framebuffer fetch, CTS 1.4.7.1	pass	44 of 44; advanced blending 102 of 102
+Vulkan CTS: min_lod; attachment order and local read; broadcast and uniform	pass	114; 11,329; 5,652 pass, none fails
+Compute workgroups of 64 to 1,024 invocations	info	same time within 1.4% for arithmetic, many registers and shared memory
+Vulkan shader cache, llama-bench, 10 runs each	info	526 ms with a filled cache, 779 ms with an empty one
+The cache shared read-only into a container	pass	first start 535 instead of 788 ms; needs MESA_DISK_CACHE_SINGLE_FILE=1 and MESA_DISK_CACHE_READ_ONLY_FOZ_DBS, a read-only folder is ignored
+Firefox 162, 4K60 H.264	pass	hardware decoder, 60 frames/s, 20% of one core
+Chromium 159, 4K60 H.264	info	software decoder by default (250% of one core). With --enable-features=AcceleratedVideoDecoder,AcceleratedVideoDecodeLinuxGL --ignore-gpu-blocklist V4L2VideoDecoder (34%), but 19 ms per frame at any size, so most frames are dropped
+io_uring ring with restrictions	pass	read allowed; write and openat EACCES; 26.5 M operations/s, same as a free ring
+io_uring SQPOLL	pass	500,000 reads with 1 io_uring_enter
+sk_msg redirect between two sockets, 4 GB	pass	115 to 120 Gbit/s with 0 TCP segments; TCP over lo 89 to 92
+io_uring zero-copy send	info	works, but the kernel copies every buffer on Wi-Fi (no checksum offload) and lo
+taprio with etf, 2,000 packets beside a flood	pass	99% within 6.5 us, spread 8.5 us; without them 51 us. No port has a PTP clock
+io.max on a bulk writer	pass	small synchronous writes 151 to 156 per second (99% 12 ms) instead of 13 to 14 (238 ms)
+A million files, vfs_cache_pressure 100 and 50, 5 runs each	info	no difference: all inodes stay in memory after 141 GB of file reads
+Bluetooth LE with a second computer	pass	2M 889 kbit/s, 1M 237, coded 41, all at 7.5 ms; answers after 15 ms at 7.5 ms and 60 ms at 30 ms
+Bluetooth headset codecs	pass	LC3 super-wideband chosen by itself; test tones up to 12 kHz arrive with LC3, up to 6 kHz with mSBC, 3 kHz with CVSD
+Disk key sealed by the Secure Enclave	pass	opens after a restart into another kernel; copied, tampered and foreign keys refused
+module.sig_enforce, lockdown=integrity	pass	unsigned and changed modules, /dev/mem and unsigned kernels refused; Wi-Fi, GPU, SSD and speaker protection go on
+Power domains, the kernel's own register accesses traced	pass	the automatic bit is set whenever a domain is switched on, and the chip reads it back
+Firmware archive	pass	334 of 334 files match the manifest and the loaded copies
+aura's device tree reader with this Mac's tree	pass	2.6 million damaged trees and 22,703 damaged copies of this tree without an error (libFuzzer, ASan, x86); the fuzzer of the payload tree found aura#1039
+Start image with only the drivers this Mac needs, r89	info	root disk mounted after 1.86 s; with the standard image of 7.3.0-80 after 2.94 s

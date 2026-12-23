@@ -322,6 +322,25 @@ Huge pages of 32 MB pay off for large data sets. Measure with real pointers: if 
 - **`v4l2-compliance`:** ProRes (both nodes) and AVE pass completely with that fix. AVD and the scaler each had one real fault more, fixed in [linux#7733](https://github.com/aurora-silicon/linux/pull/7733); what is left there is explained in that pull request.
 - **ARM64 self-tests:** 28 of 70 programs reported errors on this CPU, all of them wrong assumptions in the tests (SME without SVE, no asynchronous tagging). With [linux#7737](https://github.com/aurora-silicon/linux/pull/7737) all are clean.
 
+## Third round: display, memory, browser, networking, Bluetooth
+
+Kernel 7.3.0-80, 2026-12-23. All rows are in [one TSV](../data/functional/j714c-third-round-20261223.tsv); the findings:
+
+| Area | Result |
+|---|---|
+| Display under load | the built-in panel at 120 Hz misses 1 of 4,799 refreshes while CPU, memory, GPU, SSD and video encoder run at full load, and the encoder keeps its speed |
+| GPU sharing | a full-HD frame job takes 0.9 ms (99%: 2.9 to 5.0 ms) beside another program's compute dispatches of 400 ms |
+| Pauses | memory is back at full speed 1.8 to 2.0 µs after a pause; the GPU turns itself off after 2 to 4 ms without work and then needs 0.6 to 0.9 ms for a small job instead of 0.1 |
+| High memory | the SSD and the video decoder work with buffers up to 128 GB |
+| Firefox | plays 4K60 H.264 in the hardware decoder at 20% of one core |
+| Chromium | decodes in software by default. `--enable-features=AcceleratedVideoDecoder` switches the hardware decoder on, but it needs 19 ms per frame at any size and drops most frames |
+| Shader cache in containers | a cache folder mounted read-only is ignored without a message. Mesa's single-file cache works: `MESA_DISK_CACHE_SINGLE_FILE=1` with `MESA_DISK_CACHE_READ_ONLY_FOZ_DBS` |
+| Bluetooth | LE at 1M, 2M and coded, 7.5 ms intervals while scanning, and headset calls in LC3 super-wideband |
+| Zero-copy send | saves nothing over Wi-Fi: the card has no checksum offload, so the kernel copies every buffer |
+| `vfs_cache_pressure` | makes no difference with 128 GB: a million files stay in memory either way |
+
+A tip for the OpenGL ES conformance tests: without `--deqp-gl-config-name=rgba8888d24s8ms0` they pick a 10-bit window with 2 bits of alpha, and 45 of the 102 advanced blending tests fail. With it all pass.
+
 ## Neural Engine (H17, `ane_t6021`)
 
 `/dev/accel/accel0` probes as accel/ane ABI 3, chip family 17. The packaged
