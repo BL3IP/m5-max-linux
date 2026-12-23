@@ -139,9 +139,18 @@ class Sentinel(unittest.TestCase):
         self.assertEqual(set(self.alarms()), {"memory:mc0", "memory-bad"})
 
     def test_tailscale(self):
-        for state, online, count in (("Running", True, 0), ("Running", False, 1), ("Stopped", False, 1)):
+        def check(state, online, old):
             self.host.answers["tailscale"] = json.dumps({"BackendState": state, "Self": {"Online": online}})
-            self.assertEqual(len(self.alarms()), count, (state, online))
+            new = {}
+            return len(list(s.check_tailscale(self.host, old, new))), new
+
+        self.assertEqual(check("Running", True, {})[0], 0)
+        # right after a start Tailscale is not up yet, so one failed check is no alarm
+        for state in ("NoState", "Running", "Stopped"):
+            count, old = check(state, False, {})
+            self.assertEqual(count, 0, state)
+            self.assertEqual(check(state, False, old)[0], 1, state)
+            self.assertEqual(check("Running", True, old), (0, {"offline_runs": 0}))
 
     def test_status(self):
         self.assertEqual(s.status({}, 1000), (["no check has run yet"], 3))

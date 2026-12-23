@@ -196,10 +196,13 @@ def check_disks(host, _old, _new):
         yield "disk-full", f"only {free:.0%} of the root file system is free"
 
 
-def check_tailscale(host, _old, _new):
+def check_tailscale(host, old, new):
+    """Two checks in a row without a connection: right after a start there is none yet."""
     out = host.run("tailscale", "status", "--json")
     state = json.loads(out) if out else {}
-    if state and not (state.get("BackendState") == "Running" and state.get("Self", {}).get("Online")):
+    offline = bool(state) and not (state.get("BackendState") == "Running" and state.get("Self", {}).get("Online"))
+    new["offline_runs"] = old.get("offline_runs", 0) + 1 if offline else 0
+    if new["offline_runs"] >= 2:
         yield "tailscale", f"Tailscale is not connected ({state.get('BackendState')})"
 
 
