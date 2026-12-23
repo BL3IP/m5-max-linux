@@ -1,0 +1,15 @@
+#!/bin/bash
+# On another machine: ask m5-sentinel over SSH and show a message when its answer changes.
+# Usage: m5-sentinel-watch user@mac      (as a user service or from a timer, once a minute)
+set -uo pipefail
+host=${1:?usage: m5-sentinel-watch user@mac}
+file=${XDG_RUNTIME_DIR:-/tmp}/m5-sentinel-watch.$(id -u)
+answer=$(ssh -o BatchMode=yes -o ConnectTimeout=10 "$host" /usr/local/bin/m5-sentinel status 2>/dev/null)
+code=$?
+[ $code -eq 255 ] && answer="not reachable"
+[ "$answer" = "$(cat "$file" 2>/dev/null)" ] && exit 0
+printf '%s\n' "$answer" >"$file"
+logger -t m5-sentinel-watch -p "user.$([ $code -eq 0 ] && echo notice || echo warning)" -- "$answer"
+if command -v notify-send >/dev/null; then
+	notify-send -u "$([ $code -eq 0 ] && echo low || echo critical)" "M5" "$answer" 2>/dev/null || true
+fi

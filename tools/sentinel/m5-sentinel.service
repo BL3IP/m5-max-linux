@@ -1,0 +1,30 @@
+[Unit]
+Description=Check the machine's health every minute
+Documentation=https://github.com/BL3IP/m5-max-linux/tree/main/tools/sentinel
+
+[Service]
+Type=notify
+ExecStart=/usr/local/libexec/m5-sentinel daemon
+WatchdogSec=30
+Restart=always
+RestartSec=5
+StateDirectory=m5-sentinel
+Nice=10
+
+# It reads kernel state and writes one file. CAP_SYS_ADMIN is for the SSD's health log.
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_DAC_READ_SEARCH
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+PrivateTmp=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

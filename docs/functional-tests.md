@@ -157,8 +157,10 @@ structures, mesh and task shaders, cooperative matrix, robustness2 and null
 descriptors, sparse binding and sparse residency buffers, timeline
 semaphores, buffer device address, descriptor indexing, dynamic rendering,
 synchronization2, transform feedback, geometry and tessellation shaders,
-multi-draw indirect, float32 buffer atomic add. Absent: fragment shading rate
-and 64-bit integer atomics. The full list is in
+multi-draw indirect, float32 buffer atomic add, 64-bit integer atomics in
+buffers and shared memory (400 of 400 conformance tests; an earlier version of
+this page said absent, because the script looked for a wrong name). Absent:
+fragment shading rate. The full list is in
 [`j714c-vulkan-features-20261221.tsv`](../data/bench/j714c-vulkan-features-20261221.tsv).
 
 | Benchmark | Result |
