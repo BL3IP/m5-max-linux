@@ -1,0 +1,13 @@
+#version 450
+layout(local_size_x_id = 0) in;
+layout(set = 0, binding = 0) coherent buffer B { uint arrived; uint saw; } b;
+layout(push_constant) uniform P { uint n, limit; } p;
+void main() {
+	if (gl_LocalInvocationIndex == 0) {
+		atomicAdd(b.arrived, 1);
+		uint i = 0;
+		while (atomicAdd(b.arrived, 0) < p.n && i < p.limit) i++;
+		if (i < p.limit) atomicAdd(b.saw, 1);
+	}
+	barrier();
+}

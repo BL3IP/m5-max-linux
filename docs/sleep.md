@@ -54,6 +54,13 @@ A USB4 host-to-host cable to an x86 Linux laptop (Intel JHL9580 Barlow Ridge, `t
 3. The driver cycles the port three times, 3 s apart, then logs `peer link still down after 3 port restarts, leaving the port alone`.
 4. Rebooting the M5 does not bring the link back, and neither does resetting the laptop's host router (driver unbind/bind): the M5 still gets no sideband answer. The laptop's lane adapters sit in CLd (link down).
 
+Seen again on 2026-12-22, with two more findings:
+
+- **It disturbs the other computer.** After a restart, on 7.3.0-80 as on `main`, the M5 starts the link again every 16 to 18 s without end. Each try logs PCIe AER errors on the laptop's Thunderbolt bridges, 50 to 80 lines a minute. The day before, that went on for 15 hours and the laptop then froze. Whether the errors caused the freeze isn't proven.
+- **What stops it:** switch off that port on the M5 until its next restart, with `echo 2a1ac0000.acio | sudo tee /sys/bus/platform/drivers/thunderbolt-apple-acio/unbind`. The link itself came back after a restart of the laptop.
+
+If you connect an M5 to another computer over Thunderbolt, unplug the cable before a deep sleep.
+
 ## Panel power-on noise
 
 Each time the internal panel powers on, with or without a sleep, the DCP logs 5 to 13 `AFK[ep:..]: unable to match service ...` errors. The services are the DP ones: `AppleDCPDPTXPowerController`, `DCPDPDevice`, `AppleDCPAgileCDIDPDisplay`, `DCPAVSimpleVideoInterface` and others. The driver already logs `AppleDCPDPTXController` at debug level, so these look like the same case. The panel itself comes on every time.

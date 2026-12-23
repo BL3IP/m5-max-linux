@@ -287,6 +287,39 @@ Three scripts test the function, not just the presence, of things the audit only
 
 A tip for the motion sensors: `iio-sensor-proxy` detaches the trigger when it stops using a sensor. A buffer then refuses to start with `EINVAL` until you write the sensor's own trigger name to `trigger/current_trigger`.
 
+## Second round: crypto, containers, BPF, storage, GPU, browser, conformance
+
+[`tools/m5-functest-extra.sh`](../tools/m5-functest-extra.sh) covers what the three scripts above leave out. All results are in [one TSV](../data/functional/j714c-second-round-20261222.tsv); the findings:
+
+| Area | Result |
+|---|---|
+| Disk encryption | `dm-crypt` with AES-XTS reads 28.9 GB/s, more than twice what the SSD delivers (12.0 GB/s) |
+| x86-64 containers | run with `qemu-user-static-x86`. Without it they don't start: the packaged dispatcher has no emulator that works inside a container |
+| BPF | LSM hooks, CPU steering, task iterators, per-cgroup GPU accounting, and services with only `CAP_BPF` and `CAP_PERFMON` all work. To block mounts, hook `move_mount` too: today's `mount` never reaches `sb_mount` |
+| Spectre v2 | the package kernel reports `Vulnerable: Unprivileged eBPF enabled`. `sysctl kernel.unprivileged_bpf_disabled=2` closes it; as a default in [fedora-aurora#1082](https://github.com/aurora-silicon/fedora-aurora/issues/1082) |
+| Idle governor | `teo` wakes a CPU in 20 to 25 µs on average, the default `menu` in 31 to 35 µs, at the same idle power |
+| Browser | Chromium draws WebGL and WebGPU on the M5 Max |
+| GPU | 655,360 threads (64 groups of 256 on each of the 40 cores) can wait for each other; 0 of 254 shaders in vkmark and glmark2 spill registers |
+| Secure Enclave | a key still signs after a deep sleep and after a restart |
+| Not in this CPU | branch recorder (BRBE), SPE, SSBS, asynchronous memory tagging |
+
+### Memory latency and page size
+
+A chain of random pointers on one P core ([`memlat.c`](../tools/bench/memlat.c)), in ns per load:
+
+| Data | 16 KB pages | 2 MB | 32 MB |
+|---|---:|---:|---:|
+| 8 GB | 123.5 | 115.8 | 113.1 |
+| 64 GB | 163.5 | 160.4 | 112.8 |
+
+Huge pages of 32 MB pay off for large data sets. Measure with real pointers: if every location holds the same value, the M5 guesses it and runs ahead, and the same test shows 55 ns on an M core.
+
+### What the conformance tests found
+
+- **ProRes colours:** the decoder labelled every video Rec. 709. An HDR file came out 34 dB away from the software decoder, now 86 dB. Fix: [linux#7732](https://github.com/aurora-silicon/linux/pull/7732).
+- **`v4l2-compliance`:** ProRes (both nodes) and AVE pass completely with that fix. AVD and the scaler each had one real fault more, fixed in [linux#7733](https://github.com/aurora-silicon/linux/pull/7733); what is left there is explained in that pull request.
+- **ARM64 self-tests:** 28 of 70 programs reported errors on this CPU, all of them wrong assumptions in the tests (SME without SVE, no asynchronous tagging). With [linux#7737](https://github.com/aurora-silicon/linux/pull/7737) all are clean.
+
 ## Neural Engine (H17, `ane_t6021`)
 
 `/dev/accel/accel0` probes as accel/ane ABI 3, chip family 17. The packaged
@@ -416,8 +449,6 @@ It also found a kernel bug. Loading different programs one after another makes 8
   fail with the 27.0.0-13 package. Still to do: a full re-run of the conformance
   suite on that build, to look for regressions, and again once the fixes reach a
   Mesa package.
-- The JPEG fix in a package kernel (#7243 is in `main`, not in 7.3.0-80), and ProRes
-  above 1080p and through an application (no ffmpeg or GStreamer element
-  drives the ProRes engine yet).
+- The JPEG fix in a package kernel (#7243 is in `main`, not in 7.3.0-80).
 - ANE models larger than 0.5B parameters (for example vane's Qwen3-1.7B
   recipe), and how much ANE memory the M5 Max can keep resident.

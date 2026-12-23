@@ -2,20 +2,20 @@
 
 Where Linux on the 14" M5 Max stands against my bring-up spec: 449 feature blocks in 12 areas, from boot and CPU features to GPU, wireless and kernel operations. The spec itself is private; this page shows only how it was measured and what came out.
 
-## Strict count (2026-12-22)
+## Strict count (2026-12-22, evening)
 
 The tables further down count a block as present when its features are there. That says too little, so every block was read again and judged by its own success criteria:
 
 | State | Blocks |
 |---|---:|
-| Done: a test on this Mac shows it works | 151 |
+| Done: a test on this Mac shows it works | 181 |
 | Host or setup step carried out | 6 |
-| Not possible on this Mac, in hardware or by design | 10 |
-| Can be tested over SSH | 54 |
-| A feature to add (19 of these are in [fedora-aurora#1027](https://github.com/aurora-silicon/fedora-aurora/pull/1027)) | 65 |
-| Waiting on driver work upstream | 51 |
-| Needs a person at the Mac (display, trackpad, camera, battery, sound) | 50 |
-| Needs a cable, dock, monitor, card or headphones | 62 |
+| Not possible on this Mac, in hardware or by design | 15 |
+| Can be tested over SSH | 6 |
+| A feature to add (19 of these are in [fedora-aurora#1027](https://github.com/aurora-silicon/fedora-aurora/pull/1027)) | 70 |
+| Waiting on driver work upstream | 52 |
+| Needs a person at the Mac (display, trackpad, camera, battery, sound), or the owner's decision | 55 |
+| Needs a cable, dock, monitor, card or headphones | 64 |
 | **Total** | **449** |
 
 21 blocks repeat an earlier one and take its state. "By design" includes `kexec` into a new kernel: Aurora confines the running kernel's code to a protected window, and the kernel refuses to load another one.
@@ -67,7 +67,7 @@ Wi-Fi 7 is measured by the link in use (`iw link`), not only by the advertised c
 | CoreSight trace, EDAC memory errors | 4 | Not exposed by the platform | Research |
 | Vulkan `VK_EXT_depth_bounds`, `discard_rectangles`, `rasterization_order_attachment_access` | 3 | Not exposed by the Mesa driver | Upstream Mesa |
 
-Not in the hardware (not counted as failures): SVE/SVE2 outside streaming mode, SSBS and the `RNG` instruction. Random numbers come from the Secure Enclave (`apple-sep`) instead.
+Not in the hardware (not counted as failures): SVE/SVE2 outside streaming mode, SSBS, the branch recorder (BRBE), SPE, asynchronous memory tagging and the `RNG` instruction. Random numbers come from the Secure Enclave (`apple-sep`) instead.
 
 Not possible on this Mac (the "not possible here" column, 8 blocks):
 - **pstore (ramoops, EFI)**: the RAM a crashed kernel leaves behind does not survive the restart (iBoot keeps no Linux panic record, as found in [linux#1200](https://github.com/aurora-silicon/linux/pull/1200)), the device tree reserves no ramoops region, and U-Boot's EFI runtime gives `efi-pstore` no backend (`pstore.backend` is `(null)`). kdump is the substitute for crash forensics.

@@ -1,0 +1,42 @@
+# J714c, 7.3.0-80.fc45.aurora unless a row says otherwise, 2026-12-22, release 80 = package kernel
+AES-XTS 512-bit, one P core	info	4,580 and 4,623 MiB/s
+dm-crypt AES-XTS against the SSD	pass	28.9 GB/s with 22% of 18 CPUs; the SSD delivers 12.0 GB/s
+WireGuard between two network namespaces	info	4.1 to 4.2 Gbit/s, ChaCha20 and Poly1305 with NEON
+Container: x86-64 program, qemu-user-static-x86	pass	runs; without that package only the dispatcher is there and the start fails
+Container cannot open the SSD through its own device node	pass	refused, also with SELinux off for it
+Flash: only the NVRAM partition is exposed and writeable	pass	the three other MTD entries are RAM copies of logs and the device tree
+NVRAM banks	pass	12 banks, generations rise by 1, 35 of 35 variables with a right checksum
+Memory map	pass	41 reserved regions, 14 RAM ranges
+Random pool before the first program	pass	seeded at 0.601 s, first program at 0.608 s
+Spectre v2 as shipped	info	Vulnerable: Unprivileged eBPF enabled; with kernel.unprivileged_bpf_disabled=2: CSV2, BHB (fedora-aurora#1082)
+CPU features that are absent	info	BRBE 0, SPE 0, SSBS 0, MTE_frac 15 (no asynchronous MTE)
+Bluetooth address from the device tree	pass	equal
+GPU submissions counted per cgroup (aurora_kick)	pass	the test unit is found by its id
+GPU interrupts per frame	info	1.00 at 31,664 frames per second
+BPF LSM refuses mounts, bind mounts and one program in one cgroup only	pass	sb_mount, move_mount and bprm_check_security
+Service with only CAP_BPF and CAP_PERFMON	pass	loads a tracing program and samples all CPUs; without them both are refused
+BPF task iterator	pass	837 against 838 tasks in /proc; 1.8 ms against 15.0 ms
+XDP CPU map spreads flows over two CPUs	pass	14.3 Gbit/s
+Audit records a program start and a file change	pass	with the default "never,task" rule removed for the test
+seccomp filter, 1 and 200 rules	info	51 ns on top of a 111 ns system call, the same for both
+SMC writes in 30 s of idle	pass	0 (54 reads)
+Memory latency, 8 GB, pages of 16 KB, 2 MB, 32 MB	info	123.5, 115.8, 113.1 ns
+Memory latency, 64 GB, pages of 16 KB, 2 MB, 32 MB	info	163.5, 160.4, 112.8 ns
+Copy-on-write, 18 CPUs	info	81 GB/s, 4.9 million faults per second
+duperemove on 16 KB XFS, two equal 1 GB files	pass	1,024 MB freed
+io_uring with a polling thread on 16 KB XFS	pass	data verified, xfs_repair finds nothing
+btrfs with 16 KB sectors	pass	reflink copy takes no space; scrub repairs 64 KB overwritten in one copy; btrfs check clean
+ALSA sequencer, 1,000 events 2 ms apart	pass	6 us late on average, 30 us at worst
+Idle governors, wake-up every 1 ms, average of 18 CPUs	info	menu 31 to 35 us, teo 20 to 25 us; idle power equal
+Kernel work kept on the M cores, worst wake-up on the P cores	pass	median of 3: 409 us before, 99 us with the mask
+Shader spills in vkmark and glmark2	pass	0 of 254 shaders
+Virtual 1920x1080 display at 120 Hz (mutter)	pass	119 frames per second
+Chromium 159, WebGL and WebGPU	pass	both on Apple M5 Max (G17C B1)
+GPU workgroups that can wait for each other	info	2,560 of 256 invocations, 640 of 1,024: 655,360 threads
+Binaural filter (PipeWire SOFA, null sink)	pass	a sound from the left: 11.7 dB louder and 0.73 ms earlier on the left
+Secure Enclave key after a deep sleep and after a restart	pass	signs, and OpenSSH verifies
+Secure Enclave attestation quote	info	1,469 bytes with the fresh nonce in it; Apple's signature not checked
+stress-ng --verify, 5 kinds of load, 2 min each, 18 CPUs	pass	0 failures
+v4l2-compliance, main with linux#7732 and linux#7733	info	ProRes 48/48 twice, AVE 48/48, AVD 48/49, scaler 46/49
+ARM64 self-tests, 70 programs, with linux#7737	pass	0 broken (28 before), 17 skipped
+Ping during an upload over Wi-Fi: no upload, default queue, CAKE at 90, 70 and 50%	info	2.4; 17 to 98; 34.9; 5.8; 4.2 ms
