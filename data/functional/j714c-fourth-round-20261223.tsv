@@ -1,0 +1,19 @@
+# J714c, 2026-12-23. "opts" = kernel 7.3.0 ad6dc4f47178 with the options of fedora-aurora#1027 plus the ones named; otherwise 7.3.0-80.fc45.aurora
+Kernel modules compressed with zstd (opts)	pass	2,010 modules take 60 MB instead of 245 MB; the kernel unpacks them itself; 60 modules from a cold cache in 110 ms, plain ones in 101 ms
+HID-BPF on the built-in keyboard (opts)	pass	a BPF program changes one media key in the report descriptor, the driver binds again with it, and the old descriptor is back after removing the program
+Kernel self-tests for HID-BPF (opts)	pass	45 of 45, 1 does not apply
+XFS online scrub and repair (opts)	pass	two damaged free-space trees are found and rebuilt while mounted, all 9,214 files keep their checksums, xfs_repair finds nothing afterwards
+xfs_scrub_all.service of Fedora	fail	does not start: /var/lib/xfsprogs is missing in the package (xfsprogs-xfs_scrub 7.1.1-1.fc45.1). StateDirectory=xfsprogs in a drop-in fixes it
+Watchdog warning before the reset (opts, WATCHDOG_HRTIMER_PRETIMEOUT)	pass	accepted, and quiet while the watchdog is fed for 28 s. The warning itself ends in a panic and was not triggered
+PCIe capabilities (opts)	info	the built-in ports and Wi-Fi have AER, LTR and PTM; none has DPC
+ThinLTO kernel	info	no gain: system call 111.1 ns (111.7 without), messaging test 9% slower, the rest within noise; no BTF, because Rust, BTF and LTO exclude each other
+MagSafe light through SMC key ACLC	pass	off 1, green 3, amber 4, back to the SMC 0; the SMC then reports 3 (battery full). Read back about a second later; nobody has looked at the plug yet
+Haptic motor of the trackpad	info	every tap is accepted by its controller (3.6 ms); 150 taps are not visible in the accelerometer or gyroscope
+Write protection of the macOS partitions	pass	writes are refused (EPERM), also after a restart; the enclave driver and aurora-bless still work
+zram with zstd instead of lzo-rle	pass	7.5 : 1 instead of 3.6 : 1; a program's 1.7 GB come back in 0.92 instead of 0.56 s
+Kernel throttling under full CPU and GPU load	info	first step at 102 C after 9 s, 159 steps in 90 s, M cores between 1.3 and 4.3 GHz
+Reproducible builds	pass	kernel (2,157 files), aura b23 (Stage 1 and 2) and Mesa 9a8cca6b838d (19 files) are identical when built twice in fresh containers
+Automatic bisection of Mesa	pass	finds mesa 3401d28f97 (#3405) for the broken 64-bit math in mesh shaders: 7 builds in 2 minutes
+memcpy of glibc 2.44 on a P core	info	64 to 135 GB/s, the same as the best NEON loop; memset(0) 280 GB/s. SME2 copies 273 GB/s on one core, but a cluster shares that limit
+Compiler tuning	info	six programs: apple-m5, apple-m1 and neoverse-v2 within 1.2% of generic code (clang 23.1.8), gcc 16.2.1 likewise
+Idle Mac at the login screen	info	CPUs 98 to 99.8% in the deepest state, 2.1 to 2.4 W, 495 interrupts per second, 30 of 111 power domains on

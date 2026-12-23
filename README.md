@@ -33,6 +33,13 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 | `scripts/m5_dtb_trial.sh` | Try a modified board DTB through Aurora's **aura-try** Stage 2 trial, which falls back automatically if the boot fails; `restore` undoes it |
 | `scripts/m5-upstream-export.sh` | Turn a branch into a checked patch series (checkpatch, sign-off, rustfmt, bindings, recipients, applies to the base again), and an audit into [a table](docs/capabilities.md) |
 | `tools/bootpolicy.py` | Check that this start used exactly the Stage 1 and the LocalPolicy on the SSD: image, manifest, iBoot's record and the Secure Enclave's replay value. Only reads |
+| `scripts/m5-bisect-ci.py` | Build a kernel or Mesa, try it once on the Mac, find the commit that broke something; also a nightly check that a list of branches still merges and builds |
+| `tools/repro/` | Build the kernel, aura or Mesa twice in fresh containers and compare every file |
+| `tools/m5-certify-all.py` | One command: is this Mac in order? 14 parts, as text, page and JSON |
+| `tools/m5-parity-bench.py`, `tools/m5-delta-report.py` | 15 speeds against the last good run, and against macOS on the same Mac (`tools/bench/macos-parity.sh`) |
+| `tools/m5-silicon-audit.py` | What keeps an idle Mac busy: sleep per cluster, power domains, memory traffic, interrupts |
+| `tools/adt/` | Compare Apple's device tree with the one of Linux: missing devices, interrupts, power domains, DMA streams |
+| `tools/m5-rescue-info.py` | Save what a repair from another computer needs (ECID, nonces, boot policy) in a private file |
 | `tools/m5-conformance-gate.sh` | Check a new kernel or Mesa against a saved baseline: V4L2 compliance, kernel self-tests, a sample of the Vulkan CTS, vkmark and the kernel log |
 | `tools/m5-audit.sh` | Read-only audit (165 checks) of CPU features, kernel options, drivers, devices and services; TSV output |
 | `tools/m5-functest.sh`, `-hw.sh`, `-io.sh`, `-extra.sh` | Functional tests: kernel, CPU, memory, KVM, network; NVMe, PCIe, Secure Enclave, power; sensors, Wi-Fi, Bluetooth; crypto, containers, BPF, file systems, GPU, browser, V4L2. TSV output, changes undone |
@@ -42,8 +49,12 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 | `tools/thermlog.sh` | Run an all-core load and sample SoC temperature, fans, power, clocks and cooling states to CSV |
 | `patches/` | Device-tree changes, as tested here before going upstream |
 | `data/thermal/`, `data/sleep/`, `data/functional/` | Raw data behind every number in `docs/` |
+| `tools/events/` | Log CPU throttling with all sensors, and which program changed a boot file |
+| `tools/flame/` | Record a profile by itself when the Mac reacts slowly |
+| `tools/sep-pkcs11/` | PKCS#11 module: SSH and TLS keys that never leave the Secure Enclave |
+| `tools/ready/` | Tap the trackpad's motor when a Mac without a screen is ready |
 | `tools/scx-m5/` | CPU scheduler (sched_ext) that keeps threads which use the GPU or a video engine on the fast cores |
-| `tools/tuning/` | Tested system settings for the M5 Max, with installer and checker |
+| `tools/tuning/` | Tested system settings for the M5 Max, with installer and checker, and write protection for the macOS partitions |
 | `tools/attest/` | Ask the Mac's Secure Enclave from another computer whether it is the same Mac with the same boot files |
 | `tools/hwid.py` | Serial, logic board, part number, region and battery as Linux sees them, hidden unless asked |
 | `tools/bpf/` | Small BPF programs: connections to the least busy CPU, socket options per cgroup |

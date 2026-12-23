@@ -474,6 +474,23 @@ Scripts:
 
 It also found a kernel bug. Loading different programs one after another makes 8 to 10 of every 57 loads time out after 3 s, and after five in a minute the Neural Engine refuses all work until reboot. The firmware asserts when a program's code sits at an address where it read other bytes before. Repeating one program never fails, a pause of 2.6 s avoids it (the engine powers down), and never reusing an address avoids it. Fix with a KUnit test: [linux#7437](https://github.com/aurora-silicon/linux/pull/7437), 1,425 of 1,425 loads pass with it. Results: [vane#217](https://github.com/aurora-silicon/vane/pull/217).
 
+## Fourth round: test kernels, builds, tools
+
+2026-12-23, daytime. All rows are in [one TSV](../data/functional/j714c-fourth-round-20261223.tsv); the findings:
+
+| Area | Result |
+|---|---|
+| Options that the package kernel lacks | HID-BPF, XFS online repair, compressed modules and an early watchdog warning work on a test kernel and cost nothing measurable ([costs](../data/bench/j714c-kernel-options-20261223.tsv)) |
+| ThinLTO | builds and runs, and brings nothing |
+| MagSafe light | Linux can switch it through the SMC; a driver is ready, somebody has to look at the plug first |
+| Reproducible builds | kernel, aura and Mesa come out bit for bit the same: [`tools/repro`](../tools/repro) |
+| Finding a bad commit | [`scripts/m5-bisect-ci.py`](../scripts/m5-bisect-ci.py) builds, tries and bisects Mesa without installing it, and kernels with one-time starts |
+| `memcpy` | glibc is already as good as a hand-written loop. The SME2 unit copies four times as fast for one core, but the cores of a cluster share it: with six cores glibc reaches 613 GB/s and SME2 222 ([numbers](../data/bench/j714c-memcpy-20261223.txt)) |
+| Memory allocators | with 18 threads jemalloc is 3.8 times and mimalloc 2.5 times as fast as glibc |
+| `-mcpu=apple-m5` | no gain over generic code in six programs ([numbers](../data/bench/j714c-compiler-20261223.txt)) |
+| Device tree | of the 189 devices with registers in Apple's tree, Linux's tree has 182; interrupts agree for all 99 that have one ([report](../data/audit/j714c-device-tree-20261223.txt), [`tools/adt`](../tools/adt)) |
+| Idle | the CPUs sleep 98 to 99.8% of the time at the login screen, 2.1 to 2.4 W for the whole Mac |
+
 ## Still owed
 
 - The four Vulkan CTS failures that reproduce on their own are fixed upstream

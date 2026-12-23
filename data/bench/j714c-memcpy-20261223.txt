@@ -1,0 +1,115 @@
+Using slot 0 with a present token (0x0)
+deleted
+== [112] 7.4.0-m5dev-56b08205e72a+ ldd (GNU libc) 2.44 2026-12-23T11:14:55-05:00
+-- P core
+GB/s. DC ZVA clears 64 bytes, a streaming vector has 64 bytes
+     bytes   memcpy     neon  nontemp     sme2  memset0   dc zva  memset1    neon1   sme2 1
+aligned:
+       256    122.6    139.9     42.0     22.1     45.0     40.6    127.7    147.0     22.4
+      1024    130.7    136.3    101.6     86.5     79.5     79.5    142.6    147.1     84.2
+      4096    135.0    133.9     79.4    251.1     74.3     72.1    145.8    147.1    245.4
+     16384    110.2    110.1     63.5    273.2     76.9     73.4    132.0    132.6    273.1
+     65536     78.4     74.3    106.0    273.3     87.9     94.4     81.2     82.7    273.3
+    262144     67.9     68.8     94.8    273.4    175.0    180.1     94.8     96.1    273.3
+   1048576     69.1     68.7     93.9    273.5    254.2    255.6    126.2    125.5    273.4
+   4194304     65.1     65.4     86.5    273.4    271.6    265.0    140.2    140.8    273.4
+  16777216     64.3     64.8     80.3    168.1    282.8    273.2    143.6    145.5    272.8
+  67108864     63.8     64.3     74.0     73.2    284.2    275.2    144.1    146.5    128.8
+ 268435456     63.2     63.6     71.1     69.3    283.4    275.4    143.6    146.8    124.0
+source 7 and target 3 bytes off a line:
+       256     79.1     83.2     83.1     16.0     37.9        -    105.8    100.6     16.0
+      1024     89.0     89.0     53.4     64.0     74.7        -    133.7    110.0     83.1
+      4096     91.4     90.6     66.2    179.4     74.0        -    143.2    111.3    240.9
+     16384     82.0     78.6     48.5    271.7     84.6        -    134.9    106.4    272.2
+     65536     54.3     48.9     72.9    272.8     76.8        -     88.3     64.5    271.7
+    262144     66.1     65.0     83.3    271.8    175.6        -     88.2     61.2    271.2
+   1048576     67.6     66.5     83.8    273.2    246.5        -    124.4     81.3    273.5
+   4194304     64.4     63.7     81.1    272.0    268.3        -    136.4     91.8    273.5
+  16777216     63.4     62.8     76.4    142.4    277.6        -    140.9     94.3    234.7
+  67108864     45.1     45.4     55.0     67.2    205.7        -    102.9     66.9    116.3
+ 268435456     45.2     44.2     53.3     66.7    204.4        -    102.7     82.4    120.7
+-- M core
+GB/s. DC ZVA clears 64 bytes, a streaming vector has 64 bytes
+     bytes   memcpy     neon  nontemp     sme2  memset0   dc zva  memset1    neon1   sme2 1
+aligned:
+       256     95.7    102.6      4.3     23.1     39.8     20.7    111.7    139.1     23.0
+      1024    100.6    103.2     71.2     89.0     79.0     81.6    123.2    134.2     88.3
+      4096     97.7    100.5     79.0    264.6     92.6    118.4    127.3    130.3    252.2
+     16384     60.1     58.8    114.0    264.7    100.9    106.6     72.5     69.3    279.6
+     65536     83.8    105.0    105.1    264.5    154.2    164.5     83.0     71.3    279.6
+    262144     63.4     63.9     92.1    264.7    256.1    275.1    113.5    109.5    279.6
+   1048576     64.0     64.0     92.9    263.5    260.1    263.5    123.9    122.4    279.6
+   4194304     64.2     64.1     93.1    262.0    274.0    275.3    129.8    129.4    279.7
+  16777216     63.6     63.6     92.6     95.2    278.6    277.7    130.8    130.8    276.8
+  67108864     63.4     63.4     75.4     62.2    279.1    276.0    130.8    130.7    104.3
+ 268435456     62.8     63.1     70.9     57.6    279.2    268.6    130.9    131.0    101.4
+source 7 and target 3 bytes off a line:
+       256     57.1     58.4     25.4     16.4     33.5        -     97.1     78.1     20.7
+      1024     62.7     59.3     65.2     65.7    106.4        -    123.2     82.5     82.7
+      4096     61.5     59.2     43.6    247.0     76.0        -    127.3     82.1    248.2
+     16384     42.8     42.5     50.4    255.7     93.2        -     73.8     49.1    278.5
+     65536     72.5     85.7     85.7    256.9    162.3        -     70.9     52.0    279.3
+    262144     62.9     61.1     79.6    257.4    253.8        -    108.9     69.2    279.7
+   1048576     63.6     61.2     79.8    255.4    269.1        -    126.0     85.9    279.6
+   4194304     63.8     61.3     79.8    254.3    273.1        -    129.2     89.2    279.6
+  16777216     63.2     61.1     79.9     94.4    278.5        -    130.5     90.5    265.6
+  67108864     63.1     61.0     72.0     60.4    279.2        -    131.0     90.7    103.3
+ 268435456     62.6     60.5     68.9     56.8    279.3        -    131.0     90.8    100.5
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 asimddp sha512 asimdfhm dit uscat ilrcpc flagm sb paca pacg dcpodp flagm2 frint i8mm bf16 bti mte ecv afp rpres sme smei16i64 smef64f64 smei8i32 smef16f32 smeb16f32 smef32f32 ebf16 cssc sme2 sme2p1 smei16i32 smebi32i32 smeb16b16 smef16f16 hbc mtefar mtestoreonly apple_apflg
+glibc.cpu.aarch64_bti: 0x0 (min: 0x0, max: 0x1)
+glibc.cpu.aarch64_gcs: 0x0 (min: 0x0, max: 0x3)
+glibc.cpu.name:
+== several cores of one cluster copy at once: P cores
+total GB/s, copies of      1 thread   2        3        4        6
+   16384 bytes memcpy       107      205      311      408      613
+   16384 bytes SME2         260      259      268      232      222
+  262144 bytes memcpy        66      127      189      252      372
+  262144 bytes SME2         272      270      270      267      262
+ 4194304 bytes memcpy        64      124      185      241      132
+ 4194304 bytes SME2         273      269      266      138       89
+M cores
+total GB/s, copies of      1 thread   2        3        4        6
+   16384 bytes memcpy        64      129      191      248      370
+   16384 bytes SME2         254      255      264      261      263
+  262144 bytes memcpy        63      127      187      251      337
+  262144 bytes SME2         262      256      266      263      265
+ 4194304 bytes memcpy        64      126       88       78       78
+ 4194304 bytes SME2         215      178       84       79       78
+To reschedule, run: dnf5daemon-server
+jemalloc-5.3.0-14.fc44.aarch64
+mimalloc-2.2.3-5.fc45.aarch64
+glibc-2.44-3.fc45.aarch64
+1 threads, glibc:              32.1 million allocations/s, peak memory 38 MB
+1 threads, jemalloc:           38.9 million allocations/s, peak memory 54 MB
+1 threads, jemalloc, block 112: 38.9 million allocations/s, peak memory 57 MB
+1 threads, mimalloc:           32.0 million allocations/s, peak memory 38 MB
+1 threads, glibc:              32.0 million allocations/s, peak memory 38 MB
+1 threads, jemalloc:           39.1 million allocations/s, peak memory 54 MB
+1 threads, jemalloc, block 112: 39.5 million allocations/s, peak memory 60 MB
+1 threads, mimalloc:           31.9 million allocations/s, peak memory 38 MB
+6 threads, glibc:              32.5 million allocations/s, peak memory 133 MB
+6 threads, jemalloc:           176.8 million allocations/s, peak memory 196 MB
+6 threads, jemalloc, block 112: 176.9 million allocations/s, peak memory 209 MB
+6 threads, mimalloc:           39.3 million allocations/s, peak memory 133 MB
+6 threads, glibc:              32.8 million allocations/s, peak memory 135 MB
+6 threads, jemalloc:           176.5 million allocations/s, peak memory 191 MB
+6 threads, jemalloc, block 112: 178.7 million allocations/s, peak memory 206 MB
+6 threads, mimalloc:           40.8 million allocations/s, peak memory 133 MB
+18 threads, glibc:              66.6 million allocations/s, peak memory 279 MB
+18 threads, jemalloc:           253.6 million allocations/s, peak memory 523 MB
+18 threads, jemalloc, block 112: 256.8 million allocations/s, peak memory 552 MB
+18 threads, mimalloc:           67.1 million allocations/s, peak memory 266 MB
+18 threads, glibc:              67.1 million allocations/s, peak memory 282 MB
+18 threads, jemalloc:           253.4 million allocations/s, peak memory 527 MB
+18 threads, jemalloc, block 112: 256.0 million allocations/s, peak memory 561 MB
+18 threads, mimalloc:           68.0 million allocations/s, peak memory 276 MB
+To reschedule, run: dnf5daemon-server
+1
+== mimalloc, linked in (the rows above named mimalloc were glibc: Fedora's library does not replace malloc)
+1 threads, mimalloc:  44.5 million allocations/s, peak memory 47 MB
+1 threads, mimalloc:  45.2 million allocations/s, peak memory 47 MB
+6 threads, mimalloc:  121.5 million allocations/s, peak memory 163 MB
+6 threads, mimalloc:  111.3 million allocations/s, peak memory 159 MB
+18 threads, mimalloc:  170.5 million allocations/s, peak memory 442 MB
+18 threads, mimalloc:  172.2 million allocations/s, peak memory 442 MB
+18 threads, glibc again: 67.3 million allocations/s, peak memory 274 MB

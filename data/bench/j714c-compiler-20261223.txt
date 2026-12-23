@@ -1,0 +1,90 @@
+7.4.0-m5dev-0679e58e3d4c+
+clang version 23.1.8 (Fedora 23.1.8-2.fc45)
+gcc (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)
+seconds  clang-generic     clang-m1     clang-m5     clang-v2  clang-m5-O3  gcc-generic       gcc-m5   (median of 9, mixed order, one P core; below: change against clang-generic)
+zstd            0.2394       0.2403       0.2390       0.2397       0.2399       0.2456       0.2455
+                 +0.0%        +0.4%        -0.2%        +0.2%        +0.2%        +2.6%        +2.5%
+zstd -d         0.0403       0.0417       0.0416       0.0418       0.0415       0.0421       0.0419
+                 +0.0%        +3.7%        +3.4%        +3.7%        +3.0%        +4.4%        +4.2%
+lz4             0.7100       0.7040       0.7007       0.7191       0.7037       0.7320       0.7358
+                 +0.0%        -0.8%        -1.3%        +1.3%        -0.9%        +3.1%        +3.6%
+fft             0.1917       0.1899       0.1901       0.1914       0.1906       0.1907       0.1941
+                 +0.0%        -0.9%        -0.8%        -0.2%        -0.6%        -0.5%        +1.2%
+cwebp           0.4115       0.4099       0.4090       0.4106       0.4021       0.4291       0.4277
+                 +0.0%        -0.4%        -0.6%        -0.2%        -2.3%        +4.3%        +3.9%
+qjs             0.1448       0.1472       0.1464       0.1483       0.1494       0.1389       0.1376
+                 +0.0%        +1.7%        +1.1%        +2.4%        +3.2%        -4.1%        -5.0%
+mean             +0.0%        +0.6%        +0.2%        +1.2%        +0.4%        +1.6%        +1.7%
+noise: zstd 0.2%, zstd -d 1.8%, lz4 0.8%, fft 0.5%, cwebp 1.0%, qjs 1.3%
+== loops that clang -O3 -mcpu=apple-m5 vectorises by itself: streaming instructions in the five programs: 0
+-- P core
+taskset: failed to execute ./sv: No such file or directory
+-- M core
+taskset: failed to execute ./sv: No such file or directory
+      1 vectorized loop (vectorization width: 16
+      4 vectorized loop (vectorization width: 4
+      1 vectorized loop (vectorization width: 8
+-- P core
+              elements        NEON   streaming   GB/s of input
+saxpy              256       187.0         2.0
+dot                256      9435.3      9031.8
+blur               256        28.7         5.1
+audio mix          256        94.0        20.6
+saxpy             4096       180.9         2.0
+dot               4096    148522.3    104246.8
+blur              4096        31.0         5.1
+audio mix         4096        91.3        20.3
+saxpy            65536       107.2         2.0
+dot              65536    481714.6     59624.2
+blur             65536        30.9         5.2
+audio mix        65536        90.8        20.3
+saxpy          1048576       105.9         2.0
+dot            1048576     31563.9      4245.0
+blur           1048576        21.1         3.8
+audio mix      1048576        90.5        20.3
+-- M core
+saxpy              256       133.6         2.0
+dot                256      8969.0      8948.7
+blur               256        16.0         2.7
+audio mix          256        67.8        11.2
+saxpy             4096       137.4         2.0
+dot               4096    141031.3    124189.4
+blur              4096        22.2         2.9
+audio mix         4096        68.7        11.9
+saxpy            65536        86.5         2.0
+dot              65536    402678.4     68587.8
+blur             65536        22.8         2.8
+audio mix        65536        68.2        11.9
+saxpy          1048576        82.3         2.0
+dot            1048576     29212.3      4398.7
+blur           1048576        22.9         2.6
+audio mix      1048576        68.6        11.9
+      1 vectorized loop (vectorization width: 16
+      4 vectorized loop (vectorization width: 4
+      1 vectorized loop (vectorization width: 8
+      1 vectorized loop (vectorization width: vscale x 16
+      3 vectorized loop (vectorization width: vscale x 4
+== with LLVM hidden switch for scalable vectors in streaming mode
+-- P core
+              elements        NEON   streaming   GB/s of input
+saxpy              256       189.5        36.2
+dot                256       204.4        18.1
+blur               256        28.8         3.0
+audio mix          256        94.6        16.0
+saxpy             4096       190.0       136.6
+dot               4096       168.4        99.9
+blur              4096        31.0        11.3
+audio mix         4096        92.0        32.7
+saxpy            65536       111.7       136.7
+dot              65536       142.2       133.7
+blur             65536        30.7        14.6
+audio mix        65536        91.4        33.1
+saxpy          1048576       108.6       136.7
+dot            1048576       121.3       136.5
+blur           1048576        30.8        14.8
+audio mix      1048576        90.9        33.0
+-- six P cores at once, 65536 elements
+saxpy            65536       101.6        66.8	saxpy            65536       101.7        29.9
+dot              65536       134.7        75.2	dot              65536       134.9        81.6
+blur             65536        29.5         4.7	blur             65536        29.5         4.8
+audio mix        65536        87.6        10.9	audio mix        65536        87.7         7.7
