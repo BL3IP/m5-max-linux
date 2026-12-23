@@ -98,7 +98,7 @@ if [ "${1:-}" = --save ]; then
 	exit 0
 fi
 [ -s "$BASELINE" ] || { echo "no baseline: run it with --save on a system that you trust" >&2; exit 2; }
-awk -F'\t' '
+verdict=$(awk -F'\t' '
 	NR == FNR { old[$1] = $2; next }
 	{ seen[$1] = 1 }
 	$2 == "fail" && old[$1] != "fail" { print "WORSE: " $1 " (" $3 ")"; bad++ }
@@ -109,4 +109,11 @@ awk -F'\t' '
 		for (n in old) if (!(n in seen) && old[n] == "pass") { print "WORSE: " n " is gone"; bad++ }
 		print bad ? "GATE CLOSED: " bad " results got worse" : "GATE OPEN: nothing got worse"
 		exit bad > 0
-	}' "$BASELINE" "$results"
+	}' "$BASELINE" "$results")
+code=$?
+echo "$verdict"
+python3 -I - "$code" "$(tail -1 <<<"$verdict")" >/var/lib/m5-gate/last-gate.json <<'EOF'	# for m5-certify-all.py
+import json, os, sys, time
+print(json.dumps({"kernel": os.uname().release, "date": time.strftime("%F %T"), "exit": int(sys.argv[1]), "verdict": sys.argv[2]}))
+EOF
+exit "$code"
