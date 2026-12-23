@@ -53,6 +53,10 @@ class Sentinel(unittest.TestCase):
         self.host.answers["systemctl list-units"] = "foo.service loaded failed failed Foo\n"
         self.assertEqual(self.alarms(), {"unit:foo.service": "foo.service failed"})
 
+    def test_empty_service_list_is_an_alarm(self):
+        self.host.answers["systemctl list-units --state=active"] = ""
+        self.assertEqual(list(self.alarms()), ["units"])
+
     def test_watched_service(self):
         for state, count in (("LoadState=loaded\nActiveState=active", 0), ("LoadState=not-found\nActiveState=inactive", 0),
                              ("LoadState=loaded\nActiveState=inactive", 1)):

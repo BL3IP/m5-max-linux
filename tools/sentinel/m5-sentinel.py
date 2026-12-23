@@ -84,6 +84,9 @@ def message_shape(text):
 
 
 def check_units(host, _old, _new):
+    # systemd hides units that this service may not see, for example under SELinux
+    if host.run("systemctl", "list-units", "--state=active", "--plain", "--no-legend") == "":
+        yield "units", "systemd shows no services, so failed ones would go unnoticed"
     failed = host.run("systemctl", "list-units", "--failed", "--plain", "--no-legend")
     for line in (failed or "").splitlines():
         unit = line.split()[0]
