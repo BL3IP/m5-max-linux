@@ -4,21 +4,23 @@ Where Linux on the 14" M5 Max stands against my bring-up spec: 449 feature block
 
 ## Strict count (2026-12-23)
 
-The tables further down count a block as present when its features are there. That says too little, so every block was read again and judged by its own success criteria. Since 2026-12-23 the bar is higher still: a block is done only when every part of it has been shown to work on this Mac, with the raw output saved. That moved some blocks back, so the numbers can't be compared with the older count (181 done).
+The tables further down count a block as present when its features are there. That says too little, so every block was read again and judged by its own success criteria. Since 2026-12-23 the bar is higher still: a block is done only when every part of it has been shown to work on this Mac, with the raw output saved.
+
+That evening I checked all 213 finished blocks against their saved output and opened 79 of them again. Some had a result but no saved proof, some proved only a part, and a few were wrong. The count fell from 213 to 134 and is now at 167. The numbers I showed here before (189 done, 24 not possible) were too high.
 
 | State | Blocks |
 |---|---:|
-| Done: every part shown to work on this Mac | 189 |
-| Not possible on this Mac, or measured and without any gain | 24 |
-| Partly proven: some parts work, others wait for a release or a decision | 41 |
+| Done: every part shown to work on this Mac, raw output saved | 142 |
+| Not possible on this Mac, shown by a measurement or the source | 25 |
+| Partly proven: it works, but at least one part has no proof yet | 80 |
 | To build | 19 |
 | Can be tested over SSH | 8 |
-| Waiting on driver work upstream | 51 |
-| Needs a person at the Mac (display, trackpad, camera, battery, sound) | 55 |
-| Needs a cable, dock, monitor, card or headphones | 62 |
+| Waiting upstream: driver work, a merge or a package | 56 |
+| Needs a person at the Mac (display, trackpad, camera, battery, sound) | 56 |
+| Needs a cable, dock, monitor, card or headphones | 63 |
 | **Total** | **449** |
 
-21 blocks repeat an earlier one and take its state. "Not possible" includes `kexec` into a new kernel: Aurora confines the running kernel's code to a protected window, and the kernel refuses to load another one.
+21 blocks repeat an earlier one and take its state. "Not possible" includes `kexec` into a new kernel: Aurora confines the running kernel's code to a protected window, and the kernel refuses to load another one. It also includes a log that survives a restart: 2 MB filled with a pattern are all zero after it, so only crash dumps to the SSD are left.
 
 ## Method
 

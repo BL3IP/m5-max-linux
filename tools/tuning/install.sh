@@ -8,6 +8,8 @@ declare -A dest=(
 	[m5-cpufreq.conf]=/etc/tmpfiles.d
 	[60-ioschedulers.rules]=/etc/udev/rules.d
 	[m5-shm.service]=/etc/systemd/system
+	[btrfs-scrub-root.service]=/etc/systemd/system
+	[btrfs-scrub-root.timer]=/etc/systemd/system
 	[m5-limits.conf]=/etc/systemd/system/user@.service.d
 	[99-m5-realtime.conf]=/etc/security/limits.d
 	[zram-generator.conf]=/etc/systemd
@@ -16,6 +18,7 @@ declare -A dest=(
 shielded=(tailscaled NetworkManager wpa_supplicant systemd-logind speakerguardd-v2 m5-sentinel)
 if [ "${1:-}" = remove ]; then
 	systemctl disable m5-shm.service || true
+	systemctl disable --now btrfs-scrub-root.timer || true
 	for f in "${!dest[@]}"; do rm -f "${dest[$f]}/$f"; done
 	for s in "${shielded[@]}"; do rm -f "/etc/systemd/system/$s.service.d/m5-oom.conf"; done
 	systemctl daemon-reload
@@ -37,6 +40,7 @@ for s in "${shielded[@]}"; do
 done
 systemctl daemon-reload
 systemctl enable --now m5-shm.service
+if [ "$(findmnt -no FSTYPE /)" = btrfs ]; then systemctl enable --now btrfs-scrub-root.timer; fi
 sysctl -q -p /etc/sysctl.d/99-m5-tuning.conf
 systemd-tmpfiles --create /etc/tmpfiles.d/m5-mm.conf /etc/tmpfiles.d/m5-cpufreq.conf
 udevadm control --reload

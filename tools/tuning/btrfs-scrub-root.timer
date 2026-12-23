@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the root file system once a month
+
+[Timer]
+OnCalendar=monthly
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

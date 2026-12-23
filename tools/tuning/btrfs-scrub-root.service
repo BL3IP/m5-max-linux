@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the checksums of the root file system
+ConditionPathIsMountPoint=/
+ConditionACPower=true
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/btrfs scrub start -B /
+Nice=19
+IOSchedulingClass=idle

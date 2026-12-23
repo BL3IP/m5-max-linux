@@ -505,6 +505,24 @@ It also found a kernel bug. Loading different programs one after another makes 8
 | Finding a bad commit | Four branches together, one of them bad on purpose: the runner needed four starts, named the right one and put the Mac back on its installed kernel |
 | Debug kernels | KASAN, lockdep and UBSAN run on this Mac with every driver. The first start found two kernel bugs ([linux#7954](https://github.com/aurora-silicon/linux/issues/7954), [linux#7975](https://github.com/aurora-silicon/linux/pull/7975)). `kernel/configs/debug.config` is too big for this Mac: the boot loader confines kernel code to 128 MB. [`configs/m5-debug.config`](../configs/m5-debug.config) fits (83 + 21 MB; system calls are 4 times slower), [`configs/m5-prod.config`](../configs/m5-prod.config) is the everyday profile, and [`scripts/m5dev_kernel.sh`](../scripts/m5dev_kernel.sh) refuses a kernel that doesn't |
 
+## Sixth round: proof, a stutter, a second ProRes engine
+
+2026-12-23, evening. Raw output: [`j714c-sixth-round-20261223.txt`](../data/functional/j714c-sixth-round-20261223.txt).
+
+| Area | Result |
+|---|---|
+| GPU stutter | A program that draws little stuttered every 5.1 s: one frame took 5 to 15 ms instead of 0.8 ms. The driver freed the memory of an unused second render graph and the next job made it again. Fixed in [linux#7993](https://github.com/aurora-silicon/linux/pull/7993), merged. The test is [`gpu-wake.c`](../tools/bench/gpu-wake.c) |
+| Second ProRes engine | It runs, with the same bytes as the first one, also after a deep sleep: 1,618 instead of 808 frames/s in 4K 422 HQ with two jobs. [linux#7991](https://github.com/aurora-silicon/linux/pull/7991) is merged, [aurora-installer#777](https://github.com/aurora-silicon/aurora-installer/pull/777) makes its start-up file |
+| Battery cells | The voltage of each cell is in `sensors`, and the three add up to the pack within 1 mV. Merged as [linux#7990](https://github.com/aurora-silicon/linux/pull/7990) |
+| Fans | At constant full load they swing between 3,800 and 7,750 rpm every 10 s. With [linux#7658](https://github.com/aurora-silicon/linux/pull/7658) they stay between 6,700 and 7,800 |
+| Antialiasing | 4x MSAA with a colour resolve stays in tile memory (4.4 MB written per 4096x4096 frame, 93 MB when the samples are kept). A depth resolve doesn't: [mesa#4130](https://github.com/aurora-silicon/mesa/issues/4130) |
+| Register spills | 187 of 19,832 shaders from ten groups of the conformance tests spill (0.9%) |
+| Speech and language models | whisper.cpp turns 110 s of speech into text in 1.3 s on the GPU (50 s on the CPU). Llama 3.3 70B (42.5 GB) reads 138 and writes 11.7 tokens/s. Both give the same text as the CPU. Fedora's `llama-cpp` has no Vulkan part, so build it yourself |
+| SSD | 12.4 GB/s of writes for 75 s until the temperature settled at 69 °C, without throttling and with the fans off. Btrfs checks 18 GB/s of cached data with crc32c or xxhash. Random reads end at about 357,000/s at any queue depth |
+| Built-in panel | It shows a frame at the next 4.17 ms step, with adaptive refresh on and off. Measured with [`kms-frame-times.c`](../tools/bench/kms-frame-times.c) |
+| Memory | 24 GB have the same SHA-256 after a deep sleep. Nothing survives a restart |
+| Settings without a gain | `teo` instead of `menu`, `init_on_alloc=0`, `io.cost`, the XFS extent size hint and a longer NVMe flush interval. They stay at their defaults |
+
 ## Still owed
 
 - The four Vulkan CTS failures that reproduce on their own are fixed upstream

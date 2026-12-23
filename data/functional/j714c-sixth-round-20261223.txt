@@ -1,0 +1,597 @@
+Sixth round on a MacBook Pro 14" M5 Max (J714c), 2026-12-23, evening. Raw output, each part with its kernel.
+Tests that measured the wrong thing are left out.
+
+######## Second ProRes engine (linux#7991)
+== 7.4.0 (test build) 2026-12-23T16:24:42-05:00
+overlay: exit 0
+[    0.075990] platform 48d000000.prores: Adding to iommu group 19
+[    3.977368] apple-prores 48d000000.prores: initialization rows from apple/prores-t6050-init.bin
+[    3.985639] apple-prores 48d000000.prores: ProRes codec, id 0x40018
+[  171.933305] platform 230b000000.prores: Adding to iommu group 36
+[  171.933579] apple-prores 230b000000.prores: initialization rows from apple/prores-t6050-standalone-init.bin
+[  171.933652] apple-prores 230b000000.prores: ProRes codec, id 0x40018
+[  171.933792] aprov: overlay: 0
+Apple ProRes encoder (platform:230b000000.prores):
+	/dev/video20
+	/dev/video21
+--
+Apple ProRes encoder (platform:48d000000.prores):
+	/dev/video10
+	/dev/video11
+off-0 off-0
+== 7.4.0 (test build) 2026-12-23T16:24:50-05:00
+encoders /dev/video10 /dev/video20, decoders /dev/video11 /dev/video21
+frame size 16588800
+/dev/video10 profile 0: exit 0, 17830370 bytes, 599.4 fps
+/dev/video20 profile 0: exit 0, 17830370 bytes, 601.9 fps
+profile 0: same bytes from both engines
+/dev/video10 profile 1: exit 0, 39121248 bytes, 617.8 fps
+/dev/video20 profile 1: exit 0, 39121248 bytes, 615.5 fps
+profile 1: same bytes from both engines
+/dev/video10 profile 2: exit 0, 64715332 bytes, 607.0 fps
+/dev/video20 profile 2: exit 0, 64715332 bytes, 615.6 fps
+profile 2: same bytes from both engines
+/dev/video10 profile 3: exit 0, 91598332 bytes, 608.9 fps
+/dev/video20 profile 3: exit 0, 91598332 bytes, 618.3 fps
+profile 3: same bytes from both engines
+== software check of the second engine
+frames in the stream: 24
+== both at once, 4K 422 HQ
+/dev/video10 profile 3: exit 0, 915983320 bytes, 804.2 fps
+/dev/video10 profile 3: exit 0, 915983320 bytes, 810.2 fps
+/dev/video20 profile 3: exit 0, 915983320 bytes, 808.0 fps
+same bytes, also as alone
+power at idle: prores off-0 scodec off-0
+[  171.933305] platform 230b000000.prores: Adding to iommu group 36
+[  171.933579] apple-prores 230b000000.prores: initialization rows from apple/prores-t6050-standalone-init.bin
+[  171.933652] apple-prores 230b000000.prores: ProRes codec, id 0x40018
+=== decode, one frame at a time (7.4.0 (test build) 2026-12-23T16:25:45-05:00)
+/dev/video11 frame 000: exit 0, 16588800 bytes
+/dev/video21 frame 000: exit 0, 16588800 bytes
+   same bytes from both decoders
+   against the source picture: 46.7 dB, largest difference 8
+/dev/video11 frame 011: exit 0, 16588800 bytes
+/dev/video21 frame 011: exit 0, 16588800 bytes
+   same bytes from both decoders
+   against the source picture: 46.7 dB, largest difference 8
+/dev/video11 frame 023: exit 0, 16588800 bytes
+/dev/video21 frame 023: exit 0, 16588800 bytes
+   same bytes from both decoders
+   against the source picture: 46.7 dB, largest difference 8
+PSNR y:46.029417 u:48.114775 v:48.126832 average:46.950416 min:46.950416 max:46.950416
+=== after two deep sleeps with both engines (7.4.0 (test build) 2026-12-23T16:29:31-05:00)
+# 7.4.0 (test build) mode=mem sleep=20s rtc=rtc1 wifi=wlp1s0f0 baseline darts=37 usb=0 sound=4 bt=yes tb=none panel=connected/On
+cycle	rc	slept_s	resume_ms	total_ms	wifi_s	usb_s	nvme_MBps	darts	failed_units	panel	bt	tb	sound	dpms_err	new_kerr	verdict
+1	0	21.5	?	?	0	0	11800	37	0	connected/On	yes	none	4	13	0	ok
+2	0	21.8	?	?	0	0	11900	37	0	connected/On	yes	none	4	5	0	ok
+# suspend_stats success=2 fail=0
+=== decode, one frame at a time (7.4.0 (test build) 2026-12-23T16:29:31-05:00)
+/dev/video11 frame 000: exit 0, 16588800 bytes
+/dev/video21 frame 000: exit 0, 16588800 bytes
+   same bytes from both decoders
+   against the source picture: 46.7 dB, largest difference 8
+/dev/video11 frame 011: exit 0, 16588800 bytes
+/dev/video21 frame 011: exit 0, 16588800 bytes
+   same bytes from both decoders
+   against the source picture: 46.7 dB, largest difference 8
+/dev/video11 frame 023: exit 0, 16588800 bytes
+== 7.4.0 (test build) 2026-12-23T16:29:31-05:00
+frame size 16588800
+/dev/video10 profile 0: exit 0, 17830370 bytes, 634.7 fps
+/dev/video20 profile 0: exit 0, 17830370 bytes, 631.6 fps
+profile 0: same bytes from both engines
+/dev/video10 profile 1: exit 0, 39121248 bytes, 597.4 fps
+/dev/video20 profile 1: exit 0, 39121248 bytes, 585.5 fps
+profile 1: same bytes from both engines
+/dev/video10 profile 2: exit 0, 64715332 bytes, 577.6 fps
+/dev/video20 profile 2: exit 0, 64715332 bytes, 582.1 fps
+profile 2: same bytes from both engines
+/dev/video10 profile 3: exit 0, 91598332 bytes, 569.9 fps
+/dev/video20 profile 3: exit 0, 91598332 bytes, 549.0 fps
+profile 3: same bytes from both engines
+== software check of the second engine
+frames in the stream: 24
+== both at once, 4K 422 HQ
+/dev/video10 profile 3: exit 0, 915983320 bytes, 811.4 fps
+/dev/video10 profile 3: exit 0, 915983320 bytes, 809.1 fps
+/dev/video20 profile 3: exit 0, 915983320 bytes, 808.2 fps
+same bytes, also as alone
+power at idle: prores off-0 scodec off-0
+/dev/video20: Total for apple-prores device /dev/video20: 48, Succeeded: 48, Failed: 0, Warnings: 0
+/dev/video21: Total for apple-prores device /dev/video21: 48, Succeeded: 48, Failed: 0, Warnings: 0
+
+######## GPU: a stutter every 5 s, before and after linux#7993
+== 2026-12-23T16:15:33-05:00 7.3.0 (test build)
+     frame   0 at   0.10 s ( 0.00 s after the last slow one):  6.54 ms, submit  5.54 (CPU  5.48), wait  1.00
+     frame   1 at   0.21 s ( 0.11 s after the last slow one):  5.56 ms, submit  5.01 (CPU  4.96), wait  0.55
+     frame  52 at   5.36 s ( 5.15 s after the last slow one):  6.52 ms, submit  5.92 (CPU  5.85), wait  0.60
+     frame 103 at  10.51 s ( 5.15 s after the last slow one):  6.48 ms, submit  5.92 (CPU  5.83), wait  0.57
+     frame 153 at  15.56 s ( 5.05 s after the last slow one):  5.66 ms, submit  5.09 (CPU  5.03), wait  0.57
+     frame 204 at  20.71 s ( 5.15 s after the last slow one):  7.55 ms, submit  6.99 (CPU  6.64), wait  0.55
+     frame 255 at  25.87 s ( 5.15 s after the last slow one):  6.40 ms, submit  5.81 (CPU  5.71), wait  0.59
+     frame 305 at  30.92 s ( 5.05 s after the last slow one): 10.03 ms, submit  9.47 (CPU  9.11), wait  0.56
+     frame 356 at  36.07 s ( 5.15 s after the last slow one):  7.42 ms, submit  6.85 (CPU  6.54), wait  0.57
+   gap 100 ms: 9 of 400 slow; others on average 0.80 ms with 0.22 ms of CPU
+     frame   0 at   1.00 s ( 0.00 s after the last slow one):  5.49 ms, submit  4.38 (CPU  4.29), wait  1.11
+     frame   1 at   2.01 s ( 1.01 s after the last slow one):  4.91 ms, submit  4.21 (CPU  4.18), wait  0.70
+     frame   7 at   8.01 s ( 6.01 s after the last slow one): 11.76 ms, submit 11.21 (CPU 10.82), wait  0.55
+     frame  13 at  14.03 s ( 6.02 s after the last slow one):  6.51 ms, submit  5.95 (CPU  5.88), wait  0.56
+     frame  19 at  20.04 s ( 6.01 s after the last slow one):  5.62 ms, submit  5.05 (CPU  4.74), wait  0.58
+     frame  25 at  26.05 s ( 6.01 s after the last slow one):  5.58 ms, submit  4.97 (CPU  4.89), wait  0.60
+     frame  31 at  32.06 s ( 6.01 s after the last slow one): 11.67 ms, submit 11.16 (CPU 10.39), wait  0.51
+     frame  37 at  38.08 s ( 6.02 s after the last slow one):  9.34 ms, submit  8.79 (CPU  8.43), wait  0.55
+   gap 1000 ms: 8 of 40 slow; others on average 0.79 ms with 0.20 ms of CPU
+== before the fix, 7.4.0 (test build) 2026-12-23T16:23:01-05:00
+     frame   0 at   0.10 s ( 0.00 s after the last slow one):  7.19 ms, submit  6.09 (CPU  5.89), wait  1.09
+     frame   1 at   0.21 s ( 0.11 s after the last slow one):  6.39 ms, submit  5.84 (CPU  5.79), wait  0.56
+     frame  53 at   5.46 s ( 5.25 s after the last slow one):  6.10 ms, submit  5.50 (CPU  5.42), wait  0.60
+     frame 103 at  10.51 s ( 5.05 s after the last slow one):  5.98 ms, submit  5.43 (CPU  5.13), wait  0.55
+     frame 154 at  15.66 s ( 5.15 s after the last slow one):  5.27 ms, submit  4.73 (CPU  4.60), wait  0.54
+     frame 205 at  20.81 s ( 5.15 s after the last slow one):  6.04 ms, submit  5.44 (CPU  5.33), wait  0.60
+     frame 255 at  25.86 s ( 5.05 s after the last slow one): 14.05 ms, submit 13.49 (CPU 13.02), wait  0.56
+     frame 306 at  31.02 s ( 5.16 s after the last slow one):  9.33 ms, submit  8.77 (CPU  8.35), wait  0.56
+     frame 357 at  36.18 s ( 5.15 s after the last slow one): 15.05 ms, submit 14.51 (CPU 14.00), wait  0.53
+   gap 100 ms: 9 of 400 slow; others on average 0.80 ms with 0.22 ms of CPU
+     frame   0 at   1.00 s ( 0.00 s after the last slow one):  4.75 ms, submit  3.47 (CPU  3.45), wait  1.28
+     frame   7 at   8.01 s ( 7.01 s after the last slow one): 12.62 ms, submit 12.05 (CPU 11.91), wait  0.56
+     frame  13 at  14.03 s ( 6.02 s after the last slow one):  6.89 ms, submit  6.15 (CPU  6.04), wait  0.74
+     frame  19 at  20.04 s ( 6.01 s after the last slow one):  7.44 ms, submit  6.87 (CPU  6.49), wait  0.57
+     frame  25 at  26.05 s ( 6.01 s after the last slow one):  6.09 ms, submit  5.54 (CPU  5.48), wait  0.54
+     frame  31 at  32.06 s ( 6.01 s after the last slow one):  5.44 ms, submit  4.83 (CPU  4.78), wait  0.61
+     frame  37 at  38.07 s ( 6.01 s after the last slow one):  8.62 ms, submit  8.05 (CPU  7.64), wait  0.57
+   gap 1000 ms: 7 of 40 slow; others on average 0.88 ms with 0.28 ms of CPU
+     frame 308 at   5.24 s ( 0.00 s after the last slow one):  8.26 ms, submit  7.55 (CPU  7.33), wait  0.70
+     frame 609 at  10.35 s ( 5.12 s after the last slow one):  7.14 ms, submit  6.59 (CPU  6.34), wait  0.55
+     frame 910 at  15.47 s ( 5.11 s after the last slow one):  6.98 ms, submit  6.23 (CPU  6.07), wait  0.74
+   gap 16 ms: 3 of 1200 slow; others on average 0.86 ms with 0.17 ms of CPU
+== after the fix, 7.4.0 (test build) 2026-12-23T16:44:47-05:00
+failed units 0, kernel errors 0, DARTs 36, CPUs 18
+     frame   0 at   0.10 s ( 0.00 s after the last slow one):  7.17 ms, submit  6.50 (CPU  5.97), wait  0.67
+     frame   1 at   0.21 s ( 0.11 s after the last slow one):  5.12 ms, submit  4.58 (CPU  4.54), wait  0.54
+   gap 100 ms: 2 of 400 slow; others on average 0.80 ms with 0.22 ms of CPU
+     frame   0 at   1.00 s ( 0.00 s after the last slow one):  4.45 ms, submit  3.31 (CPU  3.28), wait  1.14
+   gap 1000 ms: 1 of 40 slow; others on average 0.87 ms with 0.28 ms of CPU
+   gap 16 ms: 0 of 1200 slow; others on average 0.86 ms with 0.17 ms of CPU
+=== compute jobs and idle release, 7.4.0 (test build) 2026-12-23T16:46:48-05:00
+     job   0 at   0.10 s: 4.82 ms
+   compute, gap 100 ms: 1 of 160 jobs slower than 2.5 ms
+     frame   0 at   7.00 s ( 0.00 s after the last slow one):  6.20 ms, submit  5.15 (CPU  5.11), wait  1.06
+     frame   1 at  14.01 s ( 7.01 s after the last slow one):  9.26 ms, submit  8.24 (CPU  8.19), wait  1.02
+     frame   2 at  21.02 s ( 7.01 s after the last slow one):  8.93 ms, submit  8.09 (CPU  8.03), wait  0.84
+     frame   3 at  28.02 s ( 7.01 s after the last slow one): 10.79 ms, submit  9.86 (CPU  9.80), wait  0.93
+   gap 7000 ms: 4 of 4 slow; others on average nan ms with nan ms of CPU
+   8 clients, one frame at 12 s and one at 24 s, then idle; MB used by them at 6.0 s: 164, 11.0 s: 164, 12.6 s: 1860, 14.0 s: 1863, 16.0 s: 1863, 17.2 s: 195, 18.0 s: 193, 19.0 s: 193, 21.0 s: 576, 23.0 s: 576
+
+######## Fans at constant full load with linux#7658
+== constant full load on CPU and GPU, 5 minutes, 7.4.0 (test build) 2026-12-23T17:16:38-05:00
+   fan1 6698 to 7814 rpm, mean 7408; 1.2 surges a minute (up and down by 1000 rpm or more); hottest 90 to 106 C, mean 99.1; mean power 72.9 W
+   every 10 s: 0 7780 7745 7230 6945 7012 7656 7711 7185 7201 7195 7655 7789 7808 7673 7373 6996 6825 6818 7223 7485 7575 7681 7158 7687 7555 7594 7231 6769 7792 7530 5796 3892 2317
+
+######## Battery cells (linux#7990)
+== 7.4.0 (test build) 2026-12-23T16:25:58-05:00
+ 3: 4383 mV, 2: 4383 mV, 1: 4382 mV, sum 13148 mV; pack 13147 mV
+ 3: 4383 mV, 2: 4383 mV, 1: 4382 mV, sum 13148 mV; pack 13149 mV
+ 3: 4383 mV, 2: 4383 mV, 1: 4383 mV, sum 13149 mV; pack 13150 mV
+ 3: 4383 mV, 2: 4384 mV, 1: 4383 mV, sum 13150 mV; pack 13150 mV
+ 3: 4383 mV, 2: 4384 mV, 1: 4383 mV, sum 13150 mV; pack 13150 mV
+Battery Cell 3 Voltage:   4.38 V  
+Battery Cell 2 Voltage:   4.38 V  
+Battery Cell 1 Voltage:   4.38 V
+
+######## Antialiasing and interrupts (mesa#4130)
+== 7.3.0 (test build) 2026-12-23T16:09:12-05:00, mesa-aurora-vulkan-drivers-27.0.0-13.fc45.aurora.aarch64
+=== interrupts per submission, repeated with the right line names (2026-12-23T16:09:35-05:00, 7.3.0 (test build))
+   5 s idle:
+     2302600000.mailbox-recv: 0
+     2302600000.mailbox-send: 0
+     2302e00000.mailbox-recv: 0
+     2302e00000.mailbox-send: 0
+   run 1, frames and seconds: 2000 0.5294
+     2302600000.mailbox-recv: 2000, 1.00 per frame
+     2302600000.mailbox-send: 0, 0.00 per frame
+     2302e00000.mailbox-recv: 15, 0.01 per frame
+     2302e00000.mailbox-send: 0, 0.00 per frame
+   run 2, frames and seconds: 2000 0.5272
+     2302600000.mailbox-recv: 2000, 1.00 per frame
+     2302600000.mailbox-send: 0, 0.00 per frame
+     2302e00000.mailbox-recv: 16, 0.01 per frame
+     2302e00000.mailbox-send: 0, 0.00 per frame
+   run 3, frames and seconds: 2000 0.5255
+     2302600000.mailbox-recv: 2000, 1.00 per frame
+     2302600000.mailbox-send: 0, 0.00 per frame
+     2302e00000.mailbox-recv: 16, 0.01 per frame
+     2302e00000.mailbox-send: 0, 0.00 per frame
+=== interrupts of a frame made of many dispatches and submissions, 1000 frames each (2026-12-23T16:10:16-05:00)
+    1 submissions of   1 direct   dispatches:  1.00 interrupts per frame, 0.124 ms, sum 1000, 0 of 4096 wrong
+    1 submissions of  32 direct   dispatches:  1.00 interrupts per frame, 0.136 ms, sum 32000, 0 of 4096 wrong
+    1 submissions of  32 indirect dispatches:  1.00 interrupts per frame, 0.152 ms, sum 32000, 0 of 4096 wrong
+    1 submissions of 256 indirect dispatches:  1.00 interrupts per frame, 0.440 ms, sum 256000, 0 of 4096 wrong
+    8 submissions of   4 direct   dispatches:  7.83 interrupts per frame, 0.194 ms, sum 32000, 0 of 4096 wrong
+    8 submissions of   4 indirect dispatches:  7.85 interrupts per frame, 0.195 ms, sum 32000, 0 of 4096 wrong
+   32 submissions of   1 direct   dispatches: 29.26 interrupts per frame, 0.449 ms, sum 32000, 0 of 4096 wrong
+   32 submissions of   1 indirect dispatches: 29.35 interrupts per frame, 0.449 ms, sum 32000, 0 of 4096 wrong
+    1 submissions of   1 direct   dispatches:  1.00 interrupts per frame, 0.124 ms, sum 1000, 0 of 4096 wrong
+    1 submissions of  32 direct   dispatches:  1.00 interrupts per frame, 0.137 ms, sum 32000, 0 of 4096 wrong
+    1 submissions of  32 indirect dispatches:  1.00 interrupts per frame, 0.152 ms, sum 32000, 0 of 4096 wrong
+    1 submissions of 256 indirect dispatches:  1.00 interrupts per frame, 0.439 ms, sum 256000, 0 of 4096 wrong
+    8 submissions of   4 direct   dispatches:  7.83 interrupts per frame, 0.193 ms, sum 32000, 0 of 4096 wrong
+    8 submissions of   4 indirect dispatches:  7.83 interrupts per frame, 0.198 ms, sum 32000, 0 of 4096 wrong
+   32 submissions of   1 direct   dispatches: 29.25 interrupts per frame, 0.452 ms, sum 32000, 0 of 4096 wrong
+   32 submissions of   1 indirect dispatches: 29.18 interrupts per frame, 0.449 ms, sum 32000, 0 of 4096 wrong
+=== colour and depth resolve measured apart, 4096x4096, 1200 frames each (2026-12-23T16:11:16-05:00)
+   idle MB/s read, write: 4.9 1.7 
+   installed-13 1 sample                                          0.4 MB read   13.2 MB written per frame, 0.27 ms
+   installed-13 1 sample                                          0.4 MB read   12.9 MB written per frame, 0.26 ms
+   installed-13 4 samples, nothing resolved or kept               0.1 MB read    1.9 MB written per frame, 0.34 ms
+   installed-13 4 samples, nothing resolved or kept               0.3 MB read    2.3 MB written per frame, 0.34 ms
+   installed-13 4 samples, colour resolved                        0.8 MB read    4.3 MB written per frame, 0.36 ms
+   installed-13 4 samples, colour resolved                        0.8 MB read    4.6 MB written per frame, 0.37 ms
+   installed-13 4 samples, depth resolved                        16.6 MB read   35.1 MB written per frame, 0.59 ms
+   installed-13 4 samples, depth resolved                        17.1 MB read   35.5 MB written per frame, 0.59 ms
+   installed-13 4 samples, both resolved                         26.1 MB read   58.8 MB written per frame, 0.61 ms
+   installed-13 4 samples, both resolved                         27.8 MB read   60.1 MB written per frame, 0.61 ms
+   installed-13 4 samples, colour resolved, all samples kept      1.5 MB read   94.4 MB written per frame, 0.61 ms
+   installed-13 4 samples, colour resolved, all samples kept      1.5 MB read   92.9 MB written per frame, 0.61 ms
+   packaged-16  1 sample                                          0.4 MB read   12.8 MB written per frame, 0.26 ms
+   packaged-16  1 sample                                          0.4 MB read   12.8 MB written per frame, 0.26 ms
+   packaged-16  4 samples, nothing resolved or kept               0.2 MB read    2.0 MB written per frame, 0.35 ms
+   packaged-16  4 samples, nothing resolved or kept               0.1 MB read    2.0 MB written per frame, 0.34 ms
+   packaged-16  4 samples, colour resolved                        0.8 MB read    4.4 MB written per frame, 0.36 ms
+   packaged-16  4 samples, colour resolved                        0.8 MB read    4.3 MB written per frame, 0.36 ms
+   packaged-16  4 samples, depth resolved                        17.3 MB read   35.6 MB written per frame, 0.59 ms
+   packaged-16  4 samples, depth resolved                        17.3 MB read   35.8 MB written per frame, 0.59 ms
+   packaged-16  4 samples, both resolved                         26.9 MB read   59.0 MB written per frame, 0.61 ms
+   packaged-16  4 samples, both resolved                         26.3 MB read   58.7 MB written per frame, 0.61 ms
+   packaged-16  4 samples, colour resolved, all samples kept      1.5 MB read   93.0 MB written per frame, 0.61 ms
+   packaged-16  4 samples, colour resolved, all samples kept      1.5 MB read   94.0 MB written per frame, 0.61 ms
+
+######## Register spills over 19,832 shaders
+=== spills over a wide set of shaders, 7.4.0 (test build), Mesa 27.0.0-16, 2026-12-23T16:40:33-05:00, watchdog 1min
+   glsl                 2366 cases listed,  2165 passed, 0 failed,   5580 shaders, 2 with spills (most 258), largest 14481 instructions, most registers 127, exit 0
+   graphicsfuzz          740 cases listed,   739 passed, 1 failed,   2357 shaders, 52 with spills (most 781), largest 1851 instructions, most registers 247, exit 1
+   subgroups             809 cases listed,   404 passed, 0 failed,   3770 shaders, 57 with spills (most 512), largest 61577 instructions, most registers 205, exit 124
+   spirv-assembly       1171 cases listed,  1026 passed, 0 failed,   3686 shaders, 0 with spills, largest 2165 instructions, most registers 127, exit 0
+   compute              1688 cases listed,   785 passed, 1 failed,   3259 shaders, 26 with spills (most 801), largest 24101 instructions, most registers 247, exit 1
+   ray-query             616 cases listed,   416 passed, 0 failed,    121 shaders, 50 with spills (most 497), largest 4846 instructions, most registers 207, exit 0
+   mesh-shader           690 cases listed,   667 passed, 0 failed,    205 shaders, 0 with spills, largest 1005 instructions, most registers 103, exit 0
+   tessellation          111 cases listed,   111 passed, 0 failed,    773 shaders, 0 with spills, largest 1059 instructions, most registers 111, exit 0
+   geometry               20 cases listed,    19 passed, 0 failed,     81 shaders, 0 with spills, largest 600 instructions, most registers 103, exit 0
+   cooperative-matrix: no list
+
+######## Frame times on the built-in panel
+== 7.4.0 (test build) with a local patch that offers adaptive refresh
+   mode 3024x1964@120
+   VRR off: accepted
+     120 frames/s asked ( 8.33 ms): shown every  8.33 ms, spread 0.00,  8.33 to  8.33; 0 errors
+     111 frames/s asked ( 9.01 ms): shown every  9.00 ms, spread 1.53,  8.33 to 12.50; 0 errors
+      90 frames/s asked (11.11 ms): shown every 11.12 ms, spread 1.96,  8.33 to 12.50; 0 errors
+      75 frames/s asked (13.33 ms): shown every 13.34 ms, spread 1.67, 12.50 to 16.67; 0 errors
+      57 frames/s asked (17.54 ms): shown every 17.56 ms, spread 1.71, 16.67 to 20.83; 0 errors
+      48 frames/s asked (20.83 ms): shown every 20.83 ms, spread 0.00, 20.83 to 20.83; 0 errors
+      37 frames/s asked (27.03 ms): shown every 27.05 ms, spread 2.08, 25.00 to 29.17; 0 errors
+      30 frames/s asked (33.33 ms): shown every 33.33 ms, spread 0.00, 33.33 to 33.33; 0 errors
+   VRR on: accepted
+     120 frames/s asked ( 8.33 ms): shown every  8.33 ms, spread 0.00,  8.33 to  8.33; 0 errors
+     111 frames/s asked ( 9.01 ms): shown every  9.00 ms, spread 1.53,  8.33 to 12.50; 0 errors
+      90 frames/s asked (11.11 ms): shown every 11.12 ms, spread 1.96,  8.33 to 12.50; 0 errors
+      75 frames/s asked (13.33 ms): shown every 13.34 ms, spread 1.67, 12.50 to 16.67; 0 errors
+      57 frames/s asked (17.54 ms): shown every 17.56 ms, spread 1.71, 16.67 to 20.83; 0 errors
+      48 frames/s asked (20.83 ms): shown every 20.83 ms, spread 0.00, 20.83 to 20.83; 0 errors
+      37 frames/s asked (27.03 ms): shown every 27.05 ms, spread 2.08, 25.00 to 29.17; 0 errors
+      30 frames/s asked (33.33 ms): shown every 33.33 ms, spread 0.00, 33.33 to 33.33; 0 errors
+== without that patch (main offers it by itself), 7.4.0 (test build) 2026-12-23T17:27:36-05:00
+│   │       ├───"vrr_capable" (immutable): range [0, 1] = 1
+   mode 3024x1964@120
+   VRR off: accepted
+     120 frames/s asked ( 8.33 ms): shown every  8.33 ms, spread 0.00,  8.33 to  8.33; 0 errors
+     111 frames/s asked ( 9.01 ms): shown every  9.00 ms, spread 1.53,  8.33 to 12.49; 0 errors
+      90 frames/s asked (11.11 ms): shown every 11.12 ms, spread 1.96,  8.33 to 12.50; 0 errors
+      75 frames/s asked (13.33 ms): shown every 13.34 ms, spread 1.67, 12.50 to 16.67; 0 errors
+      57 frames/s asked (17.54 ms): shown every 17.56 ms, spread 1.71, 16.67 to 20.83; 0 errors
+      48 frames/s asked (20.83 ms): shown every 20.83 ms, spread 0.00, 20.83 to 20.83; 0 errors
+      37 frames/s asked (27.03 ms): shown every 27.05 ms, spread 2.08, 25.00 to 29.17; 0 errors
+      30 frames/s asked (33.33 ms): shown every 33.33 ms, spread 0.84, 29.17 to 37.50; 0 errors
+   VRR on: accepted
+     120 frames/s asked ( 8.33 ms): shown every  8.33 ms, spread 0.00,  8.33 to  8.33; 0 errors
+     111 frames/s asked ( 9.01 ms): shown every  9.00 ms, spread 1.53,  8.33 to 12.50; 0 errors
+      90 frames/s asked (11.11 ms): shown every 11.12 ms, spread 1.96,  8.33 to 12.50; 0 errors
+      75 frames/s asked (13.33 ms): shown every 13.34 ms, spread 1.67, 12.50 to 16.67; 0 errors
+      57 frames/s asked (17.54 ms): shown every 17.56 ms, spread 1.71, 16.67 to 20.83; 0 errors
+      48 frames/s asked (20.83 ms): shown every 20.83 ms, spread 0.00, 20.83 to 20.83; 0 errors
+      37 frames/s asked (27.03 ms): shown every 27.05 ms, spread 2.08, 25.00 to 29.17; 0 errors
+      30 frames/s asked (33.33 ms): shown every 33.33 ms, spread 0.00, 33.33 to 33.33; 0 errors
+failed units 0
+
+######## Speech recognition
+147964211 Dec 23 17:34 ggml-base.en.bin
+624555275 Dec 23 17:34 ggml-large-v3-turbo.bin
+== whisper.cpp c331e9c, 7.4.0 (test build) mesa-aurora-vulkan-drivers-27.0.0-13.fc45.aurora.aarch64 2026-12-23T17:34:56-05:00
+  base.en, gpu, run 1: exit 0, 1516.48 ms for 110 s of speech; 182.49 ms /     4 runs (    45.62 ms per run)
+  base.en, gpu, run 2: exit 0, 823.84 ms for 110 s of speech; 41.63 ms /     4 runs (    10.41 ms per run)
+  base.en, cpu, run 1: exit 0, 2476.19 ms for 110 s of speech; 1228.47 ms /     4 runs (   307.12 ms per run)
+  base.en, cpu, run 2: exit 0, 2499.61 ms for 110 s of speech; 1256.00 ms /     4 runs (   314.00 ms per run)
+  base.en: same text from GPU and CPU
+  large-v3-turbo, gpu, run 1: exit 0, 1327.95 ms for 110 s of speech; 474.08 ms /     4 runs (   118.52 ms per run)
+  large-v3-turbo, gpu, run 2: exit 0, 1426.91 ms for 110 s of speech; 538.85 ms /     4 runs (   134.71 ms per run)
+  large-v3-turbo, cpu, run 1: exit 0, 49570.12 ms for 110 s of speech; 46055.13 ms /     4 runs ( 11513.78 ms per run)
+  large-v3-turbo, cpu, run 2: exit 0, 53385.36 ms for 110 s of speech; 49555.59 ms /     4 runs ( 12388.90 ms per run)
+  large-v3-turbo: same text from GPU and CPU
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Apple M5 Max (G17C B1) (Borealis) | uma: 1 | rebar: 1 | fp16: dot2 | bf16: 1 | fp4: 0 | warp size: 32 | shared memory: 32768 | int dot: 0 | matrix cores: NV_coopmat2
+
+ And so, my fellow Americans, ask not what your country can do for you, ask what you can do for your country. And so, my fellow Americans, ask not what your country can do for you, ask what you can do for your country. And so, my fellow Americans, ask not what your country can do for you, ask what 1
+
+######## Llama 3.3 70B
+== llama.cpp d0a75b3 with Vulkan, Llama 3.3 70B Q4_K_M (42.5 GB), 7.4.0 (test build) mesa-aurora-vulkan-drivers-27.0.0-13.fc45.aurora.aarch64 2026-12-23T17:53:38-05:00
+| model                          |       size |     params | backend    | ngl |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --------------: | -------------------: |
+| llama 70B Q4_K - Medium        |  39.59 GiB |    70.55 B | Vulkan     |  99 |           pp512 |       138.31 ± 21.75 |
+| llama 70B Q4_K - Medium        |  39.59 GiB |    70.55 B | Vulkan     |  99 |            tg64 |         11.73 ± 0.09 |
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Apple M5 Max (G17C B1) (Borealis) | uma: 1 | rebar: 1 | fp16: dot2 | bf16: 1 | fp8: 1 | fp4: 0 | warp size: 32 | shared memory: 32768 | int dot: 0 | matrix cores: NV_coopmat2
+ggml_vulkan: codegen: on (shaderc)
+GPU: The three laws of thermodynamics state that energy cannot be created or destroyed, only transformed from one form to another. The first law, also known as the law  
+CPU: The three laws of thermodynamics state that energy cannot be created or destroyed, only transformed from one form to another. The first law, also known as the law  
+same text
+
+######## SSD: heat, checksums, weights
+== 7.3.0-80.fc45.aurora.aarch64 2026-12-23T15:42:01-05:00
+=== the driver's flush_interval
+   -rw-r--r--.
+  flush_interval=0 ms
+   reads read: 193380 IOPS, 755 MB/s, p50 432 us, p99 2007 us, p99.9 2146 us
+   flush write: 289 IOPS, 1 MB/s, p50 7 us, p99 48 us, p99.9 74 us
+  flush_interval=20 ms
+   reads read: 180096 IOPS, 704 MB/s, p50 453 us, p99 2040 us, p99.9 2146 us
+   flush write: 306 IOPS, 1 MB/s, p50 8 us, p99 40 us, p99.9 64 us
+  flush_interval=1000 ms
+   reads read: 177636 IOPS, 694 MB/s, p50 461 us, p99 1991 us, p99.9 2114 us
+   flush write: 316 IOPS, 1 MB/s, p50 7 us, p99 37 us, p99.9 75 us
+=== io.cost: automatic against measured model
+  off
+   small read: 33089 IOPS, 129 MB/s, p50 94 us, p99 200 us, p99.9 1171 us
+   bulk read: 301539 IOPS, 4712 MB/s, p50 831 us, p99 1012 us, p99.9 3916 us
+  on, automatic model
+   259:0 ctrl=auto model=linear rbps=488636629 rseqiops=8932 rrandiops=8518 wbps=427891549 wseqiops=28755 wrandiops=21940
+   small read: 33938 IOPS, 133 MB/s, p50 90 us, p99 202 us, p99.9 1090 us
+   bulk read: 221408 IOPS, 3460 MB/s, p50 856 us, p99 3359 us, p99.9 36962 us
+  on, measured model: ctrl=user model=linear rbps=10702049738 rseqiops=216852 rrandiops=299268 wbps=11079080126 wseqiops=179364 wrandiops=138267
+   259:0 enable=1 ctrl=user rpct=95.00 rlat=1000 wpct=95.00 wlat=2000 min=50.00 max=150.00
+   small read: 13312 IOPS, 52 MB/s, p50 122 us, p99 4620 us, p99.9 6324 us
+   bulk read: 131501 IOPS, 2055 MB/s, p50 1483 us, p99 6980 us, p99.9 11076 us
+=== sustained writes until the temperature settles (stops at 75 C)
+   C/rpm every 5 s: 48/0 49/0 55/0 58/0 59/0 61/0 62/0 64/0 65/0 66/0 66/0 67/0 67/0 68/0 68/0 69/0
+   w write: 12450 IOPS, 12450 MB/s, p50 2441 us, p99 5865 us, p99.9 6062 us
+   12503 12457 12445 12460 12408 12371 12395 12485 12475 12494 12512 12475 12422 12435 12425 MB/s per 5 s
+   30 s later: 45 C, fans 0 0
+   Warning Temperature Time		: 0
+   Thermal Management T1 Trans Count	: 0
+   Thermal Management T2 Trans Count	: 0
+=== Btrfs checksums, 60 GB
+   crc32c: 3.50 s, 18.0 GB/s, implementation 
+   xxhash: 3.49 s, 18.0 GB/s, implementation 
+   sha256: 3.94 s, 15.9 GB/s, implementation 
+   blake2: 7.32 s, 8.6 GB/s, implementation
+
+######## SSD: queue depth 1 and the limit
+== 7.4.0 (test build) 2026-12-23T17:30:16-05:00
+=== reads at queue depth 1
+  file, psync:                            11907 IOPS, p50 76 us, p99 243 us
+  file, io_uring:                         10839 IOPS, p50 77 us, p99 120 us
+  raw disk, psync:                        16048 IOPS, p50 78 us, p99 126 us
+  raw disk, same first 1 GB:              23613 IOPS, p50 24 us, p99 100 us
+  file, only 1 GB of it:                  13596 IOPS, p50 72 us, p99 101 us
+  file, only 64 MB of it:                 12636 IOPS, p50 79 us, p99 89 us
+  file, psync, another core busy:         18481 IOPS, p50 53 us, p99 60 us
+  file, psync, CPU kept awake (PM QoS):   12816 IOPS, p50 76 us, p99 92 us
+  file, psync:                            13298 IOPS, p50 75 us, p99 94 us
+  file, io_uring:                         12863 IOPS, p50 68 us, p99 92 us
+  raw disk, psync:                        16471 IOPS, p50 81 us, p99 106 us
+  raw disk, same first 1 GB:              23347 IOPS, p50 24 us, p99 100 us
+  file, only 1 GB of it:                  12496 IOPS, p50 79 us, p99 102 us
+  file, only 64 MB of it:                 12197 IOPS, p50 81 us, p99 105 us
+  file, psync, another core busy:         18256 IOPS, p50 54 us, p99 65 us
+  file, psync, CPU kept awake (PM QoS):   12849 IOPS, p50 76 us, p99 92 us
+=== perf --topdown
+ Performance counter stats for 'system wide':
+ percent of slots  backend_bound percent of slots  bad_speculation percent of slots  frontend_bound percent of slots  retiring 
+                           51.8                              9.2                            24.4                      14.5
+       1.000856433 seconds time elapsed
+  cksum r.dat
+ Performance counter stats for 'sh -c head -c 2G r.dat | cksum >/dev/null; true':
+ percent of slots  backend_bound percent of slots  bad_speculation percent of slots  frontend_bound percent of slots  retiring 
+                           55.5                              5.7                             8.7                      30.0
+       0.375763418 seconds time elapsed
+       0.174367000 seconds user
+       0.455427000 seconds sys
+  python3 -I -c 'sum(i*i for i in range(20000000))'
+ Performance counter stats for 'sh -c head -c 2G r.dat | cksum >/dev/null; python3 -I -c 'sum(i*i for i in range(20000000))'':
+ percent of slots  backend_bound percent of slots  bad_speculation percent of slots  frontend_bound percent of slots  retiring 
+                           27.5                              2.6                             4.1                      65.8
+       1.181456342 seconds time elapsed
+       0.992108000 seconds user
+       0.437418000 seconds sys
+w /sys/devices/system/cpu/cpufreq/policy*/schedutil/busy_boost_us - - - - 250
+=== queue depth 1 at full clock (governor performance, was schedutil), 7.4.0 (test build) 2026-12-23T17:32:22-05:00
+  file, psync:                    13452 IOPS, p50 74 us, p99 111 us
+  raw disk, psync:                17282 IOPS, p50 79 us, p99 91 us
+  raw disk, only 64 MB of it:     25170 IOPS, p50 22 us, p99 90 us
+  raw disk, 64 MB, polled:        25137 IOPS, p50 22 us, p99 90 us
+=== most reads per second: 
+  depth 32, 4 jobs:    356042 IOPS, p50 204 us, p99 1827 us
+  depth 63, 8 jobs:    356992 IOPS, p50 1090 us, p99 5407 us
+  depth 63, 16 jobs:    357217 IOPS, p50 2376 us, p99 9503 us
+      3 schedutil
+
+######## Textures, sparse memory, containers, XFS
+== 7.4.0 (test build) mesa-aurora-vulkan-drivers-27.0.0-13.fc45.aurora.aarch64 2026-12-23T17:44:49-05:00
+=== conformance tests, counted by result
+   sparse:  Passed: 1881/3233 (58.2%), Failed: 0/3233 (0.0%), Not supported: 1352/3233 (41.8%), Warnings: 0/3233 (0.0%), Waived: 0/3233 (0.0%)
+   bc:  Passed: 604/1551 (38.9%), Failed: 0/1551 (0.0%), Not supported: 947/1551 (61.1%), Warnings: 0/1551 (0.0%), Waived: 0/1551 (0.0%)
+   aniso:  Passed: 64/64 (100.0%), Failed: 0/64 (0.0%), Not supported: 0/64 (0.0%), Warnings: 0/64 (0.0%), Waived: 0/64 (0.0%)
+   astc:  Passed: 327/522 (62.6%), Failed: 0/522 (0.0%), Not supported: 195/522 (37.4%), Warnings: 0/522 (0.0%), Waived: 0/522 (0.0%)
+=== container create and remove, 100 times, overlay with metacopy on XFS with 16 KB blocks
+   metacopy on: create median 90 ms, slowest 98; rm median 102 ms, slowest 109
+   metacopy off: create median 89 ms, slowest 175; rm median 100 ms, slowest 461
+=== extent size hint on a fragmented volume
+   volume filled with 3850 files of 1 MB, every second one deleted
+   free: 1.9G
+   512 MB file, hint none: 337 extents
+   512 MB file, hint 2m: 340 extents
+
+######## BPF: snapshots, chained programs, and 128 connections over eight CPUs with the receiver on any core (one CPU starves in half of the runs)
+== 7.4.0 (test build) 2026-12-23T17:11:14-05:00
+=== chained XDP programs
+   one program 5 ns, two chained by a tail call 5 ns per packet
+   one program 5 ns, two chained by a tail call 5 ns per packet
+   one program 5 ns, two chained by a tail call 5 ns per packet
+       4c:	b.hs	0xffff800080c41ab0
+       5c:	b.hs	0xffff800080c41ab0
+       8c:	br	x10
+       b4:	br	x10
+=== snapshots with BPF iterators
+   CPUs and zram: 18 CPUs in one read, 29.2 us against 38.8 us from three files; switches 3156577 against 3156579 in /proc/stat; zram 1 stored pages and 64 bytes against 16384 bytes in and 64 out
+   TCP sockets: 14 in 1 read(s), 181.2 us against 756.4 us; /proc shows 14
+=== flows spread over eight CPUs
+   packets per CPU: 4:13.0% 5:15.5% 6:0.2% 7:17.5% 8:15.2% 9:11.6% 10:13.7% 11:13.3%; 15010920 packets, busiest 94.29 times the least busy; flows per bucket so far 17 19 23 17 14 14 13 12
+   21.7 Gbit/s over 128 connections
+   packets per CPU: 4:15.3% 5:11.1% 6:12.8% 7:10.9% 8:15.1% 9:9.9% 10:15.0% 11:9.9%; 13504830 packets, busiest 1.55 times the least busy; flows per bucket so far 33 32 42 30 37 28 32 24
+   19.1 Gbit/s over 128 connections
+Mitigation: CSV2, BHB
+=== flows spread over eight CPUs
+   packets per CPU: 4:14.0% 5:16.1% 6:16.7% 7:0.0% 8:12.4% 9:16.2% 10:18.8% 11:5.7%; 15112899 packets, busiest 622.75 times the least busy; flows per bucket so far 19 20 17 19 11 16 23 4
+   21.9 Gbit/s over 128 connections
+   packets per CPU: 4:19.9% 5:0.1% 6:11.8% 7:14.3% 8:11.0% 9:13.0% 10:15.5% 11:14.5%; 13385535 packets, busiest 225.23 times the least busy; flows per bucket so far 42 37 26 40 21 30 38 24
+   19.4 Gbit/s over 128 connections
+   packets per CPU: 4:13.0% 5:10.5% 6:11.0% 7:10.9% 8:14.9% 9:13.8% 10:12.8% 11:13.0%; 15709570 packets, busiest 1.43 times the least busy; flows per bucket so far 62 50 38 51 39 50 54 43
+   22.7 Gbit/s over 128 connections
+   packets per CPU: 4:0.7% 5:18.0% 6:12.1% 7:8.8% 8:21.8% 9:10.3% 10:16.6% 11:11.7%; 12795065 packets, busiest 29.57 times the least busy; flows per bucket so far 84 69 50 62 57 59 67 56
+   18.5 Gbit/s over 128 connections
+   packets per CPU: 4:9.6% 5:12.9% 6:14.7% 7:0.1% 8:15.3% 9:16.3% 10:16.5% 11:14.8%; 15244024 packets, busiest 314.22 times the least busy; flows per bucket so far 94 84 66 82 76 76 82 73
+   22.0 Gbit/s over 128 connections
+   packets per CPU: 4:10.1% 5:8.0% 6:13.3% 7:15.5% 8:12.0% 9:14.6% 10:16.5% 11:10.0%; 15666897 packets, busiest 2.06 times the least busy; flows per bucket so far 109 93 83 104 88 97 105 83
+   22.7 Gbit/s over 128 connections
+Mitigation: CSV2, BHB
+
+######## BPF: 128 connections over eight CPUs, receiver on a core of its own (pinned after the start in the first block, before it in the second)
+=== flows spread over eight CPUs
+pid 17732's current affinity list: 0-17
+pid 17732's new affinity list: 3
+   packets per CPU: 4:14.5% 5:11.6% 6:13.3% 7:0.0% 8:14.3% 9:16.5% 10:15.7% 11:14.0%; 15090779 packets, busiest 969.94 times the least busy; flows per bucket so far 20 15 14 12 15 21 17 15
+   21.8 Gbit/s over 128 connections
+   packets per CPU: 4:16.2% 5:13.4% 6:12.8% 7:12.3% 8:10.9% 9:12.6% 10:11.2% 11:10.6%; 13612677 packets, busiest 1.53 times the least busy; flows per bucket so far 35 28 34 27 30 42 33 29
+   19.7 Gbit/s over 128 connections
+   packets per CPU: 4:16.5% 5:17.0% 6:13.6% 7:9.6% 8:9.8% 9:11.4% 10:9.9% 11:12.3%; 13580279 packets, busiest 1.77 times the least busy; flows per bucket so far 54 46 55 39 42 57 47 47
+   19.6 Gbit/s over 128 connections
+   packets per CPU: 4:16.3% 5:14.8% 6:8.9% 7:14.2% 8:13.2% 9:9.3% 10:12.6% 11:10.7%; 13621487 packets, busiest 1.83 times the least busy; flows per bucket so far 72 62 67 57 62 69 64 63
+   19.7 Gbit/s over 128 connections
+   packets per CPU: 4:13.1% 5:14.4% 6:11.2% 7:10.8% 8:9.6% 9:12.8% 10:15.4% 11:12.8%; 13567319 packets, busiest 1.61 times the least busy; flows per bucket so far 86 77 80 72 76 86 87 81
+   19.6 Gbit/s over 128 connections
+   packets per CPU: 4:17.1% 5:9.8% 6:11.8% 7:10.9% 8:13.7% 9:14.4% 10:10.5% 11:11.9%; 13532331 packets, busiest 1.75 times the least busy; flows per bucket so far 105 89 96 86 93 106 102 95
+   19.6 Gbit/s over 128 connections
+Mitigation: CSV2, BHB
+=== flows spread over eight CPUs
+   packets per CPU: 4:16.2% 5:17.7% 6:9.5% 7:11.6% 8:10.2% 9:14.7% 10:8.6% 11:11.4%; 13759568 packets, busiest 2.07 times the least busy; flows per bucket so far 16 20 13 15 14 25 10 16
+   19.9 Gbit/s over 128 connections
+   packets per CPU: 4:17.2% 5:17.5% 6:10.0% 7:8.1% 8:9.3% 9:11.5% 10:13.5% 11:13.0%; 13723385 packets, busiest 2.17 times the least busy; flows per bucket so far 38 38 25 26 28 42 27 34
+   19.8 Gbit/s over 128 connections
+   packets per CPU: 4:15.9% 5:16.1% 6:9.8% 7:15.1% 8:8.0% 9:13.4% 10:9.5% 11:12.3%; 13710484 packets, busiest 2.02 times the least busy; flows per bucket so far 56 56 38 49 37 63 37 51
+   19.8 Gbit/s over 128 connections
+   packets per CPU: 4:16.5% 5:12.1% 6:13.8% 7:13.7% 8:11.0% 9:9.0% 10:11.1% 11:12.7%; 13666539 packets, busiest 1.83 times the least busy; flows per bucket so far 75 67 59 70 54 74 50 67
+   19.8 Gbit/s over 128 connections
+   packets per CPU: 4:16.3% 5:15.5% 6:13.5% 7:11.2% 8:14.1% 9:8.0% 10:9.8% 11:11.5%; 13657964 packets, busiest 2.04 times the least busy; flows per bucket so far 93 82 79 84 74 85 65 83
+   19.8 Gbit/s over 128 connections
+   packets per CPU: 4:14.0% 5:15.8% 6:13.9% 7:12.6% 8:14.1% 9:9.1% 10:10.1% 11:10.4%; 13709931 packets, busiest 1.74 times the least busy; flows per bucket so far 106 100 103 101 96 95 77 96
+   19.8 Gbit/s over 128 connections
+Mitigation: CSV2, BHB
+
+######## Memory over a restart
+== 7.4.0 (test build) 2026-12-23T17:16:19-05:00
+failed units 0, kernel errors 0, DARTs 36, CPUs 18
+log written before the restart, by the old kernel at shutdown?
+[    3.451429] systemd[1]: systemd-pstore.service - Platform Persistent Storage Archival skipped, unmet condition check ConditionDirectoryNotEmpty=/sys/fs/pstore
+[   42.972925] ramoops: using module parameters
+[   42.973167] pstore: Using crash dump compression: deflate
+[   42.973170] pstore: Registered ramoops as persistent store backend
+[   42.973171] ramoops: using 0x200000@0x11e8218c000, ecc: 0
+== second start of the same kernel, 7.4.0 (test build) 2026-12-23T17:26:53-05:00
+[   38.240448] ramoops: using module parameters
+[   38.240624] pstore: Using crash dump compression: deflate
+[   38.240626] pstore: Registered ramoops as persistent store backend
+[   38.240626] ramoops: using 0x200000@0x11e8218c000, ecc: 0
+insmod: ERROR: could not insert module /var/tmp/keep.ko: Cannot allocate memory
+insmod: ERROR: could not insert module /var/tmp/keep.ko: Cannot allocate memory
+[   59.857945] keep: loading out-of-tree module taints kernel.
+[   72.827896] keep: area 0x0000011e8218c000, 262144 words: 0 are ours, 262101 are zero, first 0000000043474244 0000000000000000
+[   72.829534] keep: written, 262144 of 262144 read back
+[   72.879360] keep: area 0x0000011e8218c000, 262144 words: 262144 are ours, 0 are zero, first 6d35206b65657000 6d35206b65657001
+[   72.880642] keep: written, 262144 of 262144 read back
+== third start of the same kernel, 7.4.0 (test build) 2026-12-23T17:42:51-05:00
+[   37.440423] keep: area 0x0000011e8218c000, 262144 words: 0 are ours, 262144 are zero, first 0000000000000000 0000000000000000
+[   37.441991] keep: written, 262144 of 262144 read back
+
+######## Memory and CPU keys over a deep sleep
+== 7.4.0 (test build) 2026-12-23T16:48:41-05:00
+=== pointer authentication before and after a deep sleep
+# Totals: pass:7 fail:0 xfail:0 xpass:0 skip:0 error:0
+=== checksum of 24 GB in memory over a deep sleep
+   deep sleeps: 1, failed 0
+   before 533373356393426d, after 533373356393426d: same
+# Totals: pass:7 fail:0 xfail:0 xpass:0 skip:0 error:0
+
+######## init_on_alloc on and off
+=== init_on_alloc: mem auto-init: stack:off, heap alloc:on, heap free:off; , 7.4.0 (test build) 2026-12-23T17:41:28-05:00
+   16 KB page fault          444 ns
+   fresh huge pages          242.8 GB/s
+   DMA-BUF of 64 MB          0.26 ms
+   fork, exit and wait       33.7 us
+   pipe, create and close    919 ns
+   file read through the page cache  12.4 GB/s
+   TCP on the loopback       111.4 Gbit/s
+=== init_on_alloc: mem auto-init: stack:off, heap alloc:off, heap free:off; init_on_alloc=0, 7.4.0 (test build) 2026-12-23T17:42:53-05:00
+   16 KB page fault          463 ns
+   fresh huge pages          198.2 GB/s
+   DMA-BUF of 64 MB          0.32 ms
+   fork, exit and wait       32.5 us
+   pipe, create and close    923 ns
+   file read through the page cache  12.4 GB/s
+   TCP on the loopback       124.7 Gbit/s
+
+######## Idle governors and fan vibration
+== 7.4.0 (test build) 2026-12-23T16:59:04-05:00
+power sensor: /sys/class/hwmon/hwmon4/power1_input
+  menu, run 1: idle 2.93 W (median 2.83)
+     quiet, no work:     p50 88.9, p99 104.6, p99.9 107.6, worst 108.9 us late
+     120 Hz, 2 ms work:  p50 75.9, p99 102.7, p99.9 109.1, worst 110.2 us late
+     power with that:    4.16 W (median 3.02)
+  teo, run 1: idle 2.70 W (median 2.57)
+     quiet, no work:     p50 94.1, p99 106.9, p99.9 109.4, worst 111.9 us late
+     120 Hz, 2 ms work:  p50 80.5, p99 110.1, p99.9 121.8, worst 125.3 us late
+     power with that:    2.58 W (median 2.55)
+  menu, run 2: idle 2.24 W (median 2.08)
+     quiet, no work:     p50 96.7, p99 105.9, p99.9 109.3, worst 114.8 us late
+     120 Hz, 2 ms work:  p50 81.8, p99 109.8, p99.9 113.6, worst 116.6 us late
+     power with that:    2.12 W (median 2.09)
+  teo, run 2: idle 2.18 W (median 2.03)
+     quiet, no work:     p50 88.9, p99 102.7, p99.9 105.5, worst 110.1 us late
+     120 Hz, 2 ms work:  p50 78.6, p99 106.7, p99.9 111.4, worst 116.3 us late
+     power with that:    2.20 W (median 2.17)
+  menu, run 3: idle 2.19 W (median 2.02)
+     quiet, no work:     p50 88.9, p99 104.2, p99.9 140.3, worst 143.2 us late
+     120 Hz, 2 ms work:  p50 79.2, p99 106.8, p99.9 113.4, worst 113.8 us late
+     power with that:    2.18 W (median 2.14)
+  teo, run 3: idle 2.16 W (median 2.01)
+     quiet, no work:     p50 93.6, p99 103.5, p99.9 110.4, worst 114.9 us late
+     120 Hz, 2 ms work:  p50 82.4, p99 106.9, p99.9 107.7, worst 108.7 us late
+     power with that:    2.41 W (median 2.27)
+back to menu
+   idle: 4480 samples at 99.02 Hz, fans 0 and 0 rpm (spread 0, 0) = 0.00 and 0.00 Hz, vibration rms x y z 4.99 5.50 8.10 mm/s2
+     x: strongest at 16.13 Hz (0.66), 4.20 Hz (0.62), 14.87 Hz (0.56), 43.34 Hz (0.51); noise floor 0.161 mm/s2
+     y: strongest at 9.11 Hz (0.63), 19.27 Hz (0.62), 13.39 Hz (0.60), 26.28 Hz (0.58); noise floor 0.165 mm/s2
+     z: strongest at 27.16 Hz (1.30), 38.06 Hz (1.22), 26.35 Hz (1.19), 28.73 Hz (1.05); noise floor 0.264 mm/s2
+     fans stand still
+   idle, again: 4480 samples at 99.02 Hz, fans 0 and 0 rpm (spread 0, 0) = 0.00 and 0.00 Hz, vibration rms x y z 5.41 5.74 6.00 mm/s2
+     x: strongest at 17.90 Hz (0.88), 16.07 Hz (0.80), 14.72 Hz (0.78), 15.54 Hz (0.58); noise floor 0.144 mm/s2
+     y: strongest at 17.33 Hz (0.81), 16.44 Hz (0.69), 12.75 Hz (0.61), 15.01 Hz (0.59); noise floor 0.158 mm/s2
+     z: strongest at 18.50 Hz (0.70), 15.76 Hz (0.69), 17.95 Hz (0.67), 17.22 Hz (0.65); noise floor 0.171 mm/s2
+     fans stand still
