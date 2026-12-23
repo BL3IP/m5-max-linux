@@ -1,0 +1,15 @@
+[Unit]
+Description=Tap the trackpad's motor when the Mac is ready
+Documentation=https://github.com/BL3IP/m5-max-linux/tree/main/tools/ready
+After=tailscaled.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/m5-ready-tap wait
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target
