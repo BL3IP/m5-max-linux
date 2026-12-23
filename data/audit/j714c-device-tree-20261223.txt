@@ -1,0 +1,45 @@
+Apple's tree: 638 nodes, 189 of them with registers the CPU can reach
+described for Linux: 182 (135 enabled), missing: 7
+
+Missing devices:
+  0x11fd98d8000 /pram  
+  0x400000000000001 /hibernate  
+  0x2c836c000 /hib-exclave-watchdog  
+  0x4d067c000 /arm-io/aop-exclave-mailbox  iop,secure-rtbuddy-proxy
+  0x4d3200000 /arm-io/admac-hp-mic-ec-proxy  admac-ec-proxy
+  0x4d3200000 /arm-io/admac-sllb-ec-proxy  admac-ec-proxy
+  0x288b00000 /arm-io/dbgCPU  AppleDebugCPU
+
+Compared: 99 with interrupts, 33 with DMA streams, 66 with power domains
+Differences: 27
+  stream: /arm-io/isp0 = /soc/isp@580000000: Linux 0x5828c0000 stream 0, 0x5828c0000 stream 12, 0x5828e0000 stream 0, 0x5828e0000 stream 12, 0x582900000 stream 0, 0x582900000 stream 12; Apple 0x5828c0000 stream 0, 0x5828c0000 stream 12, 0x5828c0000 stream 4, 0x5828c0000 stream 5, 0x5828c0000 stream 8, 0x5828c0000 stream 9
+  no power domain: /arm-io/apcie0 = /pcie@1cb0000000: Apple ANS, APCIE_GP, APCIE_SYS_GP, APCIE_GE, APCIE_SYS_GE, APCIE_ST0, APCIE_SYS_ST0, APCIE_ST1, APCIE_SYS_ST1, APCIE_PHY_SW, APHY_GP_AUS5_A, APHY_GP_AUS5, APHY_GE_AUS5_A, APHY_GE_AUS5, APHY_ST0_AUS5_A, APHY_ST0_AUS5, APHY_ST1_AUS5_A, APHY_ST1_AUS5, ANS, APCIE_GP, APCIE_SYS_GP, APCIE_GE, APCIE_SYS_GE, APCIE_ST0, APCIE_SYS_ST0, APCIE_ST1, APCIE_SYS_ST1, APCIE_PHY_SW, APHY_GP_AUS5_A, APHY_GP_AUS5, APHY_GE_AUS5_A, APHY_GE_AUS5, APHY_ST0_AUS5_A, APHY_ST0_AUS5, APHY_ST1_AUS5_A, APHY_ST1_AUS5
+  no power domain: /arm-io/acio0 = /soc@200000000/acio@2a1ac0000/nhi@f00000: Apple ATC0_CIO_AUSS, ATC0_CIO, ATC0_CIO_PCIE, ATC0_CIO_USB, CIO0_RECONFIG_V, ATC0_CIO_AUSS, ATC0_CIO, ATC0_CIO_PCIE, ATC0_CIO_USB
+  no power domain: /arm-io/acio-cpu0 = /soc@200000000/mailbox@2a1108000: Apple CIO0_RECONFIG_V
+  no power domain: /arm-io/acio1 = /soc@200000000/acio@2a9ac0000/nhi@f00000: Apple ATC1_CIO_AUSS, ATC1_CIO, ATC1_CIO_PCIE, ATC1_CIO_USB, CIO1_RECONFIG_V, ATC1_CIO_AUSS, ATC1_CIO, ATC1_CIO_PCIE, ATC1_CIO_USB
+  no power domain: /arm-io/acio-cpu1 = /soc@200000000/mailbox@2a9108000: Apple CIO1_RECONFIG_V
+  no power domain: /arm-io/acio2 = /soc@200000000/acio@381ac0000/nhi@f00000: Apple ATC2_CIO_AUSS, ATC2_CIO, ATC2_CIO_PCIE, ATC2_CIO_USB, CIO2_RECONFIG_V, ATC2_CIO_AUSS, ATC2_CIO, ATC2_CIO_PCIE, ATC2_CIO_USB
+  no power domain: /arm-io/acio-cpu2 = /soc@200000000/mailbox@381108000: Apple CIO2_RECONFIG_V
+  stream: /arm-io/usb-drd0 = /soc/usb@2a2280000: Linux 0x2a2f00000 stream 0, 0x2a2f80000 stream 1; Apple 0x2a2f00000 stream 1
+  stream: /arm-io/usb-drd1 = /soc@200000000/usb@2aa280000: Linux 0x2aaf00000 stream 0, 0x2aaf80000 stream 1; Apple 0x2aaf00000 stream 1
+  stream: /arm-io/usb-drd2 = /soc@200000000/usb@382280000: Linux 0x382f00000 stream 0, 0x382f80000 stream 1; Apple 0x382f00000 stream 1
+  stream: /arm-io/disp0 = /soc/dcp@48ae00000: Linux 0x48a340000 stream 23; Apple 0x48a300000 stream 0, 0x48a300000 stream 16
+  no power domain: /arm-io/disp0 = /soc/dcp@48ae00000: Apple DISP_MIE_DPB, DISP_MIE_DPB, DISP_FB_ACTIVE, DISP_CARVE_OUT, DISP_MIE_DPB, DISP_MIE_DPB, DISP_FB_ACTIVE, DISP_CARVE_OUT
+  no power domain: /arm-io/dcp = /soc/dcp@48ae00000: Apple DISP_CPU_V, DISP_CPU_V
+  stream: /arm-io/dispext0 = /soc@200000000/dcp@2b2e00000: Linux 0x2b2340000 stream 23; Apple 0x2b2300000 stream 0, 0x2b2300000 stream 16
+  no power domain: /arm-io/dcpext0 = /soc@200000000/dcp@2b2e00000: Apple DISPEXT0_CPU_V, DISPEXT0_CPU_V
+  stream: /arm-io/dispext1 = /soc/dcp@392e00000: Linux 0x392340000 stream 23; Apple 0x392300000 stream 0, 0x392300000 stream 16
+  no power domain: /arm-io/dcpext1 = /soc/dcp@392e00000: Apple DISPEXT1_CPU_V, DISPEXT1_CPU_V
+  stream: /arm-io/dispext2 = /soc/dcp@302e00000: Linux 0x302340000 stream 23; Apple 0x302300000 stream 0, 0x302300000 stream 16
+  no power domain: /arm-io/dcpext2 = /soc/dcp@302e00000: Apple DISPEXT2_CPU_V, DISPEXT2_CPU_V
+  stream: /arm-io/dispext3 = /soc/dcp@306e00000: Linux 0x306340000 stream 23; Apple 0x306300000 stream 0, 0x306300000 stream 16
+  no power domain: /arm-io/dcpext3 = /soc/dcp@306e00000: Apple DISPEXT3_CPU_V, DISPEXT3_CPU_V
+  stream: /arm-io/ave0 = /soc/video-encoder@2283100000: Linux 0x2283080000 stream 0, 0x2283080000 stream 12, 0x22830a0000 stream 0, 0x22830a0000 stream 12; Apple 0x22830a0000 stream 0
+  stream: /arm-io/ane0 = /soc/neural-processor@508000000: Linux 0x509800000 stream 0, 0x509820000 stream 0, 0x509840000 stream 0; Apple 0x509800000 stream 0, 0x509800000 stream 11
+  power: /arm-io/sgx = /soc@2300000000/gpu@2302600000: Linux pmp-gfx; Apple GFX_SGX, GFX_BUSY, GFX_SGX, GFX_BUSY
+  power: /arm-io/gfx-asc = /soc@2300000000/gpu@2302600000: Linux pmp-gfx; Apple GFX_ASC, GFX_ASC
+  power: /arm-io/pwm1 = /soc@200000000/pwm@505040000: Linux fpwm0; Apple FPWM1
+Apple's tree: 638 nodes, 189 of them with registers the CPU can reach
+described for Linux: 181 (106 enabled), missing: 8
+Compared: 85 with interrupts, 22 with DMA streams, 59 with power domains
+Differences: 13
