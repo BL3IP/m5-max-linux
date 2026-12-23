@@ -24,6 +24,10 @@ m5-sentinel status           # what is wrong now; exit code 1 if something is
 sudo ./install.sh remove
 ```
 
+On a system with SELinux and `selinux-policy-devel`, the installer also loads a
+policy (`selinux/`): the service then runs in its own domain, which has no rule
+for passwords, home folders, SSH keys or raw disk data.
+
 Alarms go to the journal (`journalctl -u m5-sentinel`). If
 `/etc/m5-sentinel/hook` is executable, it is called as
 `hook raised|cleared <alarm> <text>`. To get a message on another machine, run

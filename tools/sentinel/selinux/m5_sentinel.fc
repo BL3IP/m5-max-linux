@@ -1,0 +1,2 @@
+/usr/local/libexec/m5-sentinel	--	gen_context(system_u:object_r:m5_sentinel_exec_t,s0)
+/var/lib/m5-sentinel(/.*)?	gen_context(system_u:object_r:m5_sentinel_var_lib_t,s0)

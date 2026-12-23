@@ -1,0 +1,45 @@
+policy_module(m5_sentinel, 1.0)
+
+gen_require(`
+	type systemd_systemctl_exec_t, fixed_disk_device_t;
+')
+
+type m5_sentinel_t;
+type m5_sentinel_exec_t;
+init_daemon_domain(m5_sentinel_t, m5_sentinel_exec_t)
+# The service sets NoNewPrivileges, so the change of domain has to be allowed by name.
+init_nnp_daemon_domain(m5_sentinel_t)
+
+type m5_sentinel_var_lib_t;
+files_type(m5_sentinel_var_lib_t)
+manage_dirs_pattern(m5_sentinel_t, m5_sentinel_var_lib_t, m5_sentinel_var_lib_t)
+manage_files_pattern(m5_sentinel_t, m5_sentinel_var_lib_t, m5_sentinel_var_lib_t)
+
+allow m5_sentinel_t self:capability { dac_read_search sys_admin };
+allow m5_sentinel_t self:unix_dgram_socket create_socket_perms;
+# READY and the sign of life for systemd's watchdog
+kernel_dgram_send(m5_sentinel_t)
+
+# state of the machine
+kernel_read_system_state(m5_sentinel_t)
+dev_read_sysfs(m5_sentinel_t)
+fs_getattr_all_fs(m5_sentinel_t)
+fs_search_cgroup_dirs(m5_sentinel_t)
+auth_read_passwd_file(m5_sentinel_t)
+
+# systemctl, journalctl, nvme and tailscale, and the owner's hook
+corecmd_exec_bin(m5_sentinel_t)
+corecmd_exec_shell(m5_sentinel_t)
+corecmd_mmap_bin_files(m5_sentinel_t)
+files_exec_etc_files(m5_sentinel_t)
+systemd_exec_systemctl(m5_sentinel_t)
+allow m5_sentinel_t systemd_systemctl_exec_t:file map;
+init_read_state(m5_sentinel_t)
+journalctl_exec(m5_sentinel_t)
+logging_read_generic_logs(m5_sentinel_t)
+logging_mmap_generic_logs(m5_sentinel_t)
+logging_read_syslog_pid(m5_sentinel_t)
+# the health log of the SSD through its control device, not its data
+allow m5_sentinel_t fixed_disk_device_t:chr_file read_chr_file_perms;
+files_write_generic_pid_sockets(m5_sentinel_t)
+unconfined_server_stream_connectto(m5_sentinel_t)
