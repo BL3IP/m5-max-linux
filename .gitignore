@@ -1,3 +1,5 @@
 .DS_Store
 *.log
 builds/
+__pycache__/
+*.pyc

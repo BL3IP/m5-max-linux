@@ -61,7 +61,11 @@ class Sentinel(unittest.TestCase):
         for state, count in (("LoadState=loaded\nActiveState=active", 0), ("LoadState=not-found\nActiveState=inactive", 0),
                              ("LoadState=loaded\nActiveState=inactive", 1)):
             self.host.answers["systemctl show"] = state
-            self.assertEqual(len(self.alarms()), count, state)
+            # right after a start the service is not up yet, so one check is no alarm
+            self.assertEqual(self.alarms(), {}, state)
+            self.assertEqual(len(self.alarms(self.state)), count, state)
+        self.host.answers["systemctl show"] = "LoadState=loaded\nActiveState=active"
+        self.assertEqual(self.alarms(self.state), {})
 
     def test_cpus(self):
         self.host.put("sys/devices/system/cpu/present", "0-17")
@@ -118,6 +122,12 @@ class Sentinel(unittest.TestCase):
         self.assertEqual(self.alarms(self.state), {"heat": "101 C and no fan is turning"})
         self.host.put("sys/class/hwmon/hwmon3/fan1_input", 2300)
         self.assertEqual(self.alarms(self.state), {})
+
+    def test_hot_battery(self):
+        for tenths, count in ((311, 0), (449, 0), (450, 1)):
+            self.host.put("sys/class/power_supply/macsmc-battery/type", "Battery")
+            self.host.put("sys/class/power_supply/macsmc-battery/temp", tenths)
+            self.assertEqual(len(self.alarms()), count, tenths)
 
     def test_charge_limit(self):
         base = "sys/class/power_supply/macsmc-battery/"

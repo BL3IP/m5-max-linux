@@ -32,6 +32,7 @@ STALE = 180             # a state older than this means that nothing checks any 
 LOOP_LINES = 8          # the same kernel message this often between two runs is a loop
 HOT_C = 95              # a SoC this hot ...
 HOT_RUNS = 3            # ... for this many runs in a row with all fans standing still
+BATTERY_HOT_C = 45      # above this a lithium battery ages quickly
 DISK_FREE = 0.05        # share of the root file system that has to stay free
 WATCHED_SERVICES = ("speakerguardd-v2.service",)    # protects the speakers
 
@@ -83,7 +84,7 @@ def message_shape(text):
     return re.sub(r"0x[0-9a-f]+|\b[0-9a-f]*\d[0-9a-f]*\b", "#", text.lower())
 
 
-def check_units(host, _old, _new):
+def check_units(host, old, new):
     # systemd hides units that this service may not see, for example under SELinux
     if host.run("systemctl", "list-units", "--state=active", "--plain", "--no-legend") == "":
         yield "units", "systemd shows no services, so failed ones would go unnoticed"
@@ -91,10 +92,15 @@ def check_units(host, _old, _new):
     for line in (failed or "").splitlines():
         unit = line.split()[0]
         yield f"unit:{unit}", f"{unit} failed"
+    stopped = []
     for unit in WATCHED_SERVICES:
         shown = host.run("systemctl", "show", "-p", "LoadState,ActiveState", unit) or ""
         if "LoadState=loaded" in shown and "ActiveState=active" not in shown:
-            yield f"service:{unit}", f"{unit} is not running"
+            stopped.append(unit)
+    new["stopped"] = stopped
+    # two checks in a row: right after a start it is not up yet
+    for unit in set(stopped) & set(old.get("stopped", [])):
+        yield f"service:{unit}", f"{unit} is not running"
 
 
 def check_cpus(host, _old, _new):
@@ -172,8 +178,11 @@ def check_heat(host, old, new):
 
 
 def check_battery(host, _old, _new):
-    """Charging goes on although the charge limit is reached."""
+    """A hot battery, and charging that goes on although the limit is reached."""
     for supply in host.glob("sys/class/power_supply/*"):
+        tenths = host.number(f"{supply}/temp")
+        if host.read(f"{supply}/type") == "Battery" and tenths is not None and tenths >= BATTERY_HOT_C * 10:
+            yield "battery-hot", f"the battery has {tenths / 10:.0f} C"
         limit, level = (host.number(f"{supply}/{f}") for f in ("charge_control_end_threshold", "capacity"))
         if None in (limit, level) or limit >= 100:
             continue

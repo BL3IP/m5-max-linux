@@ -6,11 +6,11 @@ so it runs on other machines too. Python only, no extra packages.
 
 It looks for:
 
-- failed units, a stopped speaker guard, CPUs that are offline
+- failed units, a stopped speaker guard (two checks in a row), CPUs that are offline
 - **a kernel message that repeats itself**, and memory accesses that an IOMMU refused
 - new PCIe errors, memory errors and pages taken out of use
 - a chip above 95 °C while no fan turns
-- charging above the charge limit
+- charging above the charge limit; a battery of 45 °C or more
 - SSD warnings, btrfs errors, a full root file system
 - Tailscale without a connection
 
