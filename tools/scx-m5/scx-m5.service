@@ -1,0 +1,14 @@
+[Unit]
+Description=CPU scheduler that keeps GPU and video threads on the fast cores
+Documentation=https://github.com/BL3IP/m5-max-linux/tree/main/tools/scx-m5
+ConditionPathExists=/sys/kernel/sched_ext
+
+[Service]
+ExecStart=/usr/local/libexec/scx_m5
+# Loads and checks the installed version first, then changes over.
+ExecReload=/usr/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,74 @@
+7.3.0-m5dev-r89-ad6dc4f47178+ 2026-12-23T02:51:27-05:00
+/dev/dri/renderD128
+/dev/video17
+/var/tmp/scx/scx-m5/latency.py
+
+### round 1: standard scheduler, 36 busy loops
+2 workers, 36 busy loops: late by 999 us (median), 2999 us (99%), 8374 us (worst); 0% on fast cores, 166 frames/s each
+2 workers, 36 busy loops: late by 999 us (median), 4999 us (99%), 8002 us (worst); 70% on fast cores, 155 frames/s each
+24 workers, 36 busy loops: late by 1998 us (median), 6999 us (99%), 9993 us (worst); 41% on fast cores, 141 frames/s each
+[build] duration=6:use-vbo=true: FPS: 15896 FrameTime: 0.063 ms
+600 frames of 1080p encoded in 2.255810898 s
+
+### round 1: scx_m5, enabled m5
+2 workers, 36 busy loops: late by 54 us (median), 55 us (99%), 74 us (worst); 99% on fast cores, 198 frames/s each
+2 workers, 36 busy loops: late by 54 us (median), 55 us (99%), 1058 us (worst); 99% on fast cores, 198 frames/s each
+24 workers, 36 busy loops: late by 53 us (median), 1057 us (99%), 2062 us (worst); 99% on fast cores, 197 frames/s each
+[build] duration=6:use-vbo=true: FPS: 44147 FrameTime: 0.023 ms
+600 frames of 1080p encoded in 2.220057091 s
+18 core temperatures found
+running
+media runs per fast core (temperature): 19813 (96) 20295 (97) 20495 (92) 20451 (93) 20347 (91) 20551 (93)
+media threads: 38.53 s on fast cores, 0.12 s on others; other work: 154.57 and 386.50 s; 115951 times a core taken, 68 temperature updates
+media runs per fast core (temperature): 19821 (88) 20433 (89) 20617 (84) 20583 (85) 20479 (84) 20671 (86)
+EXIT: unregistered from user space
+disabled
+
+### round 2: standard scheduler, 36 busy loops
+2 workers, 36 busy loops: late by 1999 us (median), 5005 us (99%), 8005 us (worst); 90% on fast cores, 143 frames/s each
+2 workers, 36 busy loops: late by 999 us (median), 6944 us (99%), 8002 us (worst); 81% on fast cores, 156 frames/s each
+24 workers, 36 busy loops: late by 1998 us (median), 7994 us (99%), 11001 us (worst); 50% on fast cores, 135 frames/s each
+[build] duration=6:use-vbo=true: FPS: 13161 FrameTime: 0.076 ms
+600 frames of 1080p encoded in 2.250260085 s
+
+### round 2: scx_m5, enabled m5
+2 workers, 36 busy loops: late by 54 us (median), 55 us (99%), 1062 us (worst); 99% on fast cores, 198 frames/s each
+2 workers, 36 busy loops: late by 54 us (median), 55 us (99%), 1076 us (worst); 99% on fast cores, 198 frames/s each
+24 workers, 36 busy loops: late by 54 us (median), 1057 us (99%), 2071 us (worst); 99% on fast cores, 197 frames/s each
+[build] duration=6:use-vbo=true: FPS: 40197 FrameTime: 0.025 ms
+600 frames of 1080p encoded in 2.249410797 s
+18 core temperatures found
+running
+media runs per fast core (temperature): 18017 (91) 18765 (92) 18707 (88) 18664 (89) 18719 (87) 18362 (89)
+media threads: 38.49 s on fast cores, 0.06 s on others; other work: 154.86 and 387.05 s; 107709 times a core taken, 68 temperature updates
+media runs per fast core (temperature): 18030 (90) 18901 (90) 18829 (86) 18795 (87) 18849 (85) 18485 (87)
+EXIT: unregistered from user space
+disabled
+
+### kernel's own words
+[ 2475.668765] sched_ext: BPF scheduler "m5" enabled
+[ 2532.652886] sched_ext: BPF scheduler "m5" disabled (unregistered from user space)
+[ 2590.140186] sched_ext: BPF scheduler "m5" enabled
+[ 2647.120236] sched_ext: BPF scheduler "m5" disabled (unregistered from user space)
+[ 2706.328673] sched_ext: BPF scheduler "m5" enabled
+[ 2741.649679] sched_ext: BPF scheduler "m5" disabled (unregistered from user space)
+[ 2776.043323] sched_ext: BPF scheduler "m5" enabled
+[ 2811.410277] sched_ext: BPF scheduler "m5" disabled (unregistered from user space)
+
+### reload as a service, 20 times
+T: 0 (63340) P: 0 I:1000 C:  45000 Min:     10 Act:   66 Avg:   64 Max:     117
+T: 1 (63341) P: 0 I:1500 C:  30000 Min:      7 Act:   61 Avg:   62 Max:     113
+T: 2 (63342) P: 0 I:2000 C:  22500 Min:     39 Act:   55 Avg:   56 Max:     106
+T: 3 (63343) P: 0 I:2500 C:  18000 Min:     13 Act:   54 Avg:   58 Max:     172
+T: 4 (63344) P: 0 I:3000 C:  15000 Min:     29 Act:   54 Avg:   55 Max:     179
+T: 5 (63345) P: 0 I:3500 C:  12858 Min:     12 Act:   68 Avg:   60 Max:     181
+286 291 293 299 299 301 302 302 303 303 303 305 308 312 312 318 319 321 323 410 ms
+active
+disabled
+
+7.3.0-m5dev-r89-ad6dc4f47178+ 2026-12-23T02:47:12-05:00
+standard (disabled): core 14 (87 C, others 57 C) got 84 of the first 700 runs | cores: 12:16% 13:19% 14:16% 15:16% 16:16% 17:15% | chosen core was on average 1.8 C above the coolest | second half: hottest core 63.2 C on average, 63.8 C at most
+scx_m5 (enabled): core 14 (82 C, others 51 C) got 45 of the first 699 runs | cores: 12:16% 13:16% 14:15% 15:16% 16:17% 17:17% | chosen core was on average 1.0 C above the coolest | second half: hottest core 59.9 C on average, 60.1 C at most
+standard (disabled): core 14 (79 C, others 49 C) got 106 of the first 700 runs | cores: 12:15% 13:17% 14:17% 15:15% 16:15% 17:18% | chosen core was on average 1.6 C above the coolest | second half: hottest core 57.6 C on average, 58.9 C at most
+scx_m5 (enabled): core 14 (79 C, others 50 C) got 28 of the first 699 runs | cores: 12:17% 13:16% 14:14% 15:16% 16:17% 17:17% | chosen core was on average 1.1 C above the coolest | second half: hottest core 59.1 C on average, 59.7 C at most
+
