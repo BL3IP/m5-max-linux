@@ -13,6 +13,7 @@ It looks for:
 - charging above the charge limit; a battery of 45 °C or more
 - SSD warnings, btrfs errors, a full root file system
 - Tailscale without a connection
+- changes of boot files that no update made, if [m5-events](../events) runs
 
 The first bold one has a story: a Thunderbolt link that broke during a deep
 sleep wrote the same PCIe errors every 17 seconds for 15 hours, until the

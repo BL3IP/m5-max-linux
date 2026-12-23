@@ -208,6 +208,13 @@ def check_disks(host, _old, _new):
         yield "disk-full", f"only {free:.0%} of the root file system is free"
 
 
+def check_files(host, _old, _new):
+    """Boot files that something other than an update changed, as recorded by m5-events."""
+    lines = (host.read("var/lib/m5-events/files") or "").splitlines()
+    if lines:
+        yield "files", f"{len(lines)} unexpected changes of boot files, last: {lines[-1]} (m5-events list)"
+
+
 def check_tailscale(host, old, new):
     """Two checks in a row without a connection: right after a start there is none yet."""
     out = host.run("tailscale", "status", "--json")
@@ -218,7 +225,8 @@ def check_tailscale(host, old, new):
         yield "tailscale", f"Tailscale is not connected ({state.get('BackendState')})"
 
 
-CHECKS = (check_units, check_cpus, check_kernel_log, check_pcie, check_memory, check_heat, check_battery, check_disks, check_tailscale)
+CHECKS = (check_units, check_cpus, check_kernel_log, check_pcie, check_memory, check_heat, check_battery, check_disks, check_files,
+          check_tailscale)
 
 
 def tell_systemd(message):

@@ -152,6 +152,12 @@ class Sentinel(unittest.TestCase):
         self.host.put("proc/meminfo", "HardwareCorrupted:    32 kB")
         self.assertEqual(set(self.alarms()), {"memory:mc0", "memory-bad"})
 
+    def test_unexpected_file_changes(self):
+        self.assertEqual(dict(s.check_files(self.host, {}, {})), {})
+        self.host.put("var/lib/m5-events/files", "1 /boot/a was written by cp\n2 /boot/b was deleted by rm")
+        self.assertEqual(dict(s.check_files(self.host, {}, {})), {
+            "files": "2 unexpected changes of boot files, last: 2 /boot/b was deleted by rm (m5-events list)"})
+
     def test_tailscale(self):
         def check(state, online, old):
             self.host.answers["tailscale"] = json.dumps({"BackendState": state, "Self": {"Online": online}})

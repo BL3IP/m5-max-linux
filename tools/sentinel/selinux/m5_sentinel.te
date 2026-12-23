@@ -27,6 +27,9 @@ fs_getattr_all_fs(m5_sentinel_t)
 fs_search_cgroup_dirs(m5_sentinel_t)
 auth_read_passwd_file(m5_sentinel_t)
 
+# the list of m5-events
+files_read_var_lib_files(m5_sentinel_t)
+
 # systemctl, journalctl, nvme and tailscale, and the owner's hook
 corecmd_exec_bin(m5_sentinel_t)
 corecmd_exec_shell(m5_sentinel_t)
