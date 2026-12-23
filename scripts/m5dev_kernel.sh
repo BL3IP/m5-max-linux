@@ -74,8 +74,29 @@ build() {
 	log "BUILD_OK $krel"; cat "$STAGE/SHA256SUMS"
 }
 
+# The boot loader confines kernel code to a window (128 MB on the M5 Max), which holds the whole image
+# and the code of every loaded module. A kernel that is too big starts without some of its drivers,
+# possibly without Wi-Fi. Compare it with the window of the Mac and the modules loaded there now.
+fits_window() {
+	local krel=$1 window image code=0 m f n
+	window=$(ssh -o BatchMode=yes "$M5" 'f=/proc/device-tree/chosen/aurora,ctxr-exec-window; [ ! -e $f ] || od -An -tu4 --endian=big -j8 $f' | awk '{print $1 * 4294967296 + $2}')
+	[ -n "$window" ] || { log "no code window on this Mac"; return 0; }
+	image=$(awk '$3 == "_text" {a = strtonum("0x" $1)} $3 == "_end" {b = strtonum("0x" $1)} END {printf "%d", b - a}' "$STAGE/root/boot/System.map-$krel")
+	for m in $(ssh -o BatchMode=yes "$M5" cat /proc/modules | cut -d' ' -f1); do
+		f=$(find "$STAGE/root/usr/lib/modules/$krel" -name "${m//_/[-_]}.ko*" -print -quit)
+		[ -n "$f" ] || continue
+		n=$( (case "$f" in *.zst) zstd -dcq "$f";; *.xz) xz -dc "$f";; *) cat "$f";; esac) >/tmp/m5dev-ko.$$; llvm-readelf -SW /tmp/m5dev-ko.$$ | awk '/ [A-Z]*AX[A-Za-z]* /{sub(/^ *\[ *[0-9]+\] */, ""); s += strtonum("0x" $5)} END {print int((s + 16383) / 16384) * 16384}')
+		code=$((code + n))
+	done
+	rm -f /tmp/m5dev-ko.$$
+	[ "$code" -gt $((8 << 20)) ] || { echo "found only $code bytes of module code, so this check is broken"; return 1; }
+	log "code window: $((window >> 20)) MB, image $((image >> 20)) MB, modules $((code >> 20)) MB"
+	[ $((image + code + (8 << 20))) -le "$window" ] || { echo "too big for the code window (8 MB kept free): leave out some debug options"; return 1; }
+}
+
 deploy() {
 	local krel; krel=$(cat "$STAGE/KREL")
+	fits_window "$krel" || exit 1
 	scp -q "$STAGE/m5dev-$krel.tgz" "$M5:/tmp/"
 	ssh -o BatchMode=yes "$M5" "sudo bash -s" "$krel" <<'EOF'
 set -euo pipefail

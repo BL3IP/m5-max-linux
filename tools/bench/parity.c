@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 /* Small measurements that run the same on Linux and macOS. cc -O3 parity.c -o parity -lpthread
- *   parity ramp          how long a sleeping core needs to reach 97% of its full speed, microseconds
+ *   parity ramp          how long a sleeping core needs to reach 97% of its full speed, microseconds;
+ *                        the thread ran at full speed shortly before, and the system may remember that
+ *   parity ramp-light    the same after 0.3 s of light work (0.05 ms every 5 ms), like a browser's
  *   parity triad         memory bandwidth of a[i] = b[i] + s * c[i] with all CPUs, GB/s
  *   parity syscall       the cheapest system call, nanoseconds
  *   parity pipe          one byte to another process and back, microseconds
@@ -46,14 +48,26 @@ static uint64_t middle(uint64_t *values, size_t n)
 	return values[n / 2];
 }
 
-static void ramp(void)
+static void light_work(uint64_t *x)
 {
-	enum { CHUNKS = 100000, ROUNDS = 15 };
+	for (int i = 0; i < 60; i++) {
+		nanosleep(&(struct timespec){ .tv_nsec = 5000000 }, NULL);
+		for (uint64_t end = now() + 50000; now() < end;)
+			*x = work(*x);
+	}
+}
+
+static void ramp_after(int light)
+{
+	enum { CHUNKS = 200000, ROUNDS = 15 };
 	static uint64_t end[CHUNKS], length[CHUNKS], results[ROUNDS];
 	uint64_t x = 1;
 
 	for (int r = 0; r < ROUNDS; r++) {
-		nanosleep(&(struct timespec){ .tv_nsec = 300000000 }, NULL);
+		if (light)
+			light_work(&x);
+		else
+			nanosleep(&(struct timespec){ .tv_nsec = 300000000 }, NULL);
 		uint64_t start = now(), last = start, tail[1000];
 
 		for (int i = 0; i < CHUNKS; i++) {
@@ -73,6 +87,16 @@ static void ramp(void)
 	printf("%.1f\n", middle(results, ROUNDS) / 1000.0);
 	if (x == 42)
 		puts("");
+}
+
+static void ramp(void)
+{
+	ramp_after(0);
+}
+
+static void ramp_light(void)
+{
+	ramp_after(1);
 }
 
 struct part {
@@ -234,7 +258,8 @@ static void file_speed(void)
 int main(int argc, char **argv)
 {
 	static const struct { const char *name; void (*run)(void); } tests[] = {
-		{ "ramp", ramp }, { "triad", triad }, { "syscall", syscalls }, { "pipe", pipes },
+		{ "ramp", ramp }, { "ramp-light", ramp_light },
+		{ "triad", triad }, { "syscall", syscalls }, { "pipe", pipes },
 	};
 
 	for (size_t i = 0; argc == 2 && i < sizeof(tests) / sizeof(*tests); i++)

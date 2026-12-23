@@ -491,6 +491,20 @@ It also found a kernel bug. Loading different programs one after another makes 8
 | Device tree | of the 189 devices with registers in Apple's tree, Linux's tree has 182; interrupts agree for all 99 that have one ([report](../data/audit/j714c-device-tree-20261223.txt), [`tools/adt`](../tools/adt)) |
 | Idle | the CPUs sleep 98 to 99.8% of the time at the login screen, 2.1 to 2.4 W for the whole Mac |
 
+## Fifth round: clock, video, sensors
+
+2026-12-23, afternoon.
+
+| Area | Result |
+|---|---|
+| Clock | A thread that has only had light work needs 140 to 170 ms to reach full speed. With `busy_boost_us=250` it takes 4 to 8 ms, and Speedometer 3.1 goes from 29 to 51 points for 16% more energy per run. Idle and video playback cost the same ([numbers](../data/functional/j714c-clock-ramp-20261223.txt), [setting](../tools/tuning), [linux#7962](https://github.com/aurora-silicon/linux/issues/7962)) |
+| Second video encoder | It was off in the device tree. With both on, 4K encodes at 143 instead of 71 frames/s in two streams, with identical output, also after a deep sleep. Merged as [linux#7966](https://github.com/aurora-silicon/linux/pull/7966) ([numbers](../data/functional/j714c-fifth-round-20261223.txt)) |
+| Regulator sensors | 130 more voltages, currents and powers in `sensors`, mapped to GPU, memory, SoC and CPU by load. Merged as [linux#7952](https://github.com/aurora-silicon/linux/pull/7952) |
+| Deep sleep | 8 GB of memory and a 1 GB file have the same checksum afterwards |
+| Chromium | Google's build (with PGO and ThinLTO) is 6.7% faster than Fedora's in Speedometer, at full clock. At the default clock the difference disappears |
+| Finding a bad commit | Four branches together, one of them bad on purpose: the runner needed four starts, named the right one and put the Mac back on its installed kernel |
+| Debug kernels | KASAN, lockdep and UBSAN run on this Mac with every driver. The first start found two kernel bugs ([linux#7954](https://github.com/aurora-silicon/linux/issues/7954) and an unset variable in MGLRU). `kernel/configs/debug.config` is too big for this Mac: the boot loader confines kernel code to 128 MB. [`configs/m5-debug.config`](../configs/m5-debug.config) fits, and [`scripts/m5dev_kernel.sh`](../scripts/m5dev_kernel.sh) refuses a kernel that doesn't |
+
 ## Still owed
 
 - The four Vulkan CTS failures that reproduce on their own are fixed upstream

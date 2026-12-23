@@ -57,6 +57,9 @@ def tool(name: str) -> str:
     path = f"{WORK}/{name}"
     if not os.path.exists(path):
         raise Missing(f"{path}: run setup first")
+    source = f"{HERE}/bench/{name}.c"
+    if os.path.exists(source) and os.path.getmtime(source) > os.path.getmtime(path):
+        raise Missing(f"{path} is older than its source: run setup again")
     return path
 
 
@@ -146,6 +149,7 @@ TESTS = (
     Test("CoreMark, one P core", "/s", True, 0.03, lambda: number(r"Iterations/Sec\s*:\s*([\d.]+)", run(f"taskset -c {P_CORE} {tool('coremark1')}"))),
     Test("CoreMark, 18 threads", "/s", True, 0.10, lambda: number(r"Iterations/Sec\s*:\s*([\d.]+)", run(tool("coremark18")))),
     Test("sleep to full clock", "us", False, 0.50, lambda: float(run(f"taskset -c {P_CORE} {tool('parity')} ramp"))),
+    Test("light work to full clock", "us", False, 0.50, lambda: float(run(f"taskset -c {P_CORE} {tool('parity')} ramp-light"))),
     Test("memory triad", "GB/s", True, 0.05, lambda: float(run(f"{tool('parity')} triad"))),
     Test("system call", "ns", False, 0.05, lambda: float(run(f"taskset -c {P_CORE} {tool('parity')} syscall"))),
     Test("pipe round trip", "us", False, 0.10, lambda: float(run(f"taskset -c {P_CORES} {tool('parity')} pipe"))),

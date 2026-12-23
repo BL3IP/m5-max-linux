@@ -31,6 +31,7 @@ score() { "$1" | awk -F: '/Iterations\/Sec/{print $2+0}'; }
 say "CoreMark, one P core" "$(three score "$work/coremark1")" /s
 say "CoreMark, 18 threads" "$(three score "$work/coremark$cpus")" /s
 say "sleep to full clock" "$(three "$work/parity" ramp)" us
+say "light work to full clock" "$(three "$work/parity" ramp-light)" us
 say "memory triad" "$(three "$work/parity" triad)" GB/s
 say "system call" "$(three "$work/parity" syscall)" ns
 say "pipe round trip" "$(three "$work/parity" pipe)" us
