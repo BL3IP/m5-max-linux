@@ -1,0 +1,97 @@
+Clock ramp and Speedometer 3.1 on a MacBook Pro 14" M5 Max (J714c), Aurora Fedora Remix 45, 2026-12-23.
+busy_boost_us was written to all three cpufreq policies. Power is the SMC's total system power.
+
+== Ramp: tools/bench/clock-ramp.py (light work before the burst)
+== 7.3.0-80.fc45.aurora.aarch64 2026-12-23T13:34:35-05:00
+busy_boost_us=0
+CPU 2, light work for 300 ms: half speed after 99.1 ms, 90% after 140.1 ms (range 103.3 to 150.7)
+CPU 8, light work for 300 ms: half speed after 100.0 ms, 90% after 141.1 ms (range 103.3 to 150.4)
+CPU 14, light work for 300 ms: half speed after 106.7 ms, 90% after 154.9 ms (range 148.7 to 158.1)
+busy_boost_us=250
+CPU 2, light work for 300 ms: half speed after 4.1 ms, 90% after 4.1 ms (range 3.0 to 13.1)
+CPU 8, light work for 300 ms: half speed after 7.2 ms, 90% after 7.3 ms (range 1.0 to 21.3)
+CPU 14, light work for 300 ms: half speed after 7.1 ms, 90% after 8.1 ms (range 3.0 to 17.3)
+busy_boost_us=1000
+CPU 2, light work for 300 ms: half speed after 5.0 ms, 90% after 5.0 ms (range 3.0 to 16.2)
+CPU 8, light work for 300 ms: half speed after 8.1 ms, 90% after 8.1 ms (range 3.0 to 23.4)
+CPU 14, light work for 300 ms: half speed after 10.1 ms, 90% after 10.1 ms (range 3.0 to 20.2)
+busy_boost_us=20000
+CPU 2, light work for 300 ms: half speed after 26.4 ms, 90% after 27.4 ms (range 21.5 to 38.7)
+CPU 8, light work for 300 ms: half speed after 35.6 ms, 90% after 35.6 ms (range 27.5 to 42.7)
+CPU 14, light work for 300 ms: half speed after 29.4 ms, 90% after 30.4 ms (range 22.3 to 39.5)
+== 7.4.0-m5dev-dist 2026-12-23T13:40:28-05:00
+busy_boost_us=0
+CPU 2, light work for 300 ms: half speed after 101.1 ms, 90% after 142.1 ms (range 104.5 to 151.3)
+CPU 8, light work for 300 ms: half speed after 100.2 ms, 90% after 141.2 ms (range 134.8 to 149.3)
+CPU 14, light work for 300 ms: half speed after 103.7 ms, 90% after 152.9 ms (range 105.7 to 159.0)
+busy_boost_us=250
+CPU 2, light work for 300 ms: half speed after 4.0 ms, 90% after 4.0 ms (range 2.0 to 22.4)
+CPU 8, light work for 300 ms: half speed after 5.0 ms, 90% after 5.0 ms (range 2.0 to 20.4)
+CPU 14, light work for 300 ms: half speed after 6.2 ms, 90% after 7.1 ms (range 3.0 to 18.2)
+busy_boost_us=1000
+CPU 2, light work for 300 ms: half speed after 7.1 ms, 90% after 7.1 ms (range 3.0 to 15.2)
+CPU 8, light work for 300 ms: half speed after 6.1 ms, 90% after 6.1 ms (range 3.0 to 15.2)
+CPU 14, light work for 300 ms: half speed after 8.1 ms, 90% after 8.1 ms (range 4.0 to 19.2)
+busy_boost_us=20000
+CPU 2, light work for 300 ms: half speed after 28.5 ms, 90% after 29.5 ms (range 22.3 to 40.8)
+CPU 8, light work for 300 ms: half speed after 25.5 ms, 90% after 26.5 ms (range 21.4 to 38.7)
+CPU 14, light work for 300 ms: half speed after 31.4 ms, 90% after 32.4 ms (range 22.3 to 37.5)
+
+== Speedometer 3.1, headless Chromium 159.0.8154.107 (software rendering), two runs per line, on the 7.4 kernel
+Speedometer 3.1 on 7.4.0-m5dev-dist, busy_boost_us=0: 28.9 29.2
+Speedometer 3.1 on 7.4.0-m5dev-dist, busy_boost_us=250: 51.7 51.1
+Speedometer 3.1 on 7.4.0-m5dev-dist, busy_boost_us=0: 28.4 28.8
+Speedometer 3.1 on 7.4.0-m5dev-dist, busy_boost_us=250: 51 52.2
+
+== On 7.3.0-80
+all cores, schedutil: 29.7 28.4
+all cores, clock always at maximum: 55.3 53.9
+P cores, clock always at maximum: 57.4 57.8
+schedutil: idle 2.31 W; 28.5 29.2 points, 5.9 W on average
+performance: idle 3.00 W; 55.3 55.6 points, 9.9 W on average
+schedutil, lowest clock raised to 60% of the steps: idle 2.58 W; 49.1 47 points, 8.1 W on average
+busy_boost_us=250: 52.9 50.8 points, 8.6 W on average
+busy_boost_us=1000: 49.3 48.6 points, 8.2 W on average
+busy_boost_us=4000: 41.5 40.7 points, 7.4 W on average
+busy_boost_us=0: 30.7 28.5 points, 6.1 W on average
+
+== On 7.3.0-80: idle, 40 samples in 20 s
+round 1 busy_boost_us=0 | idle median 2.29 W, mean 2.49 W| burst after a pause: median 22.37 ms
+round 1 busy_boost_us=250 | idle median 2.36 W, mean 2.38 W| burst after a pause: median 6.89 ms
+round 1 busy_boost_us=1000 | idle median 2.38 W, mean 2.42 W| burst after a pause: median 7.80 ms
+round 2 busy_boost_us=0 | idle median 2.28 W, mean 2.34 W| burst after a pause: median 29.08 ms
+round 2 busy_boost_us=250 | idle median 2.27 W, mean 2.33 W| burst after a pause: median 6.82 ms
+round 2 busy_boost_us=1000 | idle median 2.38 W, mean 2.41 W| burst after a pause: median 5.85 ms
+
+== On 7.3.0-80: video in real time, and energy per Speedometer run (1000 and 20000: one round)
+round 1 busy_boost_us=0 | 1080p30 VP9 software decoding 3.13 W (exit 0) | Speedometer 29.1 29.8, 6.1 W for 75 s = 455 J
+round 1 busy_boost_us=250 | 1080p30 VP9 software decoding 3.04 W (exit 0) | Speedometer 51.4 51, 8.5 W for 63 s = 534 J
+round 1 busy_boost_us=1000 | 1080p30 VP9 software decoding 3.28 W (exit 0) | Speedometer 48.1 48, 8.2 W for 63 s = 512 J
+round 1 busy_boost_us=20000 | 1080p30 VP9 software decoding 3.13 W (exit 0) | Speedometer 31.9 32.3, 6.5 W for 72 s = 465 J
+round 2 busy_boost_us=0 | 1080p30 VP9 software decoding 3.12 W (exit 0) | Speedometer 29.9 28.2, 6.1 W for 75 s = 456 J
+round 2 busy_boost_us=250 | 1080p30 VP9 software decoding 3.00 W (exit 0) | Speedometer 49.6 52.3, 8.7 W for 60 s = 523 J
+
+== The setting across power modes, on 7.3.0-80
+power-saver: governor schedutil schedutil schedutil, max 2964000 2880000 2964000, busy_boost_us 250 250 250
+performance: governor schedutil schedutil schedutil, max 4380000 4608000 4380000, busy_boost_us 250 250 250
+balanced: governor schedutil schedutil schedutil, max 4380000 4608000 4380000, busy_boost_us 250 250 250
+
+== Fedora's Chromium 159 against Google Chrome 159 (built with PGO and ThinLTO), 7.4 kernel, busy_boost_us=250
+Google Speedometer 3.1: 55.1 | own loops ms: {'fib': 90, 'sort': 419, 'string': 78, 'regexp': 28, 'json': 71}
+Fedora Speedometer 3.1: 51.4 | own loops ms: {'fib': 75, 'sort': 430, 'string': 83, 'regexp': 31, 'json': 76}
+Fedora Speedometer 3.1: 51.2 | own loops ms: {'fib': 76, 'sort': 426, 'string': 82, 'regexp': 30, 'json': 75}
+Google Speedometer 3.1: 54.4 | own loops ms: {'fib': 75, 'sort': 404, 'string': 78, 'regexp': 28, 'json': 70}
+Google Speedometer 3.1: 55.5 | own loops ms: {'fib': 75, 'sort': 412, 'string': 79, 'regexp': 28, 'json': 70}
+Fedora Speedometer 3.1: 51.5 | own loops ms: {'fib': 75, 'sort': 420, 'string': 82, 'regexp': 30, 'json': 76}
+Fedora Speedometer 3.1: 51.1 | own loops ms: {'fib': 91, 'sort': 423, 'string': 82, 'regexp': 31, 'json': 76}
+Google Speedometer 3.1: 55.4 | own loops ms: {'fib': 92, 'sort': 406, 'string': 79, 'regexp': 28, 'json': 70}
+Google Speedometer 3.1: 53.6 | own loops ms: {'fib': 90, 'sort': 414, 'string': 80, 'regexp': 28, 'json': 71}
+Fedora Speedometer 3.1: 52 | own loops ms: {'fib': 90, 'sort': 422, 'string': 81, 'regexp': 30, 'json': 76}
+Fedora Speedometer 3.1: 49.8 | own loops ms: {'fib': 75, 'sort': 423, 'string': 82, 'regexp': 30, 'json': 77}
+Google Speedometer 3.1: 53.1 | own loops ms: {'fib': 91, 'sort': 410, 'string': 78, 'regexp': 28, 'json': 71}
+median Speedometer 3.1: Fedora 51.3, Google 54.8 (+6.7%)
+  fib      Fedora    76 ms, Google    90 ms (+19.2%)
+  sort     Fedora   423 ms, Google   411 ms (-2.8%)
+  string   Fedora    82 ms, Google    79 ms (-3.8%)
+  regexp   Fedora    30 ms, Google    28 ms (-7.3%)
+  json     Fedora    76 ms, Google    71 ms (-7.3%)

@@ -5,6 +5,7 @@ cd "$(dirname "$0")"
 declare -A dest=(
 	[99-m5-tuning.conf]=/etc/sysctl.d
 	[m5-mm.conf]=/etc/tmpfiles.d
+	[m5-cpufreq.conf]=/etc/tmpfiles.d
 	[60-ioschedulers.rules]=/etc/udev/rules.d
 	[m5-shm.service]=/etc/systemd/system
 	[m5-limits.conf]=/etc/systemd/system/user@.service.d
@@ -37,7 +38,7 @@ done
 systemctl daemon-reload
 systemctl enable --now m5-shm.service
 sysctl -q -p /etc/sysctl.d/99-m5-tuning.conf
-systemd-tmpfiles --create /etc/tmpfiles.d/m5-mm.conf
+systemd-tmpfiles --create /etc/tmpfiles.d/m5-mm.conf /etc/tmpfiles.d/m5-cpufreq.conf
 udevadm control --reload
 udevadm trigger --subsystem-match=block --action=change
 echo "Installed. The limits apply from the next login, the compressed swap from the next start."

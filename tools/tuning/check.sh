@@ -15,6 +15,7 @@ check khugepaged_ms 10000 "$(cat $thp/khugepaged/scan_sleep_millisecs)"
 check shmem within_size "$(picked $thp/shmem_enabled)"
 check shmem_2M within_size "$(picked $thp/hugepages-2048kB/shmem_enabled)"
 check workqueue_cpus 00fff "$(cat /sys/devices/virtual/workqueue/cpumask)"
+for p in /sys/devices/system/cpu/cpufreq/policy*; do check "$(basename "$p")_busy_boost_us" 250 "$(cat "$p/schedutil/busy_boost_us" 2>/dev/null)"; done
 check dev_shm huge=within_size "$(grep ' /dev/shm ' /proc/mounts | grep -o 'huge=[a-z_]*')"
 for q in /sys/block/nvme*/queue/scheduler; do check "$(echo "$q" | cut -d/ -f4)" none "$(picked "$q")"; done
 for q in /sys/block/nvme*/queue/read_ahead_kb; do check "$(echo "$q" | cut -d/ -f4)_readahead" 2048 "$(cat "$q")"; done

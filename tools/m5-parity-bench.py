@@ -106,8 +106,21 @@ def vkpeak() -> str:
         return f.read()
 
 
+def fans_turn() -> bool:
+    for path in glob.glob("/sys/class/hwmon/hwmon*/fan*_input"):
+        with open(path, encoding="ascii") as f:
+            if int(f.read()):
+                return True
+    return False
+
+
 def power(seconds: int = 40) -> float:
-    """The lowest ten-second average of the system's power: a passing task doesn't count."""
+    """The lowest ten-second average of the system's power: a passing task doesn't count. Fans that
+    still turn after some work need 0.5 W, so wait up to five minutes for them."""
+    for _ in range(60):
+        if not fans_turn():
+            break
+        time.sleep(5)
     found = [p for p in glob.glob("/sys/class/hwmon/hwmon*/power*_label") if open(p, encoding="ascii").read().strip() == "Total System Power"]
     if not found:
         raise Missing("no system power sensor")
