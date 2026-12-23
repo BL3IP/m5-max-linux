@@ -17,7 +17,7 @@ Compute workgroups of 64 to 1,024 invocations	info	same time within 1.4% for ari
 Vulkan shader cache, llama-bench, 10 runs each	info	526 ms with a filled cache, 779 ms with an empty one
 The cache shared read-only into a container	pass	first start 535 instead of 788 ms; needs MESA_DISK_CACHE_SINGLE_FILE=1 and MESA_DISK_CACHE_READ_ONLY_FOZ_DBS, a read-only folder is ignored
 Firefox 162, 4K60 H.264	pass	hardware decoder, 60 frames/s, 20% of one core
-Chromium 159, 4K60 H.264	info	software decoder by default (250% of one core). With --enable-features=AcceleratedVideoDecoder,AcceleratedVideoDecodeLinuxGL --ignore-gpu-blocklist V4L2VideoDecoder (34%), but 19 ms per frame at any size, so most frames are dropped
+Chromium 159, 4K60 H.264, V4L2 decoder	FAIL	383 of 480 frames dropped with the 7 capture buffers it asks for, 12 of 566 with 11; 250% of one core in software, 25% in hardware (fedora-aurora#1139)
 io_uring ring with restrictions	pass	read allowed; write and openat EACCES; 26.5 M operations/s, same as a free ring
 io_uring SQPOLL	pass	500,000 reads with 1 io_uring_enter
 sk_msg redirect between two sockets, 4 GB	pass	115 to 120 Gbit/s with 0 TCP segments; TCP over lo 89 to 92
@@ -33,3 +33,13 @@ Power domains, the kernel's own register accesses traced	pass	the automatic bit 
 Firmware archive	pass	334 of 334 files match the manifest and the loaded copies
 aura's device tree reader with this Mac's tree	pass	2.6 million damaged trees and 22,703 damaged copies of this tree without an error (libFuzzer, ASan, x86); the fuzzer of the payload tree found aura#1039
 Start image with only the drivers this Mac needs, r89	info	root disk mounted after 1.86 s; with the standard image of 7.3.0-80 after 2.94 s
+WireGuard in user space, TCP between two namespaces, 3 runs	info	17.3 to 17.4 Gbit/s with TUN and UDP offload (version of 2026-10), 1.25 to 1.66 without (version of 2023-02)
+XDP redirect between two veth pairs, one sender	pass	64 bytes: 16.1 M packets/s, bridge 5.7; 1,500 bytes: 15.8 M packets/s (190 Gbit/s), bridge 4.5 (54); one core for all of it
+AF_XDP, copy mode over veth, r89	pass	2.13 M packets/s received with 64 bytes, 2.33 with 1,500; UDP sockets 0.82
+One hour of full CPU and GPU load, lid closed	pass	battery at most 31.1 C (start 26.7), palm rest 30.0 C, chip 98 C on average and 107 at most, 64 W on average, fans 5,960 rpm on average, no error
+CPU and GPU together from idle, 3 times	pass	peaks of 124.8, 123.6 and 123.7 W on a charger that gives 87.5 W; no reset
+clock_gettime, 200,000 calls	pass	0 system calls
+GPU counter against CNTVCT_EL0	pass	the same counter, read 250 ticks (0.25 us) apart
+Boot policy	pass	Stage 1 image, manifest, LocalPolicy, iBoot's record and the Secure Enclave's replay value agree (tools/bootpolicy.py)
+v4l2-compliance, 10 video nodes	info	4 without a failure, 1 failed check on each of the other 6; two of them (JPEG decoders) fixed by linux#7892, AVD and ProRes on main
+Echo canceller on a call with a known echo	pass	echo 47 dB lower, with noise suppression 64 dB; near voice changed by 0.4 dB

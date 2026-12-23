@@ -333,13 +333,25 @@ Kernel 7.3.0-80, 2026-12-23. All rows are in [one TSV](../data/functional/j714c-
 | Pauses | memory is back at full speed 1.8 to 2.0 µs after a pause; the GPU turns itself off after 2 to 4 ms without work and then needs 0.6 to 0.9 ms for a small job instead of 0.1 |
 | High memory | the SSD and the video decoder work with buffers up to 128 GB |
 | Firefox | plays 4K60 H.264 in the hardware decoder at 20% of one core |
-| Chromium | decodes in software by default. `--enable-features=AcceleratedVideoDecoder` switches the hardware decoder on, but it needs 19 ms per frame at any size and drops most frames |
+| Chromium | decodes in software by default. With the hardware decoder on, Fedora's build drops 4 of 5 frames at 60 fps, because it asks for too few picture buffers. With 4 more it plays 4K60 with 2% dropped at 25% of one core: [fedora-aurora#1139](https://github.com/aurora-silicon/fedora-aurora/issues/1139) |
 | Shader cache in containers | a cache folder mounted read-only is ignored without a message. Mesa's single-file cache works: `MESA_DISK_CACHE_SINGLE_FILE=1` with `MESA_DISK_CACHE_READ_ONLY_FOZ_DBS` |
 | Bluetooth | LE at 1M, 2M and coded, 7.5 ms intervals while scanning, and headset calls in LC3 super-wideband |
 | Zero-copy send | saves nothing over Wi-Fi: the card has no checksum offload, so the kernel copies every buffer |
+| WireGuard in user space | 17.3 Gbit/s with 64 KB buffers (UDP and TUN offload), 1.3 to 1.7 Gbit/s without. Tailscale uses the same engine |
+| XDP | forwards 15.8 million packets per second between two containers on one core, sender and receiver included; the bridge 4.5 million |
+| Heat with the lid closed | one hour of full CPU and GPU load: battery at most 31 °C, palm rest 30 °C, chip 98 °C on average |
+| Clocks | reading the time never enters the kernel; GPU and Neural Engine count with the same 1 GHz counter as the CPU |
 | `vfs_cache_pressure` | makes no difference with 128 GB: a million files stay in memory either way |
 
 A tip for the OpenGL ES conformance tests: without `--deqp-gl-config-name=rgba8888d24s8ms0` they pick a 10-bit window with 2 bits of alpha, and 45 of the 102 advanced blending tests fail. With it all pass.
+
+### A gate for new kernels
+
+[`tools/m5-conformance-gate.sh`](../tools/m5-conformance-gate.sh) runs the standard test suites and compares them with a saved baseline: `v4l2-compliance` on every video engine, the kernel's self-tests (ARM64, futex, membarrier, seccomp, timers), 1,608 tests of the Vulkan CTS, vkmark and the kernel log. It takes about 20 minutes and says `GATE OPEN` or `GATE CLOSED`. Building it, and repeating the BPF tests, found three small bugs:
+
+- The JPEG decoder reported a padded area outside its own bounds: [linux#7892](https://github.com/aurora-silicon/linux/pull/7892)
+- Three BPF tests always fail on ARM64: [linux#7893](https://github.com/aurora-silicon/linux/pull/7893)
+- A futex test script starts itself without end if its subfolder wasn't built: [linux#7899](https://github.com/aurora-silicon/linux/pull/7899)
 
 ## Neural Engine (H17, `ane_t6021`)
 

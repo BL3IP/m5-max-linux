@@ -33,6 +33,7 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 | `scripts/m5_dtb_trial.sh` | Try a modified board DTB through Aurora's **aura-try** Stage 2 trial, which falls back automatically if the boot fails; `restore` undoes it |
 | `scripts/m5-upstream-export.sh` | Turn a branch into a checked patch series (checkpatch, sign-off, rustfmt, bindings, recipients, applies to the base again), and an audit into [a table](docs/capabilities.md) |
 | `tools/bootpolicy.py` | Check that this start used exactly the Stage 1 and the LocalPolicy on the SSD: image, manifest, iBoot's record and the Secure Enclave's replay value. Only reads |
+| `tools/m5-conformance-gate.sh` | Check a new kernel or Mesa against a saved baseline: V4L2 compliance, kernel self-tests, a sample of the Vulkan CTS, vkmark and the kernel log |
 | `tools/m5-audit.sh` | Read-only audit (165 checks) of CPU features, kernel options, drivers, devices and services; TSV output |
 | `tools/m5-functest.sh`, `-hw.sh`, `-io.sh`, `-extra.sh` | Functional tests: kernel, CPU, memory, KVM, network; NVMe, PCIe, Secure Enclave, power; sensors, Wi-Fi, Bluetooth; crypto, containers, BPF, file systems, GPU, browser, V4L2. TSV output, changes undone |
 | `tools/smcread.c` | Reads SMC fan, temperature and power keys on macOS, for Linux/macOS comparisons |
