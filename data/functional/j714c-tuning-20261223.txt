@@ -1,0 +1,131 @@
+7.3.0-80.fc45.aurora.aarch64 2026-12-23T00:56:36-05:00 lid b true
+### 116 worst wake-up on CPUs 12-17 beside disk work, kernel work anywhere (3ffff) or on the M cores (00fff)
+run 1 mask 00fff max avg: 525 4.71429
+run 1 mask 3ffff max avg: 337 3.14286
+run 2 mask 3ffff max avg: 807 5.71429
+run 2 mask 00fff max avg: 458 8.71429
+run 3 mask 00fff max avg: 67 17.2857
+run 3 mask 3ffff max avg: 674 4.28571
+run 4 mask 3ffff max avg: 532 13.1429
+run 4 mask 00fff max avg: 605 5.42857
+run 5 mask 00fff max avg: 77 9.14286
+run 5 mask 3ffff max avg: 1104 2.57143
+run 6 mask 3ffff max avg: 603 3.71429
+run 6 mask 00fff max avg: 382 4.28571
+run 7 mask 00fff max avg: 822 4.85714
+run 7 mask 3ffff max avg: 583 4.85714
+run 8 mask 3ffff max avg: 557 5
+run 8 mask 00fff max avg: 829 4.85714
+run 9 mask 00fff max avg: 151 13.7143
+run 9 mask 3ffff max avg: 601 3
+run 10 mask 3ffff max avg: 552 2.57143
+run 10 mask 00fff max avg: 702 6
+run 11 mask 00fff max avg: 417 8.42857
+run 11 mask 3ffff max avg: 1048 25.2857
+run 12 mask 3ffff max avg: 955 12.8571
+run 12 mask 00fff max avg: 455 7.57143
+run 13 mask 00fff max avg: 506 10.8571
+run 13 mask 3ffff max avg: 401 6
+run 14 mask 3ffff max avg: 599 4.71429
+run 14 mask 00fff max avg: 694 8.71429
+run 15 mask 00fff max avg: 292 4.28571
+run 15 mask 3ffff max avg: 38 3.14286
+run 16 mask 3ffff max avg: 642 4.28571
+run 16 mask 00fff max avg: 973 3.28571
+run 17 mask 00fff max avg: 436 6
+run 17 mask 3ffff max avg: 569 7.28571
+run 18 mask 3ffff max avg: 588 13.4286
+run 18 mask 00fff max avg: 408 7.57143
+run 19 mask 00fff max avg: 67 7.71429
+run 19 mask 3ffff max avg: 548 12.4286
+run 20 mask 3ffff max avg: 1405 11.7143
+run 20 mask 00fff max avg: 128 5.14286
+3ffff runs 20 median 593.5 quartiles 552 807 worst 1405 [38, 337, 401, 532, 548, 552, 557, 569, 583, 588, 599, 601, 603, 642, 674, 807, 955, 1048, 1104, 1405]
+00fff runs 20 median 445.5 quartiles 292 694 worst 973 [67, 67, 77, 128, 151, 292, 382, 408, 417, 436, 455, 458, 506, 525, 605, 694, 702, 822, 829, 973]
+difference of medians 148.0 us, chance of that by luck 0.01145
+
+### before
+WRONG bpf_jit_harden = 0, wanted 1
+ok    ptrace_scope = 1
+WRONG page-cluster = 3, wanted 0
+WRONG defrag = madvise, wanted defer+madvise
+ok    khugepaged_ms = 10000
+WRONG shmem = never, wanted within_size
+WRONG shmem_2M = never, wanted within_size
+WRONG workqueue_cpus = 3ffff, wanted 00fff
+WRONG dev_shm = , wanted huge=within_size
+ok    nvme0n1 = none
+ok    nvme0n2 = none
+ok    nvme0n3 = none
+WRONG memlock = 8192, wanted unlimited
+WRONG rtprio = 0, wanted 85
+memfd   256 MB first write 22.9 ms, page faults 16384, 2 MB pages 0, 32 MB pages 0
+memfd   256 MB first write 17.8 ms, page faults 16384, 2 MB pages 0, 32 MB pages 0
+memfd   256 MB first write 24.5 ms, page faults 16384, 2 MB pages 0, 32 MB pages 0
+shm     256 MB first write 17.2 ms, page faults 16384, 2 MB pages 0, 32 MB pages 0
+shm     256 MB first write 19.1 ms, page faults 16384, 2 MB pages 0, 32 MB pages 0
+shm     256 MB first write 27.8 ms, page faults 16384, 2 MB pages 0, 32 MB pages 0
+anon madvise=0 512 MB first write 42.0 ms, huge now 0 kB
+anon madvise=1 512 MB first write 29.6 ms, huge now 0 kB
+/dev/zram0 partition 8G 0B 100
+page-cluster 3: random read of swapped pages 2.09 us each, wrong 0, pages read in so far 28441
+page-cluster 0: random read of swapped pages 2.10 us each, wrong 0, pages read in so far 56980
+page-cluster 3: random read of swapped pages 2.06 us each, wrong 0, pages read in so far 85478
+page-cluster 0: random read of swapped pages 2.07 us each, wrong 0, pages read in so far 114019
+page-cluster 3: random read of swapped pages 2.07 us each, wrong 0, pages read in so far 142532
+page-cluster 0: random read of swapped pages 2.13 us each, wrong 0, pages read in so far 171091
+
+### install
+Created symlink '/etc/systemd/system/sysinit.target.wants/m5-shm.service' → '/etc/systemd/system/m5-shm.service'.
+Installed. The limits apply from the next login.
+ok    bpf_jit_harden = 1
+ok    ptrace_scope = 1
+ok    page-cluster = 0
+ok    defrag = defer+madvise
+ok    khugepaged_ms = 10000
+ok    shmem = within_size
+ok    shmem_2M = within_size
+ok    workqueue_cpus = 00fff
+ok    dev_shm = huge=within_size
+ok    nvme0n1 = none
+ok    nvme0n2 = none
+ok    nvme0n3 = none
+WRONG memlock = 8192, wanted unlimited
+WRONG rtprio = 0, wanted 85
+
+### after
+memfd   256 MB first write 5.6 ms, page faults 8, 2 MB pages 0, 32 MB pages 8
+memfd   256 MB first write 9.8 ms, page faults 8, 2 MB pages 0, 32 MB pages 8
+memfd   256 MB first write 7.0 ms, page faults 8, 2 MB pages 0, 32 MB pages 8
+shm     256 MB first write 5.8 ms, page faults 8, 2 MB pages 0, 32 MB pages 8
+shm     256 MB first write 9.8 ms, page faults 8, 2 MB pages 0, 32 MB pages 8
+shm     256 MB first write 7.4 ms, page faults 8, 2 MB pages 0, 32 MB pages 8
+anon madvise=0 512 MB first write 15.8 ms, huge now 0 kB
+anon madvise=1 512 MB first write 12.5 ms, huge now 0 kB
+
+
+### after a restart
+### settings after a restart (349 265 430 337 364 136 116)
+ok    bpf_jit_harden = 1
+ok    ptrace_scope = 1
+ok    page-cluster = 0
+ok    defrag = defer+madvise
+ok    khugepaged_ms = 10000
+ok    shmem = within_size
+ok    shmem_2M = within_size
+ok    workqueue_cpus = 00fff
+ok    dev_shm = huge=within_size
+ok    nvme0n1 = none
+ok    nvme0n2 = none
+ok    nvme0n3 = none
+ok    memlock = unlimited
+ok    rtprio = 85
+in a user service: memlock infinity rtprio 85
+
+7.3.0-m5dev-r89-ad6dc4f47178+ 2026-12-23T02:57:06-05:00 waiting for a grace period, 300 times, beside 54 busy loops
+rcu_preempt  policy: SCHED_OTHER  priority: 0 pid 15's current runtime parameter: 2800000 : 4.00 ms (median) 9.00 ms (99%) 10.00 ms (worst)
+rcu_preempt  policy: SCHED_FIFO  priority: 50 : 4.00 ms (median) 8.00 ms (99%) 9.00 ms (worst)
+rcu_preempt  policy: SCHED_OTHER  priority: 0 pid 15's current runtime parameter: 2800000 : 4.00 ms (median) 10.00 ms (99%) 11.00 ms (worst)
+rcu_preempt  policy: SCHED_FIFO  priority: 50 : 4.00 ms (median) 9.00 ms (99%) 10.27 ms (worst)
+rcu_preempt  policy: SCHED_OTHER  priority: 0 pid 15's current runtime parameter: 2800000 : 4.00 ms (median) 9.00 ms (99%) 12.45 ms (worst)
+rcu_preempt  policy: SCHED_FIFO  priority: 50 : 4.00 ms (median) 9.00 ms (99%) 9.00 ms (worst)

@@ -1,0 +1,7 @@
+# The internal SSD needs no I/O scheduler; slow external disks and cards get bfq.
+ACTION!="add|change", GOTO="end"
+SUBSYSTEM!="block", GOTO="end"
+ENV{DEVTYPE}!="disk", GOTO="end"
+KERNEL=="nvme*", ATTR{queue/scheduler}="none"
+KERNEL=="sd*[!0-9]|mmcblk*[0-9]", ATTR{queue/scheduler}="bfq"
+LABEL="end"

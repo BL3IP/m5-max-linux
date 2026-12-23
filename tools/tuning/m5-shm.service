@@ -1,0 +1,14 @@
+[Unit]
+Description=Huge pages for /dev/shm
+DefaultDependencies=no
+After=local-fs-pre.target
+Before=sysinit.target
+ConditionPathIsMountPoint=/dev/shm
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/mount -o remount,huge=within_size /dev/shm
+
+[Install]
+WantedBy=sysinit.target
