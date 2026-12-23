@@ -39,6 +39,11 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 | `tools/thermlog.sh` | Run an all-core load and sample SoC temperature, fans, power, clocks and cooling states to CSV |
 | `patches/` | Device-tree changes, as tested here before going upstream |
 | `data/thermal/`, `data/sleep/`, `data/functional/` | Raw data behind every number in `docs/` |
+| `tools/scx-m5/` | CPU scheduler (sched_ext) that keeps threads which use the GPU or a video engine on the fast cores |
+| `tools/tuning/` | Tested system settings for the M5 Max, with installer and checker |
+| `tools/attest/` | Ask the Mac's Secure Enclave from another computer whether it is the same Mac with the same boot files |
+| `tools/hwid.py` | Serial, logic board, part number, region and battery as Linux sees them, hidden unless asked |
+| `tools/bpf/` | Small BPF programs: connections to the least busy CPU, socket options per cgroup |
 | `tools/bench/` | NVMe, media, GPU, Vulkan CTS and Neural Engine scripts behind `docs/functional-tests.md` |
 | `experimental/m1n1-hv/` | Early route: Linux under the m1n1 hypervisor on a macOS 26.7.4 stub. Only one CPU starts there (the stub needs 27.2+). Kept for reference. |
 
