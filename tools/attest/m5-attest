@@ -2,7 +2,7 @@
 """m5-attest: ask a Mac's Secure Enclave from another computer what the Mac started with.
 
   m5-attest enroll user@mac    remember the enclave's key, the chip and the boot files
-  m5-attest check  user@mac    fresh question; exit 0 same, 1 something differs, 2 no answer
+  m5-attest check  user@mac    fresh question; exit 0 same, 1 something differs or is missing, 2 no answer
 
 The enclave signs a random number of this computer together with the chip's
 number, the fingerprint of the boot policy and the hashes of every boot file. The key
@@ -31,7 +31,11 @@ P384_SPKI = bytes.fromhex("3076301006072a8648ce3d020106052b81040022036200")   # 
 
 
 class NoAnswer(Exception):
-    pass
+    """The Mac is not there, or it can't ask its enclave."""
+
+
+class Incomplete(Exception):
+    """The Mac did answer, but not with what the enclave has to say."""
 
 
 def collect(host: str, nonce: bytes) -> dict:
@@ -39,9 +43,21 @@ def collect(host: str, nonce: bytes) -> dict:
     try:
         done = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", host, command],
                               capture_output=True, text=True, timeout=90, check=False)
-        return json.loads(done.stdout)
-    except (subprocess.TimeoutExpired, ValueError) as error:
-        raise NoAnswer(str(error)) from error
+    except subprocess.TimeoutExpired as error:
+        raise NoAnswer("no answer within 90 s") from error
+    return understand(done.returncode, done.stdout)
+
+
+def understand(status: int, output: str) -> dict:
+    if status:
+        raise NoAnswer(f"SSH or {Path(COLLECT).name} ended with {status}")
+    try:
+        evidence = json.loads(output)
+        for part in ("oska_dak_b64", "booted_local_policy_b64", "measured_boot_log_b64"):
+            base64.b64decode(evidence["sep_csr"][part], validate=True)
+        return evidence
+    except (KeyError, TypeError, ValueError) as error:
+        raise Incomplete(f"{type(error).__name__} {error}") from error
 
 
 def measure(v, evidence: dict, nonce: bytes, key: bytes) -> tuple[dict, list[str]]:
@@ -93,10 +109,17 @@ def main() -> int:
         evidence = collect(host, nonce)
         pins = json.loads(file.read_text()) if action == "check" else None
         key = bytes.fromhex(pins["key"]) if pins else base64.b64decode(evidence["sep_syskeys"]["public_keys"]["DAK"]["public_key_b64"])
-        now, wrong = measure(verifier, evidence, nonce, key)
-    except (NoAnswer, KeyError, OSError) as error:
-        print(f"no answer: {type(error).__name__} {error}")
+    except (NoAnswer, OSError) as error:
+        print(f"no answer: {error}")
         return 2
+    except (Incomplete, KeyError) as error:
+        print(f"incomplete answer: {error}")
+        return 1
+    try:
+        now, wrong = measure(verifier, evidence, nonce, key)
+    except (KeyError, TypeError, ValueError, AttributeError) as error:
+        print(f"unusable answer: {type(error).__name__} {error}")
+        return 1
     wrong += differences(pins, now) if pins else []
     if wrong:
         print("\n".join(wrong))

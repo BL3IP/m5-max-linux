@@ -1,0 +1,14 @@
+[Unit]
+Description=Shut the Mac out until its Secure Enclave has vouched for it
+Documentation=file:/usr/local/sbin/m5-attest-gate
+Wants=network-pre.target
+Before=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/m5-attest-gate close
+ExecStop=/usr/local/sbin/m5-attest-gate off
+
+[Install]
+WantedBy=multi-user.target

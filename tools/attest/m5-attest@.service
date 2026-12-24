@@ -1,9 +1,17 @@
 [Unit]
 Description=Ask the Secure Enclave of %I what the Mac started with
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot
-Environment=AURORA_ATTESTATION=%h/.local/share/aurora-platform/attestation
-ExecStart=%h/.local/bin/m5-attest check %I
-# 2 means that the Mac did not answer: it may be off.
-SuccessExitStatus=2
+# The user whose SSH key opens the Mac and who ran `m5-attest enroll`: set it with `systemctl edit m5-attest@.service`.
+#User=
+Environment=AURORA_ATTESTATION=/usr/local/share/aurora-platform/attestation
+ExecStart=/usr/local/bin/m5-attest check %I
+# As root; does nothing while m5-attest-gate.service is off.
+ExecStopPost=+/usr/local/sbin/m5-attest-gate result $EXIT_STATUS
+# Ask again every minute until the answer is good.
+Restart=on-failure
+RestartSec=60

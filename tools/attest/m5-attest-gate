@@ -1,0 +1,65 @@
+#!/bin/bash
+# m5-attest-gate: a Mac may open connections to this computer only while its Secure Enclave vouches for it.
+#
+#   m5-attest-gate close         shut the Mac out until the next good check (m5-attest-gate.service does it at every start)
+#   m5-attest-gate result EXIT   act on what `m5-attest check` said:
+#                                  0 the same Mac      let it in
+#                                  1 something differs shut it out
+#                                  2 no answer         shut it out the third time in a row (MISSES), but only count it if
+#                                                      packets came from the Mac: one that is off or asleep keeps its state
+#   m5-attest-gate status
+#   m5-attest-gate off           delete the rules
+#
+# /etc/m5-attest-gate.conf names the Mac's addresses and the ports that always stay open: SSH and Tailscale's own.
+# Only connections that the Mac opens are dropped. What this computer opens goes on, so the next check gets through.
+set -euo pipefail
+. "${M5_GATE_CONF:-/etc/m5-attest-gate.conf}"
+table=m5_attest missed=/run/m5-attest-gate.missed
+
+is_on() { nft list table inet $table >/dev/null 2>&1; }
+state() { if ! is_on; then echo "not watched"; elif nft list chain inet $table from_mac 2>/dev/null | grep drop >/dev/null; then echo out; else echo in; fi; }
+seen() { nft reset counter inet $table seen | grep -oE 'packets [0-9]+' | cut -d' ' -f2; }
+
+rules() { # in or out
+	echo "flush chain inet $table from_mac"
+	echo "add rule inet $table from_mac counter name seen"
+	echo "add rule inet $table from_mac tcp dport { ${OPEN_TCP// /, } } accept"
+	echo "add rule inet $table from_mac udp dport { ${OPEN_UDP// /, } } accept"
+	[ "$1" = in ] || echo "add rule inet $table from_mac ct direction original meta l4proto { tcp, udp } counter name dropped drop"
+}
+
+close() {
+	local a hook
+	{
+		printf 'table inet %s\ndelete table inet %s\ntable inet %s {\n' $table $table $table
+		echo "counter seen { }; counter dropped { }; chain from_mac { }"
+		for hook in input forward; do
+			echo "chain $hook { type filter hook $hook priority filter - 10; policy accept;"
+			for a in $ADDRESSES; do case $a in *:*) echo "ip6 saddr $a goto from_mac;" ;; *) echo "ip saddr $a goto from_mac;" ;; esac; done
+			echo "}"
+		done
+		echo "}"
+		rules out
+	} | nft -f -
+	rm -f $missed
+}
+
+case ${1:-} in
+	close) close; echo "the Mac is out until the next good check" ;;
+	result)
+		is_on || { echo "the gate is off"; exit 0; }
+		before=$(state) packets=$(seen) count=0
+		case ${2:-} in
+			0) rules in | nft -f - ; rm -f $missed ;;
+			1) rules out | nft -f - ;;
+			*)
+				count=$(cat $missed 2>/dev/null || echo 0)
+				[ "$packets" = 0 ] || count=$((count + 1))
+				echo $count >$missed
+				[ $count -lt "${MISSES:-3}" ] || rules out | nft -f - ;;
+		esac
+		echo "check ended with ${2:-nothing}, $packets packets from the Mac since the last one, $count times no answer: it was $before and is $(state)" ;;
+	status) echo "$(state); $(nft list counter inet $table dropped 2>/dev/null | grep -oE 'packets [0-9]+' || echo 0) dropped since the start" ;;
+	off) ! is_on || nft delete table inet $table; rm -f $missed ;;
+	*) sed -n '2,15s/^# \{0,1\}//p' "$0"; exit 2 ;;
+esac
