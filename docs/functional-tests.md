@@ -523,7 +523,7 @@ It also found a kernel bug. Loading different programs one after another makes 8
 | Speech and language models | whisper.cpp turns 110 s of speech into text in 1.3 s on the GPU (50 s on the CPU). Llama 3.3 70B (42.5 GB) reads 138 and writes 11.7 tokens/s. Both give the same text as the CPU. Fedora's `llama-cpp` has no Vulkan part, so build it yourself |
 | SSD | 12.4 GB/s of writes for 75 s until the temperature settled at 69 °C, without throttling and with the fans off. Btrfs checks 18 GB/s of cached data with crc32c or xxhash. Random reads end at about 357,000/s at any queue depth |
 | Built-in panel | It shows a frame at the next 4.17 ms step, with adaptive refresh on and off. Measured with [`kms-frame-times.c`](../tools/bench/kms-frame-times.c) |
-| Memory | 24 GB have the same SHA-256 after a deep sleep. Nothing survives a restart |
+| Memory | 24 GB have the same checksum after a deep sleep. Nothing survives a restart |
 | Settings without a gain | `teo` instead of `menu`, `init_on_alloc=0`, `io.cost`, the XFS extent size hint and a longer NVMe flush interval. They stay at their defaults |
 
 ## Still owed
