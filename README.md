@@ -57,6 +57,7 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 | `tools/ready/` | Tap the trackpad's motor when a Mac without a screen is ready |
 | `tools/scx-m5/` | CPU scheduler (sched_ext) that keeps threads which use the GPU or a video engine on the fast cores |
 | `tools/tuning/` | Tested system settings for the M5 Max, with installer and checker, and write protection for the macOS partitions |
+| `tools/x86-containers/` | Official x86-64 container images such as Redis and Node on a kernel with 16 KB pages: a small package on top of Fedora's QEMU |
 | `tools/attest/` | Ask the Mac's Secure Enclave from another computer whether it is the same Mac with the same boot files |
 | `tools/hwid.py` | Serial, logic board, part number, region and battery as Linux sees them, hidden unless asked |
 | `tools/bpf/` | Small BPF programs: connections to the least busy CPU, socket options per cgroup |

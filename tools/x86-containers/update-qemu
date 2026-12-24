@@ -1,0 +1,21 @@
+#!/usr/bin/bash
+# Makes this package's copies of Fedora's QEMU, after an installation and after every QEMU update.
+# If a copy can't be made or doesn't start, a link to Fedora's own takes its place: everything
+# then behaves as without this package, and "m5-x86 status" says so.
+set -u
+here=/usr/libexec/m5-x86
+result=0
+for arch in x86_64 i386; do
+	theirs=/usr/bin/qemu-$arch-static
+	ours=$here/qemu-$arch
+	rm -f "$ours"
+	if "$here/add-start-hook" "$theirs" "$here/start-hook-$arch" "$ours" && restorecon "$ours" &&
+		[ "$("$ours" -version)" = "$("$theirs" -version)" ]; then
+		continue
+	fi
+	ln -sf "$theirs" "$ours"
+	echo "m5-x86: no copy of $theirs, Fedora's own is used as it is" >&2
+	result=1
+done
+systemctl restart systemd-binfmt.service || result=1
+exit $result

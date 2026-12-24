@@ -1,0 +1,151 @@
+#!/usr/bin/python3 -I
+"""m5-x86 status | test [NAME...]: check how x86 programs and containers run on this Mac.
+
+The tests fetch official images from Docker Hub (about 2.5 GB in all) and remove those that
+weren't there before; with M5_X86_KEEP=1 they stay. M5_X86_REGISTRY=public.ecr.aws/docker/library
+takes the same images from Amazon's copy.
+"""
+import json
+import os
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+
+QEMU = "/usr/libexec/m5-x86/qemu-x86_64"
+BINFMT = "/proc/sys/fs/binfmt_misc/m5-x86_64"
+AT_PAGESZ = 6
+HUB = os.environ.get("M5_X86_REGISTRY", "docker.io/library")
+TIMEOUT = 300
+KEEP = os.environ.get("M5_X86_KEEP") == "1"
+
+# name: image, command, what the output has to contain
+TESTS = {
+    "redis": ("redis:latest", ["sh", "-c", "redis-server --save '' --daemonize yes >/dev/null; sleep 1; redis-benchmark -q -t set,get -n 20000 -P 4 >/dev/null; redis-cli set k v; redis-cli debug reload 2>&1; redis-cli get k; redis-cli info memory | grep mem_allocator"], ["OK", "v", "jemalloc"]),
+    "node": ("node:slim", ["node", "-e", "const {Worker,isMainThread,parentPort}=require('worker_threads');const f=()=>{let o=[],s=0;for(let i=0;i<3e5;i++){o.push({i});if(o.length>5e3)o=[];s+=i%7}return s};const w=[1,2,3,4].map(()=>new Promise((r,j)=>{const k=new Worker(`require('worker_threads').parentPort.postMessage((${f})())`,{eval:true});k.on('message',r);k.on('error',j)}));Promise.all(w).then(r=>console.log(process.arch,r.join()))"], ["x64 899997,899997,899997,899997"]),
+    "postgres": ("postgres:alpine", ["sh", "-c", "chown postgres /srv; su postgres -c \"initdb -D /srv/d >/dev/null && pg_ctl -D /srv/d -o '-k /srv' -l /srv/log -w start >/dev/null && psql -h /srv -Atc 'create table t as select g,md5(g::text) m from generate_series(1,100000) g' -c 'create index on t(m)' -c 'select count(*),max(m) from t' && pg_ctl -D /srv/d -m fast stop >/dev/null\""], ["100000|ffff"]),
+    "python": ("python:slim", ["python3", "-c", "import hashlib,json,platform\nfrom multiprocessing import get_context\ndef f(i): return hashlib.sha256(json.dumps(list(range(i*1000))).encode()).hexdigest()[:4]\nprint(platform.machine(), ''.join(get_context('fork').Pool(4).map(f, range(8))))"], ["x86_64 4f53"]),
+    "nginx": ("nginx:alpine", ["sh", "-c", "nginx && for i in 1 2 3 4 5 6 7 8 9 10; do wget -qO- http://127.0.0.1/ | grep -o '<title>.*title>'; done | sort | uniq -c"], ["10 <title>Welcome to nginx!</title>"]),
+    "golang": ("golang:alpine", ["sh", "-c", "cd /tmp && printf 'package main\\nimport (\"fmt\";\"runtime\")\\nfunc main(){m:=map[int][]byte{};for i:=0;i<200000;i++{m[i%%1000]=make([]byte,4096)};runtime.GC();fmt.Println(runtime.GOARCH,len(m))}\\n' > a.go && go run a.go"], ["amd64 1000"]),
+    "java": ("eclipse-temurin:21-jdk-alpine", ["sh", "-c", "cd /tmp && echo 'import java.util.*; class A { public static void main(String[] a) { long s = 0; for (int r = 0; r < 40; r++) { List<String> l = new ArrayList<>(); for (int i = 0; i < 50000; i++) l.add(Integer.toString(i * r)); Collections.sort(l); s += l.get(777).length(); } System.gc(); System.out.println(System.getProperty(\"os.arch\") + \" \" + s); } }' > A.java && java A.java"], ["amd64 "]),
+    "ruby": ("ruby:alpine", ["ruby", "-e", "a=(1..300000).map{|i| i.to_s*3}; GC.start; puts RUBY_PLATFORM, a.size, (1..4).map{|t| Thread.new{(1..50000).sum}}.sum(&:value)"], ["x86_64-linux", "300000", "5000100000"]),
+    "php": ("php:cli-alpine", ["php", "-r", "$a=[];for($i=0;$i<200000;$i++)$a[]=md5($i);sort($a);echo php_uname('m'),' ',count($a),' ',$a[0];"], ["x86_64 200000 0000"]),
+    "mariadb": ("mariadb:lts", ["sh", "-c", "mariadb-install-db --user=mysql --datadir=/var/lib/mysql >/dev/null 2>&1; mariadbd --user=mysql --skip-networking --socket=/tmp/s >/dev/null 2>&1 & for i in $(seq 90); do mariadb-admin --socket=/tmp/s ping >/dev/null 2>&1 && break; sleep 1; done; mariadb --socket=/tmp/s -N test -e \"create table test.t engine=innodb as select seq, md5(seq) m from seq_1_to_50000; select count(*), min(m) from test.t; shutdown\" "], ["50000"]),
+    "alpine (32-bit)": ("alpine:latest", ["sh", "-c", "getconf LONG_BIT; apk --version; echo aaa | sha256sum"], ["32", "apk-tools", "17e682f060b5f8e47ea04c5c4855908b0a5ad612022260fe50e11ecb0cc0ab76"]),
+}
+
+
+def pause_program() -> bytes:
+    """The smallest x86-64 program that waits: pause() for ever."""
+    code = b"\xb8\x22\x00\x00\x00\x0f\x05\xeb\xf7"
+    size = 64 + 56 + len(code)
+    head = struct.pack("<16sHHIQQQIHHHHHH", b"\x7fELF\x02\x01\x01", 2, 62, 1, 0x400078, 64, 0, 0, 64, 56, 1, 0, 0, 0)
+    return head + struct.pack("<IIQQQQQQ", 1, 5, 0, 0x400000, 0x400000, size, size, 4096) + code
+
+
+def pages_of_x86_programs() -> int:
+    """The page size that the kernel gives an x86-64 program started in the ordinary way."""
+    with tempfile.TemporaryDirectory(dir="/var/tmp") as folder:
+        path = os.path.join(folder, "x86-pause")
+        with open(path, "wb") as f:
+            f.write(pause_program())
+        os.chmod(path, 0o755)
+        with subprocess.Popen([path]) as p:
+            time.sleep(0.5)
+            with open(f"/proc/{p.pid}/auxv", "rb") as f:
+                pairs = dict(struct.iter_unpack("<QQ", f.read()))
+            p.terminate()
+    return pairs[AT_PAGESZ]
+
+
+def status() -> bool:
+    ok = True
+    for what, good, bad in (
+        (os.path.isfile(QEMU) and not os.path.islink(QEMU), "copy of Fedora's QEMU with the start hook: " + version(QEMU), "no copy of Fedora's QEMU; run: sudo /usr/libexec/m5-x86/update-qemu"),
+        (os.path.exists(BINFMT), "registered with the kernel (m5-x86_64)", "not registered; run: sudo systemctl restart systemd-binfmt"),
+    ):
+        print(("ok      " + good) if what else ("PROBLEM " + bad))
+        ok = ok and what
+    try:
+        pages = pages_of_x86_programs()
+    except OSError as error:
+        print(f"PROBLEM x86-64 programs don't start: {error}")
+        return False
+    if pages == 4096:
+        print("ok      x86-64 programs run with 4 KB pages")
+    else:
+        print(f"PROBLEM x86-64 programs run with {pages // 1024} KB pages. Is user4k=off on the kernel's command line, or another handler registered later?")
+    return ok and pages == 4096
+
+
+def version(qemu: str) -> str:
+    try:
+        return subprocess.run([qemu, "-version"], capture_output=True, text=True, check=True).stdout.splitlines()[0]
+    except (OSError, subprocess.CalledProcessError) as error:
+        return str(error)
+
+
+def podman(*args: str, timeout: int = 2 * TIMEOUT) -> subprocess.CompletedProcess:
+    try:
+        return subprocess.run(["podman", *args], capture_output=True, text=True, check=False, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(args, 124, "", f"podman {args[0]}: no answer after {timeout} s")
+
+
+def digest(image: str, arch: str) -> str:
+    """The image for this architecture, by its digest: so no tag of the user's own images moves."""
+    listed = podman("manifest", "inspect", f"{HUB}/{image}", timeout=30)
+    if listed.returncode:
+        raise OSError(f"{listed.stderr.strip()[-200:]} (Docker Hub allows 100 requests an hour)")
+    for entry in json.loads(listed.stdout)["manifests"]:
+        if (entry["platform"]["os"], entry["platform"]["architecture"]) == ("linux", arch):
+            return f"{HUB}/{image.split(':')[0]}@" + entry["digest"]
+    raise OSError(f"no {arch} image")
+
+
+def run_test(name: str) -> bool:
+    image, command, expected = TESTS[name]
+    try:
+        ref = digest(image, "386" if "32" in name else "amd64")
+    except OSError as error:
+        print(f"PROBLEM {name}: can't find {image}: {error}")
+        return False
+    had = podman("image", "exists", ref).returncode == 0
+    if not had:
+        pull = podman("pull", "-q", ref)
+        if pull.returncode:
+            print(f"PROBLEM {name}: can't fetch {image}: {pull.stderr.strip()[-300:]}")
+            return False
+    start = time.monotonic()
+    run = podman("run", "--rm", "--network", "none", "--timeout", str(TIMEOUT), "--entrypoint", command[0], ref, *command[1:])
+    seconds = time.monotonic() - start
+    good = run.returncode == 0 and all(e in run.stdout + run.stderr for e in expected)
+    print(f"{'ok     ' if good else 'PROBLEM'} {name} ({image}, {seconds:.1f} s)")
+    if not good:
+        print(f"        exit {run.returncode}, expected {expected}, got: {(run.stdout + run.stderr)[-600:].strip()}")
+    if not had and not KEEP:
+        podman("rmi", ref)
+    sys.stdout.flush()
+    return good
+
+
+def test(names: list) -> bool:
+    unknown = [n for n in names if n not in TESTS]
+    if unknown:
+        sys.exit(f"m5-x86: no test {', '.join(unknown)}; there are: {', '.join(TESTS)}")
+    results = [status()] + [run_test(name) for name in names or TESTS]
+    print("all good" if all(results) else "not all good")
+    return all(results)
+
+
+def main() -> None:
+    if sys.argv[1:] == ["status"]:
+        sys.exit(not status())
+    if sys.argv[1:2] == ["test"]:
+        sys.exit(not test(sys.argv[2:]))
+    sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()
