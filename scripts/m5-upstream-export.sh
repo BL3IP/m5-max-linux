@@ -9,8 +9,15 @@
 # patches don't give the tree of BRANCH when they are applied to BASE again.
 set -euo pipefail
 
+# In how many places rustfmt would change the source on stdin. With stdin it ends with 0 even then, so count what it says.
+rust_places() {
+	local out
+	out=$(rustfmt --check --edition 2021 2>&1) || { echo unreadable; return; }
+	grep -c '^Diff in' <<<"$out" || true
+}
+
 series() {
-	local tree=$1 base branch=$3 out bad=0 commit patch sub result work copy file bindings
+	local tree=$1 base branch=$3 out bad=0 commit patch sub result work copy file bindings before after
 	base=$(git -C "$tree" merge-base "$2" "$branch")
 	[ -n "$(git -C "$tree" rev-list "$base..$branch")" ] || { echo "nothing to export: $2 already contains $branch"; exit 2; }
 	mkdir -p "$4"
@@ -45,11 +52,13 @@ series() {
 	(cd "$copy" && ./scripts/get_maintainer.pl --no-rolestats "$out"/*.patch) >"$out/recipients.txt" || bad=1
 	[ -s "$out/recipients.txt" ] || { echo "WRONG: no recipients found"; bad=1; }
 
-	# Rust and bindings: a file that was clean in BASE has to stay clean.
+	# Rust: some files aren't clean in BASE, but the branch must not add to it.
 	while read -r file; do
-		if ! git -C "$tree" show "$branch:$file" | rustfmt --check --edition 2021 >/dev/null 2>&1 &&
-			{ [ ! -e "$copy/$file" ] || rustfmt --check --edition 2021 <"$copy/$file" >/dev/null 2>&1; }; then
-			echo "WRONG: rustfmt would change $file"
+		before=0
+		[ ! -e "$copy/$file" ] || before=$(rust_places <"$copy/$file")
+		after=$(git -C "$tree" show "$branch:$file" | rust_places)
+		if [ "$after" = unreadable ] || [ "$before" = unreadable ] || [ "$after" -gt "$before" ]; then
+			echo "WRONG: rustfmt would change $file in $after places, before the branch in $before"
 			bad=1
 		fi
 	done < <(git -C "$tree" diff --name-only --diff-filter=d "$base" "$branch" -- '*.rs')
@@ -62,7 +71,7 @@ series() {
 	fi
 	# checkpatch only asks whether MAINTAINERS covers a new file. Look it up instead.
 	while read -r file; do
-		(cd "$copy" && [ -f "$file" ] && ./scripts/get_maintainer.pl --no-git-fallback --nol --no-rolestats -f "$file" | grep -q @) ||
+		(cd "$copy" && [ -f "$file" ] && ./scripts/get_maintainer.pl --no-git-fallback --nol --no-rolestats -f "$file" | grep @ >/dev/null) ||
 			{ echo "WRONG: MAINTAINERS has nobody for $file"; bad=1; }
 	done < <(git -C "$tree" diff --name-only --diff-filter=A "$base" "$branch")
 	bindings=$(git -C "$tree" diff --name-only --diff-filter=d "$base" "$branch" -- 'Documentation/devicetree/bindings/*.yaml' | paste -sd:)
