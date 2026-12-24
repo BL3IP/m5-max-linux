@@ -6,6 +6,10 @@ After=local-fs.target systemd-journald.socket
 [Service]
 # Optional: names of programs that end before we can look (needs BTF in the kernel)
 ExecStartPre=-/usr/bin/bpftool prog loadall /usr/local/libexec/m5-events.bpf.o /sys/fs/bpf/m5-events pinmaps /sys/fs/bpf/m5-events autoattach
+# Sets the watches up; only this step has CAP_SYS_ADMIN, and it ends before the service starts
+ExecStartPre=+/usr/local/libexec/m5-events watch
+NotifyAccess=exec
+FileDescriptorStoreMax=8
 ExecStopPost=-/usr/bin/rm -rf /sys/fs/bpf/m5-events
 ExecStart=/usr/local/libexec/m5-events daemon
 Restart=always
@@ -13,8 +17,8 @@ RestartSec=5
 StateDirectory=m5-events
 Nice=5
 
-# fanotify needs CAP_SYS_ADMIN, looking up a folder CAP_DAC_READ_SEARCH, the names of other users' programs CAP_SYS_PTRACE
-CapabilityBoundingSet=CAP_SYS_ADMIN CAP_DAC_READ_SEARCH CAP_SYS_PTRACE
+# bpftool needs CAP_BPF and CAP_PERFMON, looking up a folder CAP_DAC_READ_SEARCH
+CapabilityBoundingSet=CAP_BPF CAP_PERFMON CAP_DAC_READ_SEARCH
 NoNewPrivileges=yes
 ProtectHome=yes
 ProtectKernelModules=yes

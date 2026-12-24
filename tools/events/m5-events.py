@@ -6,13 +6,14 @@
   Boot files    something changes /boot, the EFI partition, /etc/systemd or the firmware from
                 macOS: which file, and which program did it
 
-  m5-events daemon    for the systemd service
+  m5-events daemon    for the systemd service, and before it "m5-events watch"
   m5-events list      file changes since the last "clear" that no update tool made
   m5-events clear     forget them
 
 It sleeps until the kernel reports something. Written for a MacBook Pro with an M5 Max, but it
 only uses standard kernel interfaces: thermal events over netlink and fanotify.
 """
+import collections
 import ctypes
 import glob
 import json
@@ -178,13 +179,15 @@ class Files:
     """Changes below one folder, with the process that made them. Each folder has a group of its
     own, because the kernel refuses to mix btrfs subvolumes with other file systems in one."""
 
-    def __init__(self, folder):
+    def __init__(self, folder, fd=None):
         folder = os.path.realpath(folder)
         self.whole = os.path.ismount(folder)
         self.root = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
-        self.fd = checked(libc.fanotify_init(0xC00 | 0x1 | 0x2, os.O_RDONLY | os.O_CLOEXEC), "fanotify_init")
-        for path in [folder] if self.whole else [path for path, _, _ in os.walk(folder)]:
-            self.mark(path)
+        self.fd = fd
+        if fd is None:
+            self.fd = checked(libc.fanotify_init(0xC00 | 0x1 | 0x2, os.O_RDONLY | os.O_CLOEXEC), "fanotify_init")
+            for path in [folder] if self.whole else [path for path, _, _ in os.walk(folder)]:
+                self.mark(path)
 
     def fileno(self):
         return self.fd
@@ -226,26 +229,44 @@ class Files:
 
 
 class Exited:
-    """Names of processes that ended before we looked, from exited.bpf.c. Optional."""
+    """Names of processes that ended before we looked, from exited.bpf.c. Optional.
 
-    SYSCALL = {"aarch64": 280, "x86_64": 321}.get(os.uname().machine)
+    The kernel writes every end into a ring buffer, in order. It wakes us only when that is half
+    full; otherwise we read it when a name is needed."""
+
+    KEEP = 4096
 
     def __init__(self, path="/sys/fs/bpf/m5-events/exited"):
-        self.path = ctypes.create_string_buffer(path.encode())
-        self.map = self.call(7, struct.pack("<QII", ctypes.addressof(self.path), 0, 0))     # BPF_OBJ_GET
+        self.seen, self.ring = collections.OrderedDict(), None
+        try:
+            self.bpf = ctypes.CDLL("libbpf.so.1")
+        except OSError:
+            return
+        fd = self.bpf.bpf_obj_get(path.encode())
+        if fd < 0:
+            return
+        self.bpf.ring_buffer__new.restype = ctypes.c_void_p
+        self.callback = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t)(self.record)
+        self.ring = ctypes.c_void_p(self.bpf.ring_buffer__new(fd, self.callback, None, None))
 
-    def call(self, command, attr):
-        buffer = ctypes.create_string_buffer(attr, 64)
-        return libc.syscall(self.SYSCALL, command, buffer, 64) if self.SYSCALL else -1
+    def fileno(self):
+        return self.bpf.ring_buffer__epoll_fd(self.ring)
+
+    def record(self, _context, data, size):
+        pid, *names = struct.unpack("<I" + "16s" * 8, ctypes.string_at(data, size))
+        self.seen.pop(pid, None)    # a number that is used again moves to the end
+        self.seen[pid] = [n.split(b"\0", 1)[0].decode(errors="replace") for n in names if n[0]]
+        if len(self.seen) > self.KEEP:
+            self.seen.popitem(last=False)
+        return 0
+
+    def read(self):
+        if self.ring:
+            self.bpf.ring_buffer__consume(self.ring)
 
     def names(self, pid):
-        if self.map < 0:
-            return []
-        key, value = ctypes.create_string_buffer(struct.pack("<I", pid), 4), ctypes.create_string_buffer(128)
-        if self.call(1, struct.pack("<IIQQQ", self.map, 0, ctypes.addressof(key), ctypes.addressof(value), 0)) < 0:
-            return []
-        parts = (value.raw[i:i + 16].split(b"\0", 1)[0].decode(errors="replace") for i in range(0, 128, 16))
-        return [name for name in parts if name]
+        self.read()
+        return self.seen.get(pid, [])
 
 
 def lineage(pid, exited=None):
@@ -272,6 +293,20 @@ def report_file(what, path, pid, names, log=journal, store=LIST):
             f.write(f"{time.strftime('%F %T')} {text}\n")
 
 
+def watch():
+    """fanotify wants CAP_SYS_ADMIN to set the watches up, but not to read them. So this short step has it,
+    and the daemon gets the open watches from systemd."""
+    with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as s:
+        s.connect(os.environ["NOTIFY_SOCKET"].replace("@", "\0", 1))
+        for folder in filter(os.path.isdir, WATCHED):
+            s.send(f"FDSTOREREMOVE=1\nFDNAME={folder}".encode())        # of the last start
+            socket.send_fds(s, [f"FDSTORE=1\nFDPOLL=0\nFDNAME={folder}".encode()], [Files(folder).fd])
+        done, ours = os.pipe()
+        socket.send_fds(s, [b"BARRIER=1"], [ours])
+        os.close(ours)
+        os.read(done, 1)        # until systemd has read all of it
+
+
 def daemon():
     os.makedirs(os.path.dirname(LIST), exist_ok=True)
     sources = []
@@ -282,7 +317,10 @@ def daemon():
         thermal = None
         journal(f"no throttling log: {err}", 4)
     exited = Exited()
-    sources += [Files(folder) for folder in WATCHED if os.path.isdir(folder)]
+    if exited.ring:
+        sources.append(exited)
+    names = os.environ.get("LISTEN_FDNAMES", "").split(":")
+    sources += [Files(folder, 3 + names.index(folder)) for folder in WATCHED if folder in names]
     journal("watching for throttling and for changes of the boot files", 6)
     while True:
         for source in select.select(sources, [], [])[0]:
@@ -292,6 +330,8 @@ def daemon():
                         number, level = (struct.unpack("<I", found[a])[0] for a in (ATTR_CDEV_ID, ATTR_CDEV_STATE))
                         base = f"/sys/class/thermal/cooling_device{number}"
                         throttle.step(number, level, read(f"{base}/type"), read(f"{base}/max_state"))
+            elif source is exited:
+                exited.read()
             else:
                 for what, path, pid in source.events():
                     report_file(what, path, pid, lineage(pid, exited))
@@ -301,6 +341,9 @@ def main(argv):
     action = argv[1] if len(argv) == 2 else ""
     if action == "daemon":
         daemon()
+    elif action == "watch":
+        watch()
+        return 0
     elif action == "list":
         text = read(LIST)
         print(text or "no unexpected changes")

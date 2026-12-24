@@ -17,3 +17,5 @@ sudo ./install.sh remove
 `m5-sentinel` turns the list into an alarm. This is a witness, not a guard: root can stop it, and it doesn't undo anything. Changes by `dnf`, `rpm`, `dracut`, `update-aura` and the GRUB tools are logged but raise no alarm.
 
 It uses thermal events over netlink and fanotify, so it runs on other machines with kernel 6.8 or newer too. The names of finished programs need `clang`, `bpftool` and `libbpf-devel` when installing.
+
+The daemon runs without `CAP_SYS_ADMIN`: a short step before it sets the watches up and hands them over through systemd. The kernel program is loaded with `CAP_BPF` and `CAP_PERFMON`, and writes the end of every program into a ring buffer, in order. The daemon reads it when it needs a name, or when it is half full.

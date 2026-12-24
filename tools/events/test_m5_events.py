@@ -1,4 +1,5 @@
 """Tests for m5-events: python3 -m unittest test_m5_events (on Linux)"""
+import ctypes
 import importlib.util
 import json
 import os
@@ -106,6 +107,20 @@ class FileChanges(unittest.TestCase):
 
     def test_without_the_kernel_program_there_are_no_names(self):
         self.assertEqual(ev.Exited("/sys/fs/bpf/does-not-exist").names(1), [])
+
+    def test_the_ring_buffer_keeps_the_newest_programs(self):
+        def ended(pid, *names):
+            data = ctypes.create_string_buffer(struct.pack("<I", pid) + b"".join(n.ljust(16, b"\0") for n in names) + bytes(16 * (8 - len(names))), 132)
+            exited.record(None, ctypes.addressof(data), 132)
+        exited = ev.Exited("/sys/fs/bpf/does-not-exist")
+        for pid in range(1, ev.Exited.KEEP + 1):
+            ended(pid, b"cp", b"bash")
+        ended(1, b"mv")                 # the number is used again
+        ended(9999, b"rm", b"sh")
+        self.assertEqual(exited.names(1), ["mv"])
+        self.assertEqual(exited.names(2), [])
+        self.assertEqual(exited.names(3), ["cp", "bash"])
+        self.assertEqual(exited.names(9999), ["rm", "sh"])
 
     def test_lineage_ends_at_the_first_process(self):
         names = ev.lineage(os.getpid())
