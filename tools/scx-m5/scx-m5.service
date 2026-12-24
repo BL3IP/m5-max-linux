@@ -5,7 +5,7 @@ ConditionPathExists=/sys/kernel/sched_ext
 
 [Service]
 ExecStart=/usr/local/libexec/scx_m5
-# Loads and checks the installed version first, then changes over.
+# Loads the rules of the running program again. For a newly installed version: restart.
 ExecReload=/usr/bin/kill -HUP $MAINPID
 Restart=on-failure
 RestartSec=10
