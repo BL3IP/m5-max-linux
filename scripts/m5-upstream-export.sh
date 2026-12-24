@@ -5,7 +5,7 @@
 #   m5-upstream-export.sh matrix AUDIT.tsv               print the hardware table of tools/m5-audit.sh
 #
 # `series` writes OUT/*.patch, OUT/by-subsystem/, OUT/checks.tsv and OUT/recipients.txt. It fails if
-# checkpatch, rustfmt or a binding check complains, a commit has no Signed-off-by, or the
+# checkpatch, rustfmt or a binding check complains, a commit has no Signed-off-by, a new file has no maintainer, or the
 # patches don't give the tree of BRANCH when they are applied to BASE again.
 set -euo pipefail
 
@@ -16,7 +16,9 @@ series() {
 	mkdir -p "$4"
 	out=$(cd "$4" && pwd)
 	[ -z "$(ls -A "$out")" ] || { echo "$out is not empty" >&2; exit 2; }
-	git -C "$tree" format-patch -q --base="$base" -o "$out" "$base..$branch"
+	# git can't name a base commit if the branch has merged its base meanwhile.
+	git -C "$tree" format-patch -q --base="$base" -o "$out" "$base..$branch" 2>/dev/null ||
+		git -C "$tree" format-patch -q --no-base -o "$out" "$base..$branch"
 
 	# A full copy of BASE: the checkers come from there, and the patches have to apply to it.
 	work=$(mktemp -d)
@@ -28,7 +30,7 @@ series() {
 	for patch in "$out"/*.patch; do
 		commit=$(sed -n '1s/^From \([0-9a-f]*\) .*/\1/p' "$patch")
 		sub=$(git -C "$tree" show --numstat --format= "$commit" | sort -rn | head -1 | cut -f3 | xargs dirname | cut -d/ -f1-3)
-		if result=$(cd "$copy" && ./scripts/checkpatch.pl --strict --terse "$patch" 2>&1); then
+		if result=$(cd "$copy" && ./scripts/checkpatch.pl --strict --terse --ignore FILE_PATH_CHANGES "$patch" 2>&1); then
 			result=clean	# says nothing more in this case
 		else
 			result=$(grep -oE '[0-9]+ errors, .*' <<<"$result" | tail -1)
@@ -58,10 +60,16 @@ series() {
 		echo "WRONG: applied to the base again, the patches do not give the tree of $branch"
 		bad=1
 	fi
+	# checkpatch only asks whether MAINTAINERS covers a new file. Look it up instead.
+	while read -r file; do
+		(cd "$copy" && [ -f "$file" ] && ./scripts/get_maintainer.pl --no-git-fallback --nol --no-rolestats -f "$file" | grep -q @) ||
+			{ echo "WRONG: MAINTAINERS has nobody for $file"; bad=1; }
+	done < <(git -C "$tree" diff --name-only --diff-filter=A "$base" "$branch")
 	bindings=$(git -C "$tree" diff --name-only --diff-filter=d "$base" "$branch" -- 'Documentation/devicetree/bindings/*.yaml' | paste -sd:)
 	if [ -n "$bindings" ]; then
+		# A good run says nothing; make ends with 0 even when a schema is wrong.
 		make -s -C "$copy" O="$work/build" defconfig dt_binding_check DT_SCHEMA_FILES="$bindings" >"$out/bindings.log" 2>&1 &&
-			! grep -qE 'error|warning' "$out/bindings.log" && echo "bindings: clean" || { echo "WRONG: see $out/bindings.log"; bad=1; }
+			[ ! -s "$out/bindings.log" ] && echo "bindings: clean" || { echo "WRONG: see $out/bindings.log"; bad=1; }
 	fi
 	column -t -s $'\t' "$out/checks.tsv"
 	echo "$(grep -c '' "$out/recipients.txt") recipients in $out/recipients.txt"
