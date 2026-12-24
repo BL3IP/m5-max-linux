@@ -329,13 +329,13 @@ Kernel 7.3.0-80, 2026-12-23. All rows are in [one TSV](../data/functional/j714c-
 | Area | Result |
 |---|---|
 | Display under load | the built-in panel at 120 Hz misses 1 of 4,799 refreshes while CPU, memory, GPU, SSD and video encoder run at full load, and the encoder keeps its speed |
-| GPU sharing | a full-HD frame job takes 0.9 ms (99%: 2.9 to 5.0 ms) beside another program's compute dispatches of 400 ms |
+| GPU sharing | full-HD frame jobs take 0.9 to 1.6 ms (99%: 1.7 to 5.7 ms) beside another program's compute dispatches of 100 to 400 ms. The slowest single one took 16.7 ms, two frames at 120 Hz |
 | Pauses | memory is back at full speed 1.8 to 2.0 µs after a pause; the GPU turns itself off after 2 to 4 ms without work and then needs 0.6 to 0.9 ms for a small job instead of 0.1 |
 | High memory | the SSD and the video decoder work with buffers up to 128 GB |
 | Firefox | plays 4K60 H.264 in the hardware decoder at 20% of one core |
 | Chromium | decodes in software by default. With the hardware decoder on, Fedora's build drops 4 of 5 frames at 60 fps, because it asks for too few picture buffers. With 4 more it plays 4K60 with 2% dropped at 25% of one core: [fedora-aurora#1139](https://github.com/aurora-silicon/fedora-aurora/issues/1139) |
 | Shader cache in containers | a cache folder mounted read-only is ignored without a message. Mesa's single-file cache works: `MESA_DISK_CACHE_SINGLE_FILE=1` with `MESA_DISK_CACHE_READ_ONLY_FOZ_DBS` |
-| Bluetooth | LE at 1M, 2M and coded, 7.5 ms intervals while scanning, and headset calls in LC3 super-wideband |
+| Bluetooth | LE at 1M, 2M and coded, and headset calls in LC3 super-wideband. With 7.5 ms intervals asked for, answers came after 15.0 to 15.5 ms in 14 of 14 runs; while scanning, one of two runs fell back to 45 ms, and it isn't known why |
 | Zero-copy send | saves nothing over Wi-Fi: the card has no checksum offload, so the kernel copies every buffer |
 | WireGuard in user space | 17.3 Gbit/s with 64 KB buffers (UDP and TUN offload), 1.3 to 1.7 Gbit/s without. Tailscale uses the same engine |
 | XDP | forwards 15.8 million packets per second between two containers on one core, sender and receiver included; the bridge 4.5 million |
