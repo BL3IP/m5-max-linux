@@ -158,6 +158,10 @@ TESTS = (
     Test("SSD 4K random read", "kIOPS", True, 0.10, lambda: fio("--rw=randread --bs=4k --iodepth=32 --numjobs=8 --group_reporting", "read.iops") / 1e3),
     Test("GPU float, 32 bit", "GFLOPS", True, 0.03, lambda: max(float(v) for v in re.findall(r"fp32-(?:scalar|vec4)\s*=\s*([\d.]+)", vkpeak()) or [number("(no fp32 result)", "")]), 1),
     Test("GPU float, 16 bit", "GFLOPS", True, 0.03, lambda: max(float(v) for v in re.findall(r"fp16-(?:scalar|vec4)\s*=\s*([\d.]+)", vkpeak()) or [number("(no fp16 result)", "")]), 1),
+    # 40 cores with 16384 threads each. Kernels whose groups all wait for each other must not need more than this:
+    # above it, a waiting group made no room for one more within the test's waiting limit. With 32 invocations per
+    # group the number of groups is the limit instead, about 3750.
+    Test("GPU threads at once", "threads", True, 0.02, lambda: number(r"256 invocations per group: \d+ groups \((\d+) threads\)", run(f"{tool('gpu-groups')} {WORK}/gpu-groups.spv"))),
     Test("HEVC encode 4K", "fps", True, 0.10, encode),
     Test("HEVC decode 4K", "fps", True, 0.10, decode),
     Test("network loopback", "Gbit/s", True, 0.10, lambda: json.loads(run(f"taskset -c 13 iperf3 -s -1 -D -p 5997; sleep 0.5; taskset -c {P_CORE} iperf3 -c 127.0.0.1 -p 5997 -t 3 -J"))["end"]["sum_received"]["bits_per_second"] / 1e9),
@@ -241,6 +245,7 @@ def setup() -> int:
         f"[ -d {WORK}/vkpeak ] || git clone -q --recursive --shallow-submodules {VKPEAK} {WORK}/vkpeak",
         f"cmake -S {WORK}/vkpeak -B {WORK}/vkpeak/build -DCMAKE_BUILD_TYPE=Release >/dev/null && cmake --build {WORK}/vkpeak/build -j >/dev/null",
         f"cc -O3 -mcpu=native {HERE}/bench/parity.c -o {WORK}/parity -lpthread",
+        f"glslc {HERE}/bench/gpu-groups.comp -o {WORK}/gpu-groups.spv && cc -O2 {HERE}/bench/gpu-groups.c -o {WORK}/gpu-groups -lvulkan",
     ):
         done = subprocess.run(["bash", "-c", command], capture_output=True, text=True, check=False)
         print(("ok      " if done.returncode == 0 else "FAILED  ") + command[:110])
