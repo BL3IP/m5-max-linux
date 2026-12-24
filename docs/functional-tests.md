@@ -321,6 +321,7 @@ Huge pages of 32 MB pay off for large data sets. Measure with real pointers: if 
 - **ProRes colours:** the decoder labelled every video Rec. 709. An HDR file came out 34 dB away from the software decoder, now 86 dB. Fix: [linux#7732](https://github.com/aurora-silicon/linux/pull/7732).
 - **`v4l2-compliance`:** ProRes (both nodes) and AVE pass completely with that fix. AVD and the scaler each had one real fault more, fixed in [linux#7733](https://github.com/aurora-silicon/linux/pull/7733); what is left there is explained in that pull request.
 - **ARM64 self-tests:** 28 of 70 programs reported errors on this CPU, all of them wrong assumptions in the tests (SME without SVE, no asynchronous tagging). With [linux#7737](https://github.com/aurora-silicon/linux/pull/7737) all are clean.
+- **gdb:** 18.1 can't run any program on this Mac: `Unable to fetch SVE/SSVE vector length: Invalid argument.` The CPU has SME but no SVE, and gdb asks the kernel for the SVE registers anyway. It is reported with a patch as [gdb bug 34701](https://sourceware.org/bugzilla/show_bug.cgi?id=34701), there for the M4; gdb built with that patch works here. Until it is fixed, use lldb (23.1.8 works).
 
 ## Third round: display, memory, browser, networking, Bluetooth
 
