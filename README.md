@@ -53,6 +53,7 @@ Fixes go upstream to [aurora-silicon/linux](https://github.com/aurora-silicon/li
 | `tools/events/` | Log CPU throttling with all sensors, and which program changed a boot file |
 | `tools/flame/` | Record a profile by itself when the Mac reacts slowly |
 | `tools/sep-pkcs11/` | PKCS#11 module: SSH and TLS keys that never leave the Secure Enclave |
+| `tools/audio/` | A sound output that plays quiet and loud sources equally loud, with no peak above -0.1 dBFS |
 | `tools/ready/` | Tap the trackpad's motor when a Mac without a screen is ready |
 | `tools/scx-m5/` | CPU scheduler (sched_ext) that keeps threads which use the GPU or a video engine on the fast cores |
 | `tools/tuning/` | Tested system settings for the M5 Max, with installer and checker, and write protection for the macOS partitions |
