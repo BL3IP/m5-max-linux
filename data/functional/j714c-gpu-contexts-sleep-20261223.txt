@@ -1,0 +1,138 @@
+# J714c (MacBook Pro 14-inch, M5 Max), 2026-12-23: GPU contexts, GPU memory and deep sleep under load. Raw output.
+# Programs: tools/bench/glctx.c, tools/bench/gpu-pool-idle.c
+
+## Memory after large compute jobs, with linux#8038
+== 7.4.0-m5dev-9582e60caea7+ 2026-12-23T19:27:51-05:00
+  8192 1000 14: after the large jobs 978 MB; at 3 s 952, 6 s -30, 8 s -64, 14 s -65 MB;   small jobs: 14, slower than 4.2 ms: 1, worst 4.9 ms
+  8192 1000 14: after the large jobs 980 MB; at 3 s 987, 6 s -56, 8 s -57, 14 s -60 MB;   small jobs: 14, slower than 4.2 ms: 1, worst 5.4 ms
+  8192 1000 14: after the large jobs 979 MB; at 3 s 979, 6 s 7, 8 s 6, 14 s 3 MB;   small jobs: 14, slower than 4.2 ms: 1, worst 8.3 ms
+  8192 100 14: after the large jobs 978 MB; at 3 s 979, 6 s 3, 8 s 3, 14 s 3 MB;   small jobs: 139, slower than 4.2 ms: 1, worst 5.7 ms
+  8192 100 14: after the large jobs 980 MB; at 3 s 558, 6 s -422, 8 s -422, 14 s -449 MB;   small jobs: 139, slower than 4.2 ms: 1, worst 5.2 ms
+  4096 1000 14: after the large jobs 489 MB; at 3 s 492, 6 s 9, 8 s 8, 14 s 5 MB;   small jobs: 14, slower than 4.2 ms: 1, worst 5.3 ms
+  4096 1000 14: after the large jobs 489 MB; at 3 s 492, 6 s 13, 8 s 12, 14 s 10 MB;   small jobs: 14, slower than 4.2 ms: 1, worst 6.7 ms
+Apple M5 Max (G17C B1), 8192 bytes per thread, a small job every 1000 ms
+
+## Many OpenGL contexts, main with linux#8054
+== 7.4.0-m5dev-8d116602ce07+ mesa-aurora-dri-drivers-27.0.0-13.fc45.aurora.aarch64 2026-12-23T20:36:21-05:00, /sys/kernel/debug/drm-aurora/cached_pool
+=== 1 contexts in one program
+   8 contexts, 100 rounds: 0 not created, 0 wrong; 'No space left' lines: 0
+   12 contexts, 100 rounds: 0 not created, 0 wrong; 'No space left' lines: 0
+   14 contexts, 100 rounds: 0 not created, 0 wrong; 'No space left' lines: 0
+   16 contexts, 100 rounds: 0 not created, 0 wrong; 'No space left' lines: 0
+   20 contexts, 100 rounds: 0 not created, 0 wrong; 'No space left' lines: 0
+   24 contexts, 100 rounds: 0 not created, 0 wrong; 'No space left' lines: 0
+   28 contexts, 100 rounds: 0 not created, 2 wrong; 'No space left' lines: 452
+   30 contexts, 100 rounds: 0 not created, 4 wrong; 'No space left' lines: 968
+=== 2 one program killed again and again beside another, 12 contexts each, 30 times
+     30    12 contexts, 100 rounds: 0 not created, 0 wrong
+   'No space left' lines: 0, no kernel queue: 0
+=== 3 a deep sleep in the middle of 20 contexts
+   20 contexts, 5000 rounds: 0 not created, 0 wrong exit 0, errors 0, sleeps 0
+=== 4 counters
+   queue_parked_render=0
+   queue_parked_qid=0
+   queue_park_timeout=0
+   render_pool_pressure_timeout=0
+=== stutter
+   gap 16 ms: 0 of 1200 slow; others on average 0.87 ms with 0.18 ms of CPU
+   gap 100 ms: 1 of 400 slow; others on average 0.81 ms with 0.24 ms of CPU
+   gap 1000 ms: 1 of 20 slow; others on average 0.98 ms with 0.37 ms of CPU
+== 7.4.0-m5dev-8d116602ce07+ 2026-12-23T20:39:12-05:00
+   7711 cases, exit 0, 43 s:  Passed: 4765/7711 (61.8%), Failed: 1/7711 (0.0%), Not supported: 2945/7711 (38.2%)
+Wed Dec 23 08:40:13 PM EST 2026
+
+## Deep sleep under load, 7.3 without linux#8055
+== 7.3.0-m5dev-3d715655b664+ 2026-12-23T20:15:38-05:00
+   at start: last=prepare_failed
+   1 contexts, try 1: slept 1, 7294 ms; last=restarted
+   1 contexts, try 2: slept 1, 7930 ms; last=restarted
+   1 contexts, try 3: slept 1, 8061 ms; last=restarted
+   4 contexts, try 1: slept 1, 7899 ms; last=restarted
+   4 contexts, try 2: slept 0, 321 ms; last=prepare_failed
+   4 contexts, try 3: slept 0, 311 ms; last=prepare_failed
+   6 contexts, try 1: slept 0, 413 ms; last=prepare_failed
+   6 contexts, try 2: slept 0, 247 ms; last=prepare_failed
+   6 contexts, try 3: slept 0, 247 ms; last=prepare_failed
+   8 contexts, try 1: slept 0, 412 ms; last=prepare_failed
+   8 contexts, try 2: slept 0, 246 ms; last=prepare_failed
+   8 contexts, try 3: slept 0, 253 ms; last=prepare_failed
+   10 contexts, try 1: slept 0, 408 ms; last=prepare_failed
+   10 contexts, try 2: slept 0, 248 ms; last=prepare_failed
+   10 contexts, try 3: slept 0, 248 ms; last=prepare_failed
+   12 contexts, try 1: slept 0, 407 ms; last=prepare_failed
+   12 contexts, try 2: slept 0, 276 ms; last=prepare_failed
+   12 contexts, try 3: slept 0, 253 ms; last=prepare_failed
+
+## Deep sleep under load, main without linux#8055, with the reason logged
+== 7.4.0-m5dev-8d116602ce07+ 2026-12-23T20:32:08-05:00
+   at start: last=init
+   1 contexts, try 1: slept 1, 7600 ms; last=restarted
+   1 contexts, try 2: slept 1, 7995 ms; last=restarted
+   1 contexts, try 3: slept 1, 8000 ms; last=restarted
+   4 contexts, try 1: slept 0, 489 ms; last=prepare_failed
+   4 contexts, try 2: slept 0, 422 ms; last=prepare_failed
+   4 contexts, try 3: slept 0, 428 ms; last=prepare_failed
+   6 contexts, try 1: slept 0, 468 ms; last=prepare_failed
+   6 contexts, try 2: slept 0, 423 ms; last=prepare_failed
+   6 contexts, try 3: slept 0, 427 ms; last=prepare_failed
+   8 contexts, try 1: slept 0, 493 ms; last=prepare_failed
+   8 contexts, try 2: slept 0, 424 ms; last=prepare_failed
+   8 contexts, try 3: slept 0, 424 ms; last=prepare_failed
+   10 contexts, try 1: slept 0, 476 ms; last=prepare_failed
+   10 contexts, try 2: slept 0, 426 ms; last=prepare_failed
+   10 contexts, try 3: slept 0, 424 ms; last=prepare_failed
+   12 contexts, try 1: slept 0, 453 ms; last=prepare_failed
+   12 contexts, try 2: slept 0, 423 ms; last=prepare_failed
+   12 contexts, try 3: slept 0, 419 ms; last=prepare_failed
+reasons:
+   3000 DIAG settle N ms: reserved work
+     15 not going to sleep: reserved work still pending
+longest wait:
+settle 199 ms: reserved work
+settle 199 ms: reserved work
+settle 199 ms: reserved work
+waits that began:
+15
+
+## Deep sleep under load, main with linux#8055
+== 7.4.0-m5dev-028d2d7638db+ 2026-12-23T20:46:01-05:00
+   at start: last=init
+   1 contexts, try 1: slept 1, 7387 ms; last=restarted
+   1 contexts, try 2: slept 1, 7994 ms; last=restarted
+   1 contexts, try 3: slept 1, 8005 ms; last=restarted
+   4 contexts, try 1: slept 1, 7966 ms; last=restarted
+   4 contexts, try 2: slept 1, 7999 ms; last=restarted
+   4 contexts, try 3: slept 1, 8001 ms; last=restarted
+   6 contexts, try 1: slept 1, 7849 ms; last=restarted
+   6 contexts, try 2: slept 1, 8002 ms; last=restarted
+   6 contexts, try 3: slept 1, 7996 ms; last=restarted
+   8 contexts, try 1: slept 1, 7779 ms; last=restarted
+   8 contexts, try 2: slept 1, 8002 ms; last=restarted
+   8 contexts, try 3: slept 1, 7996 ms; last=restarted
+   10 contexts, try 1: slept 1, 7716 ms; last=restarted
+   10 contexts, try 2: slept 1, 7998 ms; last=restarted
+   10 contexts, try 3: slept 1, 7999 ms; last=restarted
+   12 contexts, try 1: slept 1, 7643 ms; last=restarted
+   12 contexts, try 2: slept 1, 8003 ms; last=restarted
+   12 contexts, try 3: slept 1, 7992 ms; last=restarted
+=== pictures after sleeps in the middle of drawing
+   12 contexts, 6000 rounds: 0 not created, 0 wrong exit 0, sleeps 3 of 3, still drawing after the last sleep, error lines 0
+   20 contexts, 6000 rounds: 0 not created, 0 wrong exit 0, sleeps 3 of 3, still drawing after the last sleep, error lines 0
+   24 contexts, 6000 rounds: 0 not created, 0 wrong exit 0, sleeps 3 of 3, still drawing after the last sleep, error lines 0
+=== compute at the gate
+   sleeps 1;    small jobs: 20929, slower than 4.2 ms: 0, worst 3.2 ms
+=== kernel log
+failed units 0
+
+## MIDI 2.0 USB device, emulated in arm64 QEMU (linux#8016)
+######## midi1 SND_UMP_LEGACY_RAWMIDI: CONFIG_SND_SEQ_UMP=y CONFIG_SND_SEQ_UMP_CLIENT=y # CONFIG_SND_USB_AUDIO_MIDI_V2 is not set
+TEST nodes: controlC0 controlC1 midiC0D1 midiC1D0 seq timer umpC0D0 
+TEST MIDI 1.0 port of the USB device: /dev/snd/midiC1D0
+TEST sent 90 3c 40 80 3c 00, the device side got: 00000000  90 3c 40 80 3c 00                                 |.<@.<.|
+######## without SND_UMP_LEGACY_RAWMIDI: CONFIG_SND_SEQ_UMP=y CONFIG_SND_SEQ_UMP_CLIENT=y CONFIG_SND_USB_AUDIO_MIDI_V2=y
+TEST nodes: controlC0 controlC1 midiC0D1 seq timer umpC0D0 umpC1D0 
+TEST MIDI 1.0 port of the USB device: none
+######## with SND_UMP_LEGACY_RAWMIDI: CONFIG_SND_SEQ_UMP=y CONFIG_SND_SEQ_UMP_CLIENT=y CONFIG_SND_USB_AUDIO_MIDI_V2=y
+TEST nodes: controlC0 controlC1 midiC0D1 midiC1D1 seq timer umpC0D0 umpC1D0 
+TEST MIDI 1.0 port of the USB device: /dev/snd/midiC1D1
+TEST sent 90 3c 40 80 3c 00, the device side got: 00000000  90 3c 40 80 3c 00                                 |.<@.<.|
