@@ -6,16 +6,18 @@ Where Linux on the 14" M5 Max stands against my bring-up spec: 449 feature block
 
 The tables further down count a block as present when its features are there. That says too little, so every block was read again and judged by its own success criteria. Since 2026-12-23 the bar is higher still: a block is done only when every part of it has been shown to work on this Mac, with the raw output saved.
 
-That evening I checked all 213 finished blocks against their saved output and opened 79 of them again. Some had a result but no saved proof, some proved only a part, and a few were wrong. The count fell from 213 to 134 and is now at 175. The numbers I showed here before (189 done, 24 not possible) were too high.
+That evening I checked all 213 finished blocks against their saved output and opened 79 of them again. Some had a result but no saved proof, some proved only a part, and a few were wrong. The count fell from 213 to 134 and rose to 175 with new tests. The numbers I showed here before (189 done, 24 not possible) were too high.
+
+Late on 2026-12-23 I checked the 175 again, stricter: each part of each block against its raw file. 61 did not pass and are open again, so the count is now 114. Typical gaps: proof only from a test kernel and not from the package, one named part never tried, or an extension that is offered without a saved test result. Part of the reason was my own tool, which showed the wrong text for some blocks.
 
 | State | Blocks |
 |---|---:|
-| Done: every part shown to work on this Mac, raw output saved | 149 |
-| Not possible on this Mac, shown by a measurement or the source | 26 |
-| Partly proven: it works, but at least one part has no proof yet | 64 |
-| To build | 19 |
+| Done: every part shown to work on this Mac, raw output saved | 98 |
+| Not possible on this Mac, shown by a measurement or the source | 16 |
+| Partly proven: it works, but at least one part has no proof yet | 116 |
+| To build | 25 |
 | Can be tested over SSH | 8 |
-| Waiting upstream: driver work, a merge or a package | 64 |
+| Waiting upstream: driver work, a merge or a package | 67 |
 | Needs a person at the Mac (display, trackpad, camera, battery, sound) | 56 |
 | Needs a cable, dock, monitor, card or headphones | 63 |
 | **Total** | **449** |

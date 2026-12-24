@@ -340,7 +340,7 @@ Kernel 7.3.0-80, 2026-12-23. All rows are in [one TSV](../data/functional/j714c-
 | WireGuard in user space | 17.3 Gbit/s with 64 KB buffers (UDP and TUN offload), 1.3 to 1.7 Gbit/s without. Tailscale uses the same engine |
 | XDP | forwards 15.8 million packets per second between two containers on one core, sender and receiver included; the bridge 4.5 million |
 | Heat with the lid closed | one hour of full CPU and GPU load: battery at most 31 °C, palm rest 30 °C, chip 98 °C on average |
-| Clocks | reading the time never enters the kernel; GPU and Neural Engine count with the same 1 GHz counter as the CPU |
+| Clocks | reading the time never enters the kernel; the GPU counts with the same 1 GHz counter as the CPU (the Neural Engine's was not measured) |
 | `vfs_cache_pressure` | makes no difference with 128 GB: a million files stay in memory either way |
 
 A tip for the OpenGL ES conformance tests: without `--deqp-gl-config-name=rgba8888d24s8ms0` they pick a 10-bit window with 2 bits of alpha, and 45 of the 102 advanced blending tests fail. With it all pass.
