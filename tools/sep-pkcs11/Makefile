@@ -6,7 +6,7 @@ MODULE := libapple-sep-pkcs11.so
 FLAGS := -std=gnu23 -Wall -Wextra -fexceptions $(shell pkg-config --cflags p11-kit-1)
 
 $(MODULE): sep-pkcs11.c sep-key.h
-	$(CC) $(CFLAGS) $(FLAGS) -fPIC -fvisibility=hidden -shared -Wl,-z,relro,-z,now -o $@ $< $(LDFLAGS)
+	$(CC) $(CFLAGS) $(FLAGS) -fPIC -fvisibility=hidden -shared -Wl,-z,relro,-z,now -o $@ $< $(LDFLAGS) -lcrypto
 
 # The test includes the module, so the sanitizers see both.
 test-module: test-module.c sep-pkcs11.c sep-key.h

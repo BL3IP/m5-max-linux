@@ -3,9 +3,14 @@
  * PKCS#11 module for P-256 keys that live in the Secure Enclave of a Mac
  * (/dev/sep-key of the Aurora kernels).
  *
- * One slot, no PIN. The enclave makes the keys and signs. A key file holds the
- * name of the key and the record that the enclave wrapped; the private key is
- * never in this process.
+ * One slot. The enclave makes the keys and signs. A key file holds the name of
+ * the key and the record that the enclave wrapped; the private key is never in
+ * this process.
+ *
+ * A PIN is optional. Keys that are made after C_Login have their record sealed
+ * with it, so that the file alone does not sign. While somebody is logged in,
+ * the PIN and an open record are only in a page of memfd_secret(), which the
+ * kernel keeps out of its own map: reading it from outside fails for root too.
  */
 #define _GNU_SOURCE
 #include <dirent.h>
@@ -20,9 +25,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <sys/mman.h>
+#include <sys/random.h>
 #include <sys/stat.h>
+#include <sys/syscall.h>
 #include <unistd.h>
 
+#include <openssl/evp.h>
 #include <p11-kit/pkcs11.h>
 
 #include "sep-key.h"
@@ -32,6 +41,16 @@
 #define SESSIONS_MAX 256
 #define SIG_LEN      64		/* r || s */
 #define MAGIC        "SEPP11\0\1"
+#define MAGIC_SEALED "SEPP11\0\2"
+#define PIN_MIN      4
+#define PIN_MAX      64
+
+/* In front of a record that is sealed with a PIN: AES-256-GCM, its key from scrypt. */
+struct seal {
+	uint8_t point[SEP_KEY_PUB_LEN];
+	uint8_t salt[16];
+	uint8_t tag[16];
+};
 
 /* A key file. Only bytes, so there is no padding and no byte order. */
 struct record {
@@ -40,9 +59,16 @@ struct record {
 	uint8_t label_len;
 	uint8_t id[ID_MAX];
 	uint8_t label[LABEL_MAX];
-	uint8_t handle[SEP_KEY_HANDLE_MAX];	/* to the end of the file */
+	union {					/* to the end of the file */
+		uint8_t handle[SEP_KEY_HANDLE_MAX];
+		struct {
+			struct seal seal;
+			uint8_t sealed[SEP_KEY_HANDLE_MAX];
+		};
+	};
 };
 #define RECORD_HEADER offsetof(struct record, handle)
+#define SEALED_HEADER offsetof(struct record, sealed)
 
 struct key {
 	struct key *next;
@@ -66,6 +92,14 @@ static pid_t owner;			/* the process that called C_Initialize, 0: none */
 static struct session sessions[SESSIONS_MAX];
 static struct key *keys;
 static CK_ULONG last_serial;
+
+/* NULL: nobody is logged in. */
+static struct secret {
+	size_t pin_len;
+	uint8_t pin[PIN_MAX];
+	uint8_t salt[16], key[32];	/* the last key that was made from the PIN, and for which file */
+	struct sep_key_sign sign;
+} *secret;
 
 static void take_lock(void) { pthread_mutex_lock(&lock); }
 static void drop_lock(void) { pthread_mutex_unlock(&lock); }
@@ -95,10 +129,27 @@ static struct session *find_session(CK_SESSION_HANDLE h)
 	return h >= 1 && h <= SESSIONS_MAX && sessions[h - 1].open ? &sessions[h - 1] : NULL;
 }
 
+static void logout(void)
+{
+	/* The page is not copied by fork(): a child only forgets the address. */
+	if (secret && owner == getpid()) {
+		explicit_bzero(secret, sizeof(*secret));
+		munmap(secret, sizeof(*secret));
+	}
+	secret = NULL;
+}
+
+static bool logged_in(void) { return secret && owner == getpid(); }
+
+/* Closing the last session ends the login. */
 static void close_session(struct session *s)
 {
 	free(s->found);
 	*s = (struct session){ 0 };
+	for (size_t i = 0; i < SESSIONS_MAX; i++)
+		if (sessions[i].open)
+			return;
+	logout();
 }
 
 /* ---------- the enclave ---------- */
@@ -151,6 +202,58 @@ static bool der_to_raw(const uint8_t *der, size_t len, uint8_t raw[SIG_LEN])
 	return p == end;
 }
 
+/* ---------- PIN ---------- */
+
+static struct secret *secret_page(void)
+{
+	int fd = syscall(SYS_memfd_secret, O_CLOEXEC);
+	struct secret *page = MAP_FAILED;
+
+	if (fd >= 0 && ftruncate(fd, sizeof(*page)) == 0)
+		page = mmap(NULL, sizeof(*page), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+	if (page != MAP_FAILED && madvise(page, sizeof(*page), MADV_DONTFORK) != 0) {
+		munmap(page, sizeof(*page));
+		page = MAP_FAILED;
+	}
+	if (page == MAP_FAILED)
+		complain("memfd_secret");
+	if (fd >= 0)
+		close(fd);	/* root could take the descriptor and map it */
+	return page == MAP_FAILED ? NULL : page;
+}
+
+static bool is_sealed(const struct key *k)
+{
+	return !memcmp(k->rec.magic, MAGIC_SEALED, sizeof(k->rec.magic));
+}
+
+/* Seals out->handle into the record of a key, or opens it. The PIN has to be in the secret page. */
+static bool seal(struct key *k, struct sep_key_sign *out, bool close_it)
+{
+	static const uint8_t nonce[12];		/* each salt gives a key that seals one record */
+	EVP_CIPHER_CTX *c = EVP_CIPHER_CTX_new();
+	struct seal *head = &k->rec.seal;
+	int n;
+	bool ok = c && (!memcmp(secret->salt, head->salt, sizeof(head->salt)) ||
+			EVP_PBE_scrypt((char *)secret->pin, secret->pin_len, head->salt, sizeof(head->salt), 1 << 15, 8, 1,
+				       64 << 20, secret->key, sizeof(secret->key)) == 1) &&
+		  EVP_CipherInit_ex2(c, EVP_aes_256_gcm(), secret->key, nonce, close_it, NULL) == 1 &&
+		  EVP_CipherUpdate(c, NULL, &n, (uint8_t *)&k->rec, RECORD_HEADER + sizeof(head->point)) == 1;
+
+	if (ok && close_it)
+		ok = EVP_CipherUpdate(c, k->rec.sealed, &n, out->handle, out->handle_len) == 1 &&
+		     EVP_CipherFinal_ex(c, k->rec.sealed + n, &n) == 1 &&
+		     EVP_CIPHER_CTX_ctrl(c, EVP_CTRL_AEAD_GET_TAG, sizeof(head->tag), head->tag) == 1;
+	else if (ok)
+		ok = EVP_CipherUpdate(c, out->handle, &n, k->rec.sealed, k->size - SEALED_HEADER) == 1 &&
+		     EVP_CIPHER_CTX_ctrl(c, EVP_CTRL_AEAD_SET_TAG, sizeof(head->tag), head->tag) == 1 &&
+		     EVP_CipherFinal_ex(c, out->handle + n, &n) == 1;
+	out->handle_len = ok ? k->size - SEALED_HEADER : 0;
+	EVP_CIPHER_CTX_free(c);
+	memcpy(secret->salt, head->salt, sizeof(head->salt));
+	return ok;
+}
+
 /* ---------- key files ---------- */
 
 static int open_key_dir(bool create)
@@ -188,7 +291,10 @@ static struct key *read_key(int dir, const char *name)
 	/* O_NONBLOCK: a FIFO in the folder must not hang the program. */
 	int fd = openat(dir, name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
 	ssize_t n = k && fd >= 0 ? read(fd, &k->rec, sizeof(k->rec)) : -1;
-	bool ok = n > (ssize_t)RECORD_HEADER && !memcmp(k->rec.magic, MAGIC, sizeof(k->rec.magic)) &&
+	bool ok = n > (ssize_t)RECORD_HEADER &&
+		  (is_sealed(k) ? n > (ssize_t)SEALED_HEADER :
+				  !memcmp(k->rec.magic, MAGIC, sizeof(k->rec.magic)) &&
+				  n <= (ssize_t)(RECORD_HEADER + sizeof(k->rec.handle))) &&
 		  k->rec.id_len > 0 && k->rec.id_len <= ID_MAX && k->rec.label_len <= LABEL_MAX;
 
 	/* A copy under another name would outlive C_DestroyObject. */
@@ -273,11 +379,15 @@ static void read_keys(void)
 			free(k);
 			continue;
 		}
-		req.handle_len = k->size - RECORD_HEADER;
-		memcpy(req.handle, k->rec.handle, req.handle_len);
-		if (!sep_call(k->name, SEP_KEY_PUBLIC, &req)) {
-			free(k);
-			continue;
+		if (is_sealed(k)) {
+			memcpy(req.public_key, k->rec.seal.point, SEP_KEY_PUB_LEN);
+		} else {
+			req.handle_len = k->size - RECORD_HEADER;
+			memcpy(req.handle, k->rec.handle, req.handle_len);
+			if (!sep_call(k->name, SEP_KEY_PUBLIC, &req)) {
+				free(k);
+				continue;
+			}
 		}
 		set_point(k, req.public_key);
 		k->seen = true;
@@ -297,6 +407,16 @@ static void read_keys(void)
 			free(k);
 		}
 	}
+}
+
+static struct key *sealed_key(void)
+{
+	struct key *k;
+
+	read_keys();
+	for (k = keys; k && !is_sealed(k); k = k->next)
+		;
+	return k;
 }
 
 /* ---------- objects ---------- */
@@ -529,7 +649,10 @@ static CK_RV get_token_info(CK_SLOT_ID slot, CK_TOKEN_INFO *info)
 	if (!token_present())
 		return CKR_TOKEN_NOT_PRESENT;
 	*info = (CK_TOKEN_INFO){
-		.flags = CKF_TOKEN_INITIALIZED,
+		.flags = CKF_TOKEN_INITIALIZED |
+			 (sealed_key() ? CKF_LOGIN_REQUIRED | CKF_USER_PIN_INITIALIZED : 0),
+		.ulMinPinLen = PIN_MIN,
+		.ulMaxPinLen = PIN_MAX,
 		.ulMaxSessionCount = SESSIONS_MAX,
 		.ulMaxRwSessionCount = SESSIONS_MAX,
 		.ulTotalPublicMemory = CK_UNAVAILABLE_INFORMATION,
@@ -635,9 +758,48 @@ static CK_RV get_session_info(CK_SESSION_HANDLE handle, CK_SESSION_INFO *info)
 	if (!info)
 		return CKR_ARGUMENTS_BAD;
 	*info = (CK_SESSION_INFO){
-		.state = s->writable ? CKS_RW_PUBLIC_SESSION : CKS_RO_PUBLIC_SESSION,
+		.state = s->writable ? (logged_in() ? CKS_RW_USER_FUNCTIONS : CKS_RW_PUBLIC_SESSION) :
+				       (logged_in() ? CKS_RO_USER_FUNCTIONS : CKS_RO_PUBLIC_SESSION),
 		.flags = CKF_SERIAL_SESSION | (s->writable ? CKF_RW_SESSION : 0),
 	};
+	return CKR_OK;
+}
+
+static CK_RV login(CK_SESSION_HANDLE handle, CK_USER_TYPE user, unsigned char *pin, CK_ULONG pin_len)
+{
+	ENTER_SESSION(s, handle);
+	struct key *k;
+
+	(void)s;
+	if (user != CKU_USER)
+		return CKR_USER_TYPE_INVALID;
+	if (logged_in())
+		return CKR_USER_ALREADY_LOGGED_IN;
+	if (!pin)
+		return CKR_ARGUMENTS_BAD;
+	if (pin_len < PIN_MIN || pin_len > PIN_MAX)
+		return CKR_PIN_LEN_RANGE;
+	k = sealed_key();
+	secret = secret_page();
+	if (!secret)
+		return CKR_DEVICE_MEMORY;
+	memcpy(secret->pin, pin, pin_len);
+	secret->pin_len = pin_len;
+	if (k && !seal(k, &secret->sign, false)) {
+		logout();
+		return CKR_PIN_INCORRECT;
+	}
+	explicit_bzero(&secret->sign, sizeof(secret->sign));
+	return CKR_OK;
+}
+
+static CK_RV c_logout(CK_SESSION_HANDLE handle)
+{
+	ENTER_SESSION(s, handle);
+	(void)s;
+	if (!logged_in())
+		return CKR_USER_NOT_LOGGED_IN;
+	logout();
 	return CKR_OK;
 }
 
@@ -726,6 +888,7 @@ static CK_RV generate_key_pair(CK_SESSION_HANDLE handle, CK_MECHANISM *mechanism
 	ENTER_SESSION(s, handle);
 	struct sep_key_create req = { 0 };
 	CK_RV rv = CKR_TEMPLATE_INCOMPLETE;
+	bool sealed = true;
 	struct key *k;
 
 	if (!mechanism || (!public && public_count) || (!private && private_count) || !public_key || !private_key)
@@ -755,14 +918,26 @@ static CK_RV generate_key_pair(CK_SESSION_HANDLE handle, CK_MECHANISM *mechanism
 		free(k);
 		return CKR_DEVICE_ERROR;
 	}
-	memcpy(k->rec.handle, req.handle, req.handle_len);
-	k->size = RECORD_HEADER + req.handle_len;
 	set_point(k, req.public_key);
 	if (!k->rec.id_len) {
 		k->rec.id_len = 8;
 		memcpy(k->rec.id, req.public_key + 1, 8);
 	}
-	if (!write_key(k)) {
+	if (logged_in()) {
+		memcpy(k->rec.magic, MAGIC_SEALED, sizeof(k->rec.magic));
+		memcpy(k->rec.seal.point, req.public_key, SEP_KEY_PUB_LEN);
+		memcpy(secret->sign.handle, req.handle, req.handle_len);
+		secret->sign.handle_len = req.handle_len;
+		k->size = SEALED_HEADER + req.handle_len;
+		sealed = getrandom(k->rec.seal.salt, sizeof(k->rec.seal.salt), 0) == sizeof(k->rec.seal.salt) &&
+			 seal(k, &secret->sign, true);
+		explicit_bzero(&secret->sign, sizeof(secret->sign));
+	} else {
+		memcpy(k->rec.handle, req.handle, req.handle_len);
+		k->size = RECORD_HEADER + req.handle_len;
+	}
+	explicit_bzero(&req, sizeof(req));
+	if (!sealed || !write_key(k)) {
 		free(k);
 		return CKR_FUNCTION_FAILED;
 	}
@@ -810,6 +985,8 @@ static CK_RV sign_init(CK_SESSION_HANDLE handle, CK_MECHANISM *mechanism, CK_OBJ
 		return CKR_KEY_HANDLE_INVALID;
 	if (!IS_PRIVATE(key))
 		return CKR_KEY_FUNCTION_NOT_PERMITTED;
+	if (is_sealed(find_key(key)) && !logged_in())
+		return CKR_USER_NOT_LOGGED_IN;
 	s->signing = key;
 	return CKR_OK;
 }
@@ -818,8 +995,9 @@ static CK_RV sign(CK_SESSION_HANDLE handle, unsigned char *data, CK_ULONG data_l
 		  CK_ULONG *signature_len)
 {
 	ENTER_SESSION(s, handle);
-	struct sep_key_sign req = { 0 };
-	const struct key *k;
+	struct sep_key_sign plain = { 0 }, *req = &plain;
+	struct key *k;
+	bool ok;
 
 	if (!s->signing)
 		return CKR_OPERATION_NOT_INITIALIZED;
@@ -835,11 +1013,23 @@ static CK_RV sign(CK_SESSION_HANDLE handle, unsigned char *data, CK_ULONG data_l
 		return CKR_KEY_HANDLE_INVALID;
 	if (data_len != SEP_KEY_DIGEST_LEN)
 		return CKR_DATA_LEN_RANGE;
-	req.handle_len = k->size - RECORD_HEADER;
-	memcpy(req.handle, k->rec.handle, req.handle_len);
-	memcpy(req.digest, data, SEP_KEY_DIGEST_LEN);
-	if (!sep_call(k->name, SEP_KEY_SIGN, &req) || req.sig_len > SEP_KEY_SIG_MAX ||
-	    !der_to_raw(req.signature, req.sig_len, signature))
+	if (is_sealed(k)) {
+		if (!logged_in())
+			return CKR_USER_NOT_LOGGED_IN;
+		req = &secret->sign;
+		if (!seal(k, req, false)) {
+			explicit_bzero(req, sizeof(*req));
+			return CKR_PIN_INCORRECT;	/* this key was made with another one */
+		}
+	} else {
+		req->handle_len = k->size - RECORD_HEADER;
+		memcpy(req->handle, k->rec.handle, req->handle_len);
+	}
+	memcpy(req->digest, data, SEP_KEY_DIGEST_LEN);
+	ok = sep_call(k->name, SEP_KEY_SIGN, req) && req->sig_len <= SEP_KEY_SIG_MAX &&
+	     der_to_raw(req->signature, req->sig_len, signature);
+	explicit_bzero(req, sizeof(*req));
+	if (!ok)
 		return CKR_DEVICE_ERROR;
 	*signature_len = SIG_LEN;
 	return CKR_OK;
@@ -866,7 +1056,6 @@ NO(no_sbnbp, S, B, N, B, N *)
 NO(no_soan, S, O, A, N)
 NO(no_init_token, CK_SLOT_ID, B, N, B)
 NO(no_set_operation_state, S, B, N, O, O)
-NO(no_login, S, CK_USER_TYPE, B, N)
 NO(no_create_object, S, A, N, O *)
 NO(no_copy_object, S, O, A, N, O *)
 NO(no_get_object_size, S, O, N *)
@@ -883,8 +1072,8 @@ static CK_FUNCTION_LIST functions = {
 	.C_GetMechanismInfo = get_mechanism_info, .C_InitToken = no_init_token, .C_InitPIN = no_sbn,
 	.C_SetPIN = no_sbnbn, .C_OpenSession = open_session, .C_CloseSession = c_close_session,
 	.C_CloseAllSessions = close_all_sessions, .C_GetSessionInfo = get_session_info,
-	.C_GetOperationState = no_sbp, .C_SetOperationState = no_set_operation_state, .C_Login = no_login,
-	.C_Logout = no_s, .C_CreateObject = no_create_object, .C_CopyObject = no_copy_object,
+	.C_GetOperationState = no_sbp, .C_SetOperationState = no_set_operation_state, .C_Login = login,
+	.C_Logout = c_logout, .C_CreateObject = no_create_object, .C_CopyObject = no_copy_object,
 	.C_DestroyObject = destroy_object, .C_GetObjectSize = no_get_object_size,
 	.C_GetAttributeValue = get_attribute_value, .C_SetAttributeValue = no_soan,
 	.C_FindObjectsInit = find_objects_init, .C_FindObjects = find_objects,

@@ -197,7 +197,6 @@ static void test_sessions(void)
 	IS(f->C_GetSessionInfo(s, NULL), CKR_ARGUMENTS_BAD);
 	IS(f->C_GetSessionInfo(s, &info), CKR_OK);
 	CHECK(info.state == CKS_RW_PUBLIC_SESSION);
-	IS(f->C_Login(s, CKU_USER, (unsigned char *)"1", 1), CKR_FUNCTION_NOT_SUPPORTED);
 	IS(f->C_VerifyInit(s, &ecdsa, 1), CKR_FUNCTION_NOT_SUPPORTED);
 	IS(f->C_GenerateRandom(s, (unsigned char *)all, 8), CKR_FUNCTION_NOT_SUPPORTED);
 	IS(f->C_CloseSession(s), CKR_OK);
@@ -518,6 +517,87 @@ static void test_folders(CK_SESSION_HANDLE s)
 	CHECK(unlink(link) == 0 && rmdir(home) == 0 && setenv("SEP_PKCS11_DIR", dir, 1) == 0);
 }
 
+/* A key that is sealed with a PIN, and the page that holds the PIN. */
+static void test_pin(CK_SESSION_HANDLE rw, CK_SESSION_HANDLE ro)
+{
+	unsigned char pin[] = "a made-up PIN", digest[32] = { 7 }, sig[64], long_pin[65] = { 'x' };
+	const CK_ULONG len = sizeof(pin) - 1;
+	CK_OBJECT_HANDLE pub, priv;
+	CK_SESSION_INFO info;
+	CK_TOKEN_INFO ti;
+	CK_ULONG n = 64;
+	char file[300];
+	int status, fd;
+	uint8_t c;
+
+	IS(f->C_Logout(rw), CKR_USER_NOT_LOGGED_IN);
+	IS(f->C_Login(0, CKU_USER, pin, len), CKR_SESSION_HANDLE_INVALID);
+	IS(f->C_Login(rw, CKU_SO, pin, len), CKR_USER_TYPE_INVALID);
+	IS(f->C_Login(rw, CKU_USER, NULL, len), CKR_ARGUMENTS_BAD);
+	IS(f->C_Login(rw, CKU_USER, pin, 3), CKR_PIN_LEN_RANGE);
+	IS(f->C_Login(rw, CKU_USER, long_pin, 65), CKR_PIN_LEN_RANGE);
+	IS(f->C_Login(rw, CKU_USER, pin, len), CKR_OK);
+	IS(f->C_Login(ro, CKU_USER, pin, len), CKR_USER_ALREADY_LOGGED_IN);
+	IS(f->C_GetSessionInfo(rw, &info), CKR_OK);
+	CHECK(info.state == CKS_RW_USER_FUNCTIONS);
+	IS(make_key(rw, "p", &pub, &priv), CKR_OK);
+	IS(f->C_GetTokenInfo(0, &ti), CKR_OK);
+	CHECK(ti.flags == (CKF_TOKEN_INITIALIZED | CKF_LOGIN_REQUIRED | CKF_USER_PIN_INITIALIZED));
+	IS(f->C_SignInit(ro, &ecdsa, priv), CKR_OK);
+	IS(f->C_Sign(ro, digest, 32, sig, &n), CKR_OK);
+	CHECK(verify(ro, pub, digest, sig));
+
+	/* A child process does not get the page, and what it does leaves ours alone. */
+	if (fork() == 0) {
+		CK_SESSION_HANDLE s;
+		bool ok = f->C_SignInit(rw, &ecdsa, priv) == CKR_USER_NOT_LOGGED_IN && f->C_Initialize(NULL) == CKR_OK &&
+			  f->C_OpenSession(0, CKF_SERIAL_SESSION, NULL, NULL, &s) == CKR_OK &&
+			  f->C_Logout(s) == CKR_USER_NOT_LOGGED_IN && f->C_Login(s, CKU_USER, pin, len) == CKR_OK &&
+			  f->C_Finalize(NULL) == CKR_OK;
+		_exit(!ok);
+	}
+	CHECK(wait(&status) > 0 && status == 0);
+	IS(f->C_SignInit(rw, &ecdsa, priv), CKR_OK);
+	IS(f->C_Sign(rw, digest, 32, sig, &n), CKR_OK);
+
+	/* Logged out between the two calls. */
+	IS(f->C_SignInit(rw, &ecdsa, priv), CKR_OK);
+	IS(f->C_Logout(ro), CKR_OK);
+	CHECK(!secret);
+	IS(f->C_Sign(rw, digest, 32, sig, &n), CKR_USER_NOT_LOGGED_IN);
+	IS(f->C_SignInit(rw, &ecdsa, priv), CKR_USER_NOT_LOGGED_IN);
+	pin[0] ^= 1;
+	IS(f->C_Login(rw, CKU_USER, pin, len), CKR_PIN_INCORRECT);
+	CHECK(!secret);
+	pin[0] ^= 1;
+
+	/* Every part of the file is protected. */
+	path_to(file, "70");
+	for (off_t at = 9; at < 460; at += 23) {
+		if (at == 9)
+			at = offsetof(struct record, label);
+		fd = open(file, O_RDWR);
+		CHECK(pread(fd, &c, 1, at) == 1 && (c ^= 1, pwrite(fd, &c, 1, at) == 1));
+		IS(f->C_Login(rw, CKU_USER, pin, len), CKR_PIN_INCORRECT);
+		CHECK((c ^= 1, pwrite(fd, &c, 1, at) == 1) && close(fd) == 0);
+	}
+	IS(f->C_Login(rw, CKU_USER, pin, len), CKR_OK);
+	IS(f->C_FindObjectsInit(rw, NULL, 0), CKR_OK);
+	IS(f->C_FindObjectsFinal(rw), CKR_OK);
+	CHECK(unlink(file) == 0);
+	IS(f->C_Logout(rw), CKR_OK);
+}
+
+/* The last session takes the login with it. */
+static void test_last_session(CK_SESSION_HANDLE *rw)
+{
+	IS(f->C_Login(*rw, CKU_USER, (unsigned char *)"1234", 4), CKR_OK);
+	CHECK(secret != NULL);
+	IS(f->C_CloseAllSessions(0), CKR_OK);
+	CHECK(!secret);
+	IS(f->C_OpenSession(0, CKF_SERIAL_SESSION | CKF_RW_SESSION, NULL, NULL, rw), CKR_OK);
+}
+
 static void speed(CK_SESSION_HANDLE s, CK_OBJECT_HANDLE priv)
 {
 	unsigned char digest[32] = { 1 }, sig[64];
@@ -564,6 +644,8 @@ int main(void)
 		IS(f->C_OpenSession(0, CKF_SERIAL_SESSION, NULL, NULL, &ro), CKR_OK);
 		IS(f->C_FindObjectsFinal(rw), CKR_OK);
 		test_destroy(rw, ro, pub, priv);
+		test_pin(rw, ro);
+		test_last_session(&rw);
 	}
 	f->C_DestroyObject(rw, priv);
 	f->C_DestroyObject(rw, priv2);

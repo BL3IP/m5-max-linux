@@ -5,7 +5,7 @@ Use the Secure Enclave of an Apple silicon Mac as a key store on Linux. `libappl
 You need an Aurora kernel with `/dev/sep-key` and the package `aurora-sep-sk`, which creates the group `sep-key`.
 
 ```
-sudo dnf install gcc make p11-kit-devel opensc pkcs11-provider
+sudo dnf install gcc make openssl-devel p11-kit-devel opensc pkcs11-provider
 make && sudo make install
 sudo usermod -aG sep-key $USER        # then log in again
 ```
@@ -21,7 +21,9 @@ pkcs11-tool --module $M -O                                     # list
 pkcs11-tool --module $M --delete-object --type privkey --id 01 # delete the pair
 ```
 
-**SSH.** `ssh-keygen -D $M` prints the public key for `authorized_keys`. Then use `ssh -I $M host`, `ssh-add -s $M` (press Enter at the prompt), or this line in `~/.ssh/config`:
+**With a PIN.** Add `--login` to the `--keypairgen` command and choose a PIN of 4 to 64 characters. The file is then sealed with it, and programs ask for the PIN before they sign. There is no way to change it: make a new key.
+
+**SSH.** `ssh-keygen -D $M` prints the public key for `authorized_keys`. Then use `ssh -I $M host`, `ssh-add -s $M` (at the prompt: the PIN, or just Enter if there is none), or this line in `~/.ssh/config`:
 
 ```
 PKCS11Provider /usr/local/lib64/libapple-sep-pkcs11.so
@@ -34,7 +36,8 @@ PKCS11Provider /usr/local/lib64/libapple-sep-pkcs11.so
 - The private key exists only inside the enclave. A file in `~/.sep-pkcs11` (or `$SEP_PKCS11_DIR`) holds the name and the record that the enclave wrapped.
 - According to the kernel driver, a record works only on the Mac and in the Linux installation that made it. There is no backup: keep a second way in.
 - Deleting a key removes the file, and a copy of the file (a snapshot, a backup) still signs on this Mac. To revoke a key, remove its public key from the servers.
-- There is no fingerprint and no password. On this Mac, whoever can read the file and open `/dev/sep-key` can sign, but cannot take the key away. For SSH keys that ask for a touch, use `aurora-sep-sk`.
+- Without a PIN, whoever can read the file on this Mac and open `/dev/sep-key` can sign, but cannot take the key away. For SSH keys that ask for a touch, use `aurora-sep-sk`.
+- With a PIN, the file alone does not sign (scrypt and AES-256-GCM). While a program is logged in, the module keeps the PIN in a page of `memfd_secret`: reading the program's memory or looking with a debugger doesn't show it, not even to root. Root can still make the program itself hand it out, with eBPF for example. The program that asks you for the PIN has a copy of its own.
 
 ## Limits
 
