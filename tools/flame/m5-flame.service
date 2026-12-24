@@ -10,8 +10,9 @@ StateDirectory=m5-flame
 StateDirectoryMode=2750
 Group=wheel
 UMask=0027
-# perf needs these to see every program and the kernel
-CapabilityBoundingSet=CAP_PERFMON CAP_SYS_PTRACE CAP_SYSLOG CAP_DAC_READ_SEARCH CAP_SYS_ADMIN
+# perf needs these to count on all CPUs and see every program, to name the kernel's functions, and those of programs
+# in private folders (older kernels want CAP_SYS_PTRACE too, for the programs of other users)
+CapabilityBoundingSet=CAP_PERFMON CAP_SYSLOG CAP_DAC_READ_SEARCH
 NoNewPrivileges=yes
 ProtectSystem=strict
 PrivateTmp=yes
