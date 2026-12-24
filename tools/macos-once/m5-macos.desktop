@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Restart into macOS
+Comment=Start macOS once; the start after that is Linux again
+Exec=pkexec /usr/local/bin/m5-macos
+Icon=system-reboot
+Categories=System;
+Keywords=macOS;restart;reboot;boot;
+Terminal=false

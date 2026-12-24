@@ -1,0 +1,25 @@
+#!/bin/bash
+# m5-macos: start macOS once. The start after that is Linux again.
+#
+#   m5-macos             choose macOS for the next start only, then restart
+#   m5-macos --dry-run   do the same on a copy of the NVRAM, show the result and don't restart
+set -euo pipefail
+nvram=/dev/mtd/by-name/nvram
+case ${1:-} in
+	"") dry= ;;
+	--dry-run) dry=1 ;;
+	*) sed -n '2,5s/^# \{0,1\}//p' "$0"; exit 2 ;;
+esac
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+
+if [ "$dry" ]; then
+	umask 077
+	dir=$(mktemp -d /dev/shm/m5-macos.XXXXXX)
+	trap 'rm -rf "$dir"' EXIT
+	cat "$nvram" >"$dir/nvram"
+	nvram=$dir/nvram
+fi
+aurora-bless --device "$nvram" --next --set-boot-macos --yes
+echo "Next start: $(aurora-bless --device "$nvram" --next --get-boot). Starts after that: $(aurora-bless --device "$nvram" --get-boot)."
+[ -z "$dry" ] || exit 0
+systemctl reboot || { aurora-bless --clear-next; exit 1; }
