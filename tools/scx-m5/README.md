@@ -36,7 +36,7 @@ The kernel needs `CONFIG_SCHED_CLASS_EXT=y`. If the program dies or a thread wai
 A running `sched_ext` scheduler can't be replaced in one step, the kernel refuses that. After installing a new version, `sudo systemctl reload scx-m5` does it in two:
 
 1. The new program asks the kernel to check its rules. If the kernel refuses them, or the file is damaged, the reload fails and the old version keeps running without a break.
-2. The new program takes over from the old one. The standard scheduler runs the threads for 0.3–0.6 s in between.
+2. The new program takes over from the old one. The standard scheduler runs the threads for 0.3–0.7 s in between.
 
 `cat /sys/kernel/sched_ext/root/ops` shows which version is running. If new rules pass the check but fail on starting, the reload fails too, the standard scheduler takes over, and the service tries again every ten seconds. The first version shows up there as `m5` and doesn't know this way yet: change from it with `restart`.
 
