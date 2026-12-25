@@ -28,14 +28,21 @@ This is about a machine under full load. On an idle one there is nothing to gain
 ```
 ./build.sh /path/to/linux        # a kernel tree (tested with 7.4)
 sudo ./scx_m5                    # Ctrl-C gives the CPUs back to the standard scheduler
-sudo systemctl restart scx-m5    # as a service, after installing a new version
+sudo systemctl reload scx-m5     # as a service, after installing a new version
 ```
 
 The kernel needs `CONFIG_SCHED_CLASS_EXT=y`. If the program dies or a thread waits longer than ten seconds, the kernel returns to its standard scheduler by itself: after `kill -9` that took less than 0.2 s.
 
-A running `sched_ext` scheduler can't be replaced in one step, the kernel refuses that. `systemctl reload` loads the rules of the running program once more, checks them and changes over in 0.3–0.4 s, during which the standard scheduler runs the threads. In two tests of 20 reloads no measuring thread waited longer than 0.8 ms. It does not read a new version from the disk yet (corrected on 2026-12-24, this text had said it does): use `restart` for that.
+A running `sched_ext` scheduler can't be replaced in one step, the kernel refuses that. After installing a new version, `sudo systemctl reload scx-m5` does it in two:
 
-Temperature: the runs are spread over the P cores by their temperature, so the hottest one stays at 55–58 °C instead of 70–72 °C while one GPU thread works (3 rounds each, 7.3.0-95). A core that was heated to 80 °C beforehand still gets 86–106 of the next 700 runs; the standard scheduler left it out in the same test. An earlier version of this text said that it gets fewer runs than usual, which a repeat did not confirm.
+1. The new program asks the kernel to check its rules. If the kernel refuses them, or the file is damaged, the reload fails and the old version keeps running without a break.
+2. The new program takes over from the old one. The standard scheduler runs the threads for 0.3–0.6 s in between.
+
+`cat /sys/kernel/sched_ext/root/ops` shows which version is running. If new rules pass the check but fail on starting, the reload fails too, the standard scheduler takes over, and the service tries again every ten seconds. The first version shows up there as `m5` and doesn't know this way yet: change from it with `restart`.
+
+In a test of 20 reloads, two versions in turn, the one just installed was running each time, and none of six measuring threads waited longer than 0.4 ms (7.3.0-95). Raw output, also of the refused and the damaged version: [data](../../data/bench/j714c-scx-m5-reload-20261224.txt).
+
+Temperature: the runs are spread over the P cores by their temperature, so the hottest one stays at 55–58 °C on average instead of 67–72 °C while one GPU thread works (6 rounds each in two starts, 7.3.0-95). A core that was heated to 77–80 °C beforehand is left out for the first second: it got at most 1 of 71 runs (3 rounds in the second start). It cools down quickly and then takes part normally again, with 86–106 of the first 700 runs (an even share would be 117). The standard scheduler hardly used it (0–2 of 700), but put 32–90% of all runs on a single core. The one early run on the hot core was probably the very first: a thread only counts as a media thread once it has called the driver, and gets another core the next time it wakes up. Raw output: [data](../../data/bench/j714c-scx-m5-heat-20261224.txt).
 
 The numbers of the P cores (12–17) and the number of cores are constants at the top of `scx_m5.bpf.c`.
 

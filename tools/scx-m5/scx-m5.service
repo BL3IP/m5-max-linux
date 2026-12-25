@@ -5,8 +5,9 @@ ConditionPathExists=/sys/kernel/sched_ext
 
 [Service]
 ExecStart=/usr/local/libexec/scx_m5
-# Loads the rules of the running program again. For a newly installed version: restart.
-ExecReload=/usr/bin/kill -HUP $MAINPID
+# Starts a newly installed version in place of the running one. If the kernel refuses its rules, the reload
+# fails and the old one keeps running. If they only fail on starting, the kernel's normal scheduler takes over.
+ExecReload=/usr/local/libexec/scx_m5 --reload $MAINPID
 Restart=on-failure
 RestartSec=10
 

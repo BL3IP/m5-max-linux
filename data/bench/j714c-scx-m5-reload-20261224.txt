@@ -1,0 +1,58 @@
+scx_m5: does "systemctl reload" bring in a new version, and does a broken one leave the running one alone?
+Service and program ran under test names (scx-m5t, scx_m5_t). The versions: m5_2 as in this repository; m5_2_changed, the same with another name; one with a write to an address that no program may touch; one whose m5_init() returns -EINVAL; and a file cut off after 300,000 bytes. "seq" is /sys/kernel/sched_ext/enable_seq.
+
+== 7.3.0-95.fc45.aurora.aarch64, 2026-12-24T19:28:50-05:00, SELinux Enforcing; 93790467c5fb  scx_m5.new 7a965ce19155  scx_m5.changed 95312098deeb  scx_m5.refused f2466beb8a00  scx_m5.nostart
+ExecStart=/usr/local/libexec/scx_m5_t
+ExecReload=/usr/local/libexec/scx_m5_t --reload $MAINPID
+    enabled m5_2 pid 28065 seq 1, service runs as system_u:system_r:unconfined_service_t:s0
+check: start	PASS	the kernel runs m5_2
+    after the reload: enabled m5_2_changed pid 28065 seq 2
+check: new version	PASS	a changed program was installed and reloaded (code 0): the kernel now runs m5_2_changed, same process
+    before: enabled m5_2_changed pid 28065 seq 2
+    after:  enabled m5_2_changed pid 28065 seq 2
+      Failed to load skel
+      libbpf: prog 'gpu_call': BPF program load failed: -EACCES
+      R1 invalid mem access 'scalar'
+      Reload failed for scx-m5t.service - CPU scheduler that keeps GPU and video threads on the fast cores.
+check: refused by the kernel	PASS	reload failed (code 1), the old version runs on without a break
+check: reason	PASS	the journal names the kernel's reason
+    after:  enabled m5_2_changed pid 28065 seq 2
+check: truncated file	PASS	reload failed (code 1), the old version runs on without a break
+    after a version that fails only on starting: disabled  pid 0 seq 2
+      EXIT: runtime error (ops.init() failed (-22)) on CPU 4
+                       SCX_EV_ENQ_SKIP_EXITING:                0
+      scx-m5t.service: Main process exited, code=exited, status=1/FAILURE
+      version 2_nostart did not start, sched_ext is disabled
+check: fails on starting	PASS	reload failed (code 1), the normal scheduler has the CPUs (disabled)
+    enabled m5_2 pid 28554 seq 3
+check: comes back by itself	PASS	with a good file in place the service started it again after 10 s
+check: stop during a change	PASS	stop signal sent while the scheduler was disabling: ended after 1509 ms, scheduler disabled
+== 20 reloads, the two versions in turn, beside six measuring threads
+    1: m5_2 5 -> m5_2_changed 6
+    2: m5_2_changed 6 -> m5_2 7
+    3: m5_2 7 -> m5_2_changed 8
+    4: m5_2_changed 8 -> m5_2 9
+    5: m5_2 9 -> m5_2_changed 10
+    6: m5_2_changed 10 -> m5_2 11
+    7: m5_2 11 -> m5_2_changed 12
+    8: m5_2_changed 12 -> m5_2 13
+    9: m5_2 13 -> m5_2_changed 14
+    10: m5_2_changed 14 -> m5_2 15
+    11: m5_2 15 -> m5_2_changed 16
+    12: m5_2_changed 16 -> m5_2 17
+    13: m5_2 17 -> m5_2_changed 18
+    14: m5_2_changed 18 -> m5_2 19
+    15: m5_2 19 -> m5_2_changed 20
+    16: m5_2_changed 20 -> m5_2 21
+    17: m5_2 21 -> m5_2_changed 22
+    18: m5_2_changed 22 -> m5_2 23
+    19: m5_2 23 -> m5_2_changed 24
+    20: m5_2_changed 24 -> m5_2 25
+check: twenty changes	PASS	20 of 20: each time the kernel ran the version just installed, same process
+    without our scheduler, ms, sorted: 310 316 317 318 326 328 337 339 342 345 353 363 364 364 437 440 443 451 488 580
+    whole reload command, ms, sorted: 399 401 402 404 404 404 406 406 407 408 452 453 453 455 498 503 512 557 559 653
+    longest wait of each measuring thread, us: 367 179 120 155 101 119
+check: measuring threads	PASS	all six measured, none waited longer than 5 ms
+check: kernel log	PASS	0 error lines about sched_ext, 20 times enabled
+check: after stopping	PASS	scheduler disabled
+== end, 12 checks, 0 failed, 19:30:11

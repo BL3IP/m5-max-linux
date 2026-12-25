@@ -4,6 +4,8 @@
 #define SCX_M5_H
 
 #define M5_MAX_CPUS 32
+/* The kernel shows it in /sys/kernel/sched_ext/root/ops. Raise it with every change of the rules. */
+#define M5_VERSION "2"
 
 struct m5_cpu {
 	unsigned int temp;		/* written by the program, in 1/1000 C */

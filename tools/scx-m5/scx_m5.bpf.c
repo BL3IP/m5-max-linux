@@ -265,4 +265,4 @@ SCX_OPS_DEFINE(m5_ops,
 	       .init		= (void *)m5_init,
 	       .exit		= (void *)m5_exit,
 	       .timeout_ms	= 10000U,
-	       .name		= "m5");
+	       .name		= "m5_" M5_VERSION);
